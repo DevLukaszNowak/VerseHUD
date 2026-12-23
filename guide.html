@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VerseHUD guide · Your first overlay and benchmark</title>
+<meta name="description" content="Set up a HUD in Steam, record your game and export a chart with VerseHUD 1.0.">
+<meta property="og:title" content="VerseHUD guide · Your first overlay and benchmark">
+<meta property="og:description" content="Set up a HUD in Steam, record your game and export a chart with VerseHUD 1.0.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://devlukasznowak.github.io/VerseHUD/assets/social.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="alternate" hreflang="en" href="guide.html">
+<link rel="alternate" hreflang="pl" href="poradnik.html">
+<link rel="icon" href="assets/versehud.svg">
+<link rel="stylesheet" href="assets/site.css">
+<script defer src="assets/site.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><nav class="wrap">
+<a class="brand" href="index.html"><img width="42" height="42" src="assets/versehud.svg" alt="">VerseHUD <small>1.0</small></a>
+<a class="wide" href="index.html#features">Features</a>
+<a href="guide.html" aria-current="page">Guide</a>
+<a class="wide" href="https://github.com/DevLukaszNowak/VerseHUD">GitHub <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
+<span class="language"><a lang="en" hreflang="en" href="guide.html" aria-current="page">EN</a><a lang="pl" hreflang="pl" href="poradnik.html" >PL</a></span>
+<a class="button" href="index.html#download"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>Download</a>
+</nav></header><main class="wrap manual" id="main"><h1>VerseHUD guide</h1><aside><nav><a href="#start">Start in 5 minutes</a><a href="#modes">Basic and Studio</a><a href="#hud">Building a HUD</a><a href="#rules">Colours, rules and motion</a><a href="#game">HUD in a game</a><a href="#keys">Shortcuts in a game</a><a href="#benchmark">Benchmark</a><a href="#graphics">Graphics</a><a href="#files">Sharing and removal</a><a href="#help">When something goes wrong</a></nav></aside><article>
+<section id="start"><h2>Start in 5 minutes</h2>
+<p class="text">A HUD is an overlay on top of your game. It can show frames per second (FPS), GPU temperature and other readings. Start with a preset layout.</p><ol>
+<li>If you already have a layout open, go to the next step. To start a project, press Ctrl+N, give it a name, pick a layout and click “Create”.</li>
+<li>Open HUD (Ctrl+2). In Basic, tick the values you want under “Readings”. In Studio, drag readings from the library onto the picture.</li>
+<li>Drag the HUD away from the map and health bar. Press Ctrl+S to save the project.</li>
+<li>Before using “Show in a game”, read “HUD in a game” for the Steam setup and the anti-cheat warning.</li></ol>
+<p class="tip">“Sample data” shows made-up numbers. Select “This computer, live” to check your hardware readings. A dash means a reading is unavailable.</p></section>
+<section id="modes"><h2>Basic and Studio</h2>
+<p class="text">In Basic, start with “Layout”. A new layout replaces the current one. Press Ctrl+Z to undo the change. Use “Look” to set the position, size, background and main colour.</p>
+<p class="text">Studio lets you edit individual elements. The library and layers are on the left. On the right you can adjust the selected item’s properties, rules and motion.</p>
+<p class="keys"><kbd>Ctrl+M</kbd> Switch modes. Your project stays open with all unsaved changes.</p>
+<p class="tip">To reopen the guide, use “Help” in Studio or the project menu in the top left corner in Basic.</p></section>
+<section id="hud"><h2>Building a HUD</h2><ol>
+<li>Open HUD in Studio. Pick a category above the library thumbnails. Drag a panel or a single reading such as GPU temperature onto the picture.</li>
+<li>Select a single reading. In “Properties”, find “Shown as”. Choose “Number”, “Bar”, “Circular gauge” or “Graph”.</li>
+<li>Drag an item to move it. Arrow keys move it by one pixel, or ten with Shift. Drag a corner to resize it. Hold Shift while resizing a panel to change only its frame.</li>
+<li>Select a preset panel and choose “Split into elements” (Ctrl+Shift+G). Now you can move each reading separately. Repeat on a reading to edit its parts, such as the caption and number.</li>
+<li>To reuse an item in another project, right-click it and choose “Save as my component”. Find it under “Mine” in the library. Components with pictures or custom fonts stay in the current project.</li></ol><figure style="max-width:1600px"><a href="assets/studio-en.webp"><img loading="lazy"  src="assets/studio-en-small.webp" width="1600" height="900" alt="Studio with the telemetry panel selected over the track"></a><figcaption>Preview in VerseHUD with sample readings.</figcaption></figure></section>
+<section id="rules"><h2>Colours, rules and motion</h2><ol>
+<li>To highlight a drop below 60 FPS, open “Rules” and click “Add a rule”. Under “When”, select the FPS reading, choose “below” and enter 60.</li>
+<li>Under “Then”, choose “Change the colour” and pick a warning colour. If the item has no colour of its own, try another effect such as changing the opacity.</li></ol>
+<p class="text">If the colour keeps switching near 60 FPS, increase the first value under “Return margin”. It sets how far the reading must move back past the threshold before the effect ends. The second field sets how long the condition must hold in milliseconds.</p></section>
+<section id="game"><h2>HUD in a game</h2>
+<p class="text">The overlay is made for Vulkan games, including Windows games that use Vulkan through Proton. OpenGL is unsupported. Steam from Flathub has yet to be tested.</p>
+<p class="text">Keep the HUD off in games with anti-cheat and in ranked online matches. You could lose your account. A lock means VerseHUD detected anti-cheat. Detection can miss some games.</p><ol>
+<li>Open your HUD project and click “Show in a game”. Check “Usual overlay” at the top.</li>
+<li>Find a game and turn on the switch next to its name. To use a different HUD just for that game, select a project in its row.</li>
+<li>If you see “After Steam is closed”, choose “Exit” from the Steam menu. Leave VerseHUD open until that message disappears.</li>
+<li>Click “Play this game” or launch it from Steam. Restart the game if it is already running. The HUD loads when the game starts.</li></ol>
+<p class="tip">Once the game is set up you can close VerseHUD. Keep it open to use shortcuts. After editing a project, press Ctrl+S to send the changes to the game.</p></section>
+<section id="keys"><h2>Shortcuts in a game</h2><ol>
+<li>In “Show in a game”, turn on “Shortcuts in a game”. Approve the shortcuts when your desktop asks.</li>
+<li>Keep VerseHUD open. You can minimise it. Launch the game with the HUD enabled.</li></ol>
+<p class="keys"><kbd>Ctrl+Alt+H</kbd> Show or hide the overlay.</p>
+<p class="keys"><kbd>Ctrl+Alt+R</kbd> Start or stop recording performance. The shortcut skips the start delay.</p>
+<p class="tip">You see the defaults until the desktop reports its assigned keys. In KDE you can change them in the desktop shortcut settings. Press F1 in the main VerseHUD window to see the list again.</p></section>
+<section id="benchmark"><h2>Benchmark</h2>
+<p class="text">A benchmark records game performance. To test one setting, play through the same section twice. Change only that setting between runs.</p><ol>
+<li>Launch your game with the HUD enabled. Open “Show in a game”. Set “Record for” to 0.1–240 minutes. Use “starting after” to allow 0–600 seconds to return to the game.</li>
+<li>Click “Record” and return to the game. Recording ends after the time you set. To finish early, click “Stop recording”. In “Show in a game”, click “Show the results”.</li></ol>
+<p class="text">1% low gives the average FPS for the slowest 1% of frames. 0.1% low covers the slowest one in a thousand. Higher values mean smoother play during slow moments. The second measure needs at least a thousand frames.</p>
+<p class="text">“Stutters” counts frames that took much longer than nearby frames. Check the chart to see if the spikes happened during play or on a loading screen.</p><ol>
+<li>In “Overview”, click the first run (A). For the second run, choose “Compare with A” in Basic or click the square beside the run in Studio. The second run becomes B.</li>
+<li>In Benchmark, drag across the chart to leave out the game menu. Select at least a second and click “Keep only this part”. In a comparison, use “Trim A to this” or “Trim B to this”. The file stays intact. Use “Restore the whole A” or “Restore the whole B” to undo a trim.</li></ol><figure style="max-width:1600px"><a href="assets/benchmark-en.webp"><img loading="lazy"  src="assets/benchmark-en-small.webp" width="1600" height="900" alt="Frame times for runs A and B on one chart"></a><figcaption>Sample runs of vkcube with software rendering.</figcaption></figure></section>
+<section id="graphics"><h2>Graphics</h2><ol>
+<li>Select a run or an A/B pair in Benchmark. Drag across the chart to select the section you want to show. Open “Graphics” (Ctrl+4).</li>
+<li>In Studio, expand “Texts”. Enter a title, description and author. You can also add a PNG or JPG logo. In “Colours”, choose a background, text colour and separate colours for A and B.</li>
+<li>Choose an aspect ratio and image size. Click an item in the preview to move or resize it. “Reset the layout” undoes manual placement.</li>
+<li>Choose a format next to “Save the picture”, then click the button and choose a file.</li></ol>
+<p class="keys"><kbd>SVG</kbd> For editing lines and text in an app such as Inkscape. The file includes the chart and results table without the logo or custom layout.</p><figure style="max-width:1600px"><a href="assets/graphics-en.webp"><img loading="lazy"  src="assets/graphics-en-small.webp" width="1600" height="900" alt="Graphics editor with a chart and results table"></a><figcaption>Sample runs of vkcube with software rendering.</figcaption></figure></section>
+<section id="files"><h2>Sharing and removal</h2><ol>
+<li>To transfer one project, open it and choose “Share as .gopkg…” from “File” in Studio or the project menu in Basic. On the other computer, open “File” in Studio and choose “Open a .gopkg project…”.</li>
+<li>Before uninstalling, open “Show in a game”. If any games are enabled, click “Turn off in all games”. Exit Steam and wait for the changes to take effect. Remove any VerseHUD commands you added to other launchers.</li></ol>
+<p class="tip">A game may fail to start if its launch command still points to a removed program. If needed, remove the VerseHUD entry from “Launch Options” in the game’s Steam properties.</p></section>
+<section id="help"><h2>When something goes wrong</h2>
+<p class="text">Missing HUD? Open “Show in a game” and check the message beside the game name. If the HUD is hidden, click “Show the overlay”. Check the selected project, save it again and restart the game.</p>
+<p class="text">Is the game running without Vulkan? If it offers a choice, select Vulkan and restart it. Some games use a picture format the HUD cannot display yet.</p>
+<p class="text">Shortcuts not responding? Check desktop permission and the keys listed in “Show in a game”. If your desktop lacks shortcut support, use the buttons in that window while the game runs.</p>
+<p class="tip">Lost your Studio panels? F3 toggles the left panel and F4 the right. F9 hides or restores both.</p></section></article></main><footer class="wrap">
+<a class="support" href="https://paypal.me/lukaszNowakPL"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21 3.8 12C-2 5 7 0 12 6c5-6 14-1 8.2 6z"/></svg><strong>Support VerseHUD</strong><span>PayPal <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></span></a>
+<div class="links"><b>DevŁukaszNowak</b><a href="https://github.com/DevLukaszNowak/VerseHUD">GitHub</a><a href="guide.html">Guide</a><a href="https://github.com/DevLukaszNowak/VerseHUD/blob/main/LICENSE">GPL v3</a><a href="assets/OFL-hankengrotesk.txt">Hanken Grotesk · OFL</a></div>
+<p>SuperTuxKart 0.9 · <a href="https://commons.wikimedia.org/wiki/File:Supertuxkart-0.9-screenshot-7.jpg">STK dev team</a> · <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a> · Cropped and compressed, with sample overlays.</p>
+<p>The Cyberpunk 2077 name belongs to its owner. VerseHUD is an independent project with no affiliation to the game or its creators.</p>
+</footer></body></html>

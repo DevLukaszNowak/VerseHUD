@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VerseHUD · In-game overlays and benchmarks for Linux</title>
+<meta name="description" content="Build an overlay from individual readings, record a run and compare frame times on Linux. Try the VerseHUD constructor in your browser.">
+<meta property="og:title" content="VerseHUD · In-game overlays and benchmarks for Linux">
+<meta property="og:description" content="Build an overlay from individual readings, record a run and compare frame times on Linux. Try the VerseHUD constructor in your browser.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://devlukasznowak.github.io/VerseHUD/assets/social.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="alternate" hreflang="en" href="index.html">
+<link rel="alternate" hreflang="pl" href="pl.html">
+<link rel="icon" href="assets/versehud.svg">
+<link rel="stylesheet" href="assets/site.css">
+<script defer src="assets/site.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><nav class="wrap">
+<a class="brand" href="index.html"><img width="42" height="42" src="assets/versehud.svg" alt="">VerseHUD <small>1.0</small></a>
+<a class="wide" href="index.html#features">Features</a>
+<a href="guide.html" >Guide</a>
+<a class="wide" href="https://github.com/DevLukaszNowak/VerseHUD">GitHub <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
+<span class="language"><a lang="en" hreflang="en" href="index.html" aria-current="page">EN</a><a lang="pl" hreflang="pl" href="pl.html" >PL</a></span>
+<a class="button" href="index.html#download"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>Download</a>
+</nav></header>
+<main id="main"><section class="intro wrap">
+<div class="headline"><h1>Build your in-game HUD</h1>
+<p>Arrange the readings you want to see while you play. Record benchmarks and compare frame times on Linux.</p></div>
+<div class="editor">
+<div class="workspace">
+<div class="ruler x" aria-hidden="true"><span>0</span><span>240</span><span>480</span><span>720</span><span>960</span><span>1200</span><span>1440</span><span>1680</span></div>
+<div class="ruler y" aria-hidden="true"><span>0</span><span>180</span><span>360</span><span>540</span><span>720</span><span>900</span></div>
+<div class="canvas">
+<img class="track" fetchpriority="high" src="assets/desert-1600.webp" srcset="assets/desert-800.webp 800w, assets/desert-1600.webp 1600w" sizes="(max-width: 900px) 96vw, 75vw" alt="SuperTuxKart, desert track" width="1600" height="900">
+<button disabled class="block" data-name="FPS" data-style="graph" aria-describedby="hint"><img draggable="false" alt="FPS 24" src="assets/FPS-graph.webp"></button><button disabled class="block" data-name="GPU" data-style="bar" aria-describedby="hint"><img draggable="false" alt="GPU 70%" src="assets/GPU-bar.webp"></button><button disabled class="block" data-name="CPU" data-style="gauge" aria-describedby="hint"><img draggable="false" alt="CPU 69%" src="assets/CPU-gauge.webp"></button>
+</div></div>
+<div class="inspector" hidden>
+<label for="layout"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 8l10-5 10 5-10 5zM2 12l10 5 10-5M2 16l10 5 10-5"/></svg>Layout</label>
+<select id="layout"><option>Corners</option><option>Compact</option><option>Gauges</option></select>
+<fieldset><legend>Reading</legend><div class="readings"><button>FPS</button><button>GPU</button><button>CPU</button></div></fieldset>
+<fieldset><legend>Shown as</legend><div class="modes"><button data-mode="number"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4 6 20M17 4l-3 16M4 9h16M3 15h16"/></svg>Number</button><button data-mode="bar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 8h20v8H2zM5 11v2m3-2v2m3-2v2m3-2v2"/></svg>Bar</button><button data-mode="gauge"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19a10 10 0 1 1 14 0M12 14l5-6M6 11h1m10 3h1M12 6v1"/></svg>Gauge</button><button data-mode="graph"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 4v16h20M5 15l4-6 4 3 7-8"/></svg>Graph</button></div></fieldset>
+<button id="reset"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4v6h6M3 10a9 9 0 1 1 2 8"/></svg>Reset layout</button>
+</div>
+<div class="status"><span id="hint" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20M2 12h20M9 5l3-3 3 3M5 9l-3 3 3 3m4 4 3 3 3-3m4-10 3 3-3 3"/></svg>Drag a reading or select it and use the arrow keys.</span>
+<span>Sample data</span></div>
+<output class="sr"></output>
+</div></section>
+<div class="wrap" id="features">
+<section class="feature"><div><h2>Take a panel apart</h2><p>Start with a preset. In Studio, press <kbd>Ctrl+Shift+G</kbd> to split a panel into individual readings. Move the FPS counter above the map and leave GPU load in the corner.</p><p>Set a rule to change the colour when FPS drops below 60. Save the counter as a component to use it again.</p><a class="more" href="guide.html#hud">Editing blocks <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17m-6-6 6 6-6 6"/></svg></a></div><figure style="max-width:1600px"><a href="assets/studio-en.webp"><img loading="lazy"  src="assets/studio-en-small.webp" width="1600" height="900" alt="Studio with the telemetry panel selected over the track"></a><figcaption>Preview in VerseHUD with sample readings.</figcaption></figure></section>
+<section class="feature"><div><h2>A different HUD for each game</h2><p>Open “Show in a game” and pick a layout for each title in your Steam list. The overlay loads when the game starts.</p><p>Enable in-game shortcuts and keep VerseHUD open. <kbd>Ctrl+Alt+H</kbd> toggles the HUD. <kbd>Ctrl+Alt+R</kbd> starts or stops a recording.</p><a class="more" href="guide.html#game">Steam setup <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17m-6-6 6 6-6 6"/></svg></a></div><figure style="max-width:1600px"><a href="assets/basic-en.webp"><img loading="lazy"  src="assets/basic-en-small.webp" width="1600" height="900" alt="Basic mode with five circular gauges"></a><figcaption>Preview in VerseHUD with sample readings.</figcaption></figure></section>
+<section class="feature"><div><h2>Did the change help?</h2><p>Record the same stretch of a game twice. Change one setting between runs. Select the first run as A and the second as B.</p><p>Drag across the chart to leave out the menu and loading screen. Compare the spikes in frame time. You can restore the full runs at any time.</p><a class="more" href="guide.html#benchmark">Compare two runs <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17m-6-6 6 6-6 6"/></svg></a></div><figure style="max-width:1600px"><a href="assets/benchmark-en.webp"><img loading="lazy"  src="assets/benchmark-en-small.webp" width="1600" height="900" alt="Frame times for runs A and B on one chart"></a><figcaption>Sample runs of vkcube with software rendering.</figcaption></figure></section>
+<section class="feature"><div><h2>Share the chart</h2><p>Open Graphics with <kbd>Ctrl+4</kbd>. Set the title, choose colours for each run and move the results table next to the chart.</p><p>Save the layout as PNG, JPG or WebP. For editable lines and text, export SVG. It keeps the chart and table, leaving out the custom layout and logo.</p><a class="more" href="guide.html#graphics">Export options <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17m-6-6 6 6-6 6"/></svg></a></div><figure style="max-width:1920px"><a href="assets/cyberpunk-wykres.webp"><img loading="lazy" srcset="assets/cyberpunk-wykres-small.webp 960w, assets/cyberpunk-wykres.webp 1920w" sizes="(max-width: 900px) 92vw, (max-width: 1550px) 60vw, 940px" src="assets/cyberpunk-wykres-small.webp" width="1920" height="1080" alt="Cyberpunk 2077. Average 93.6 FPS, 1% low 8.7 FPS. The chart labels are in Polish."></a><figcaption>This Cyberpunk 2077 run includes the initial loading screen. Those slow frames pulled the 1% low down to 8.7 FPS. <a href="assets/cyberpunk-wykres.webp">Full chart (1920 × 1080)</a></figcaption></figure></section></div>
+<section id="download"><div class="wrap install">
+<div><h2>Where it works</h2>
+<p>VerseHUD supports Vulkan, including Windows games that use Vulkan through Proton. Testing so far covers one DirectX 12 game through Proton on Arch Linux with KDE Plasma (Wayland) and a Radeon RX 6600 XT.</p>
+<p>OpenGL is unsupported. Steam from Flathub and in-game shortcuts on KDE are untested.</p>
+<strong>Keep the HUD off in games with anti-cheat and in ranked online matches. Detection can miss a game.</strong></div>
+<div><h2>VerseHUD 1.0</h2>
+<a class="button" href="https://github.com/DevLukaszNowak/VerseHUD/releases"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>Download Flatpak · x86_64</a>
+<p>With Flatpak installed, run these commands from the download folder. Flathub supplies the runtime.</p>
+<pre><code>flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+flatpak install --user ./VerseHUD-1.0.0-x86_64.flatpak</code></pre>
+<a class="more" href="guide.html">First steps <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17m-6-6 6 6-6 6"/></svg></a></div>
+</div></section></main><footer class="wrap">
+<a class="support" href="https://paypal.me/lukaszNowakPL"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21 3.8 12C-2 5 7 0 12 6c5-6 14-1 8.2 6z"/></svg><strong>Support VerseHUD</strong><span>PayPal <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></span></a>
+<div class="links"><b>DevŁukaszNowak</b><a href="https://github.com/DevLukaszNowak/VerseHUD">GitHub</a><a href="guide.html">Guide</a><a href="https://github.com/DevLukaszNowak/VerseHUD/blob/main/LICENSE">GPL v3</a><a href="assets/OFL-hankengrotesk.txt">Hanken Grotesk · OFL</a></div>
+<p>SuperTuxKart 0.9 · <a href="https://commons.wikimedia.org/wiki/File:Supertuxkart-0.9-screenshot-7.jpg">STK dev team</a> · <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a> · Cropped and compressed, with sample overlays.</p>
+<p>The Cyberpunk 2077 name belongs to its owner. VerseHUD is an independent project with no affiliation to the game or its creators.</p>
+</footer></body></html>

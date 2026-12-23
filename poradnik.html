@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Poradnik VerseHUD · Pierwsza nakładka i pomiar</title>
+<meta name="description" content="Włącz HUD w grze ze Steama, nagraj pomiar i zapisz wykres w VerseHUD 1.0.">
+<meta property="og:title" content="Poradnik VerseHUD · Pierwsza nakładka i pomiar">
+<meta property="og:description" content="Włącz HUD w grze ze Steama, nagraj pomiar i zapisz wykres w VerseHUD 1.0.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://devlukasznowak.github.io/VerseHUD/assets/social.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="alternate" hreflang="en" href="guide.html">
+<link rel="alternate" hreflang="pl" href="poradnik.html">
+<link rel="icon" href="assets/versehud.svg">
+<link rel="stylesheet" href="assets/site.css">
+<script defer src="assets/site.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Przejdź do treści</a>
+<header><nav class="wrap">
+<a class="brand" href="pl.html"><img width="42" height="42" src="assets/versehud.svg" alt="">VerseHUD <small>1.0</small></a>
+<a class="wide" href="pl.html#features">Funkcje</a>
+<a href="poradnik.html" aria-current="page">Poradnik</a>
+<a class="wide" href="https://github.com/DevLukaszNowak/VerseHUD">GitHub <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
+<span class="language"><a lang="en" hreflang="en" href="guide.html" >EN</a><a lang="pl" hreflang="pl" href="poradnik.html" aria-current="page">PL</a></span>
+<a class="button" href="pl.html#download"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>Pobierz</a>
+</nav></header><main class="wrap manual" id="main"><h1>Poradnik VerseHUD</h1><aside><nav><a href="#start">Start w 5 minut</a><a href="#modes">Basic i Studio</a><a href="#hud">Budowanie HUD-u</a><a href="#rules">Barwy, reguły i ruch</a><a href="#game">HUD w grze</a><a href="#keys">Skróty w grze</a><a href="#benchmark">Benchmark</a><a href="#graphics">Grafika</a><a href="#files">Udostępnianie i usuwanie</a><a href="#help">Gdy coś nie działa</a></nav></aside><article>
+<section id="start"><h2>Start w 5 minut</h2>
+<p class="text">HUD to nakładka na obraz gry. Może pokazywać liczbę klatek na sekundę (FPS), temperaturę karty graficznej i inne odczyty. Na początek wystarczy gotowy układ.</p><ol>
+<li>Jeśli masz już otwarty układ, przejdź do następnego kroku. Aby utworzyć projekt, naciśnij Ctrl+N, nadaj mu nazwę, wybierz układ i kliknij „Utwórz”.</li>
+<li>Otwórz HUD (Ctrl+2). W trybie Basic zaznacz w sekcji „Parametry” odczyty, które chcesz widzieć. W Studio przeciągnij je z biblioteki na obraz.</li>
+<li>Przeciągnij HUD w miejsce, gdzie nie zasłoni mapy ani paska zdrowia. Zapisz projekt skrótem Ctrl+S.</li>
+<li>Zanim włączysz „Pokaż w grze”, przeczytaj rozdział „HUD w grze”. Znajdziesz tam instrukcję dla Steama i ostrzeżenie o anti-cheacie.</li></ol>
+<p class="tip">„Dane próbne” to przykładowe liczby. Wybierz „Ten komputer, na żywo”, żeby sprawdzić odczyty sprzętu. Kreska oznacza, że brakuje danych.</p></section>
+<section id="modes"><h2>Basic i Studio</h2>
+<p class="text">W Basic zacznij od sekcji „Układ”. Nowy układ zastąpi obecny. W razie pomyłki naciśnij Ctrl+Z. W sekcji „Wygląd” ustaw położenie, rozmiar, tło i barwę główną.</p>
+<p class="text">W Studio możesz zmieniać każdy element osobno. Po lewej masz bibliotekę i warstwy. Po prawej ustawisz właściwości, reguły i ruch wybranego elementu.</p>
+<p class="keys"><kbd>Ctrl+M</kbd> Przełącz tryb. Otwarty projekt i niezapisane zmiany zostają.</p>
+<p class="tip">Do poradnika wrócisz przez menu „Pomoc” w Studio albo menu projektu w lewym górnym rogu w Basic.</p></section>
+<section id="hud"><h2>Budowanie HUD-u</h2><ol>
+<li>W Studio otwórz HUD. W bibliotece wybierz kategorię nad miniaturami. Przeciągnij na obraz cały panel lub pojedynczy odczyt, na przykład temperaturę GPU.</li>
+<li>Zaznacz pojedynczy odczyt. W zakładce „Właściwości” znajdź pole „Wygląd”. Wybierz „Liczba”, „Pasek”, „Zegar kołowy” lub „Wykres”.</li>
+<li>Przeciągnij element, aby go przesunąć. Strzałki przesuwają go o piksel, a z klawiszem Shift o 10 pikseli. Złap za róg, żeby zmienić rozmiar. Przytrzymaj Shift podczas zmiany rozmiaru panelu, żeby zmienić tylko jego ramkę.</li>
+<li>Zaznacz gotowy panel i wybierz „Rozdziel na elementy” (Ctrl+Shift+G). Teraz możesz przesuwać odczyty osobno. Powtórz polecenie na odczycie, żeby zmieniać jego części, na przykład napis i liczbę.</li>
+<li>Aby użyć elementu w innym projekcie, kliknij go prawym przyciskiem i wybierz „Zapisz jako mój komponent”. Znajdziesz go w bibliotece w zakładce „Moje”. Komponenty z obrazem lub własną czcionką zostają w bieżącym projekcie.</li></ol><figure style="max-width:1600px"><a href="assets/studio-pl.webp"><img loading="lazy"  src="assets/studio-pl-small.webp" width="1600" height="900" alt="Studio z panelem odczytów zaznaczonym nad torem"></a><figcaption>Podgląd w VerseHUD z danymi próbnymi.</figcaption></figure></section>
+<section id="rules"><h2>Barwy, reguły i ruch</h2><ol>
+<li>Załóżmy, że chcesz wyróżnić spadek poniżej 60 FPS. W zakładce „Reguły” kliknij „Dodaj regułę”. W polu „Gdy” wybierz odczyt FPS, ustaw „poniżej” i wpisz 60.</li>
+<li>W polu „To” wybierz „Zmień barwę” i wskaż kolor ostrzeżenia. Jeśli element nie ma własnej barwy, wybierz inny efekt, na przykład zmianę krycia.</li></ol>
+<p class="text">Jeśli kolor często przeskakuje przy 60 FPS, zwiększ pierwszą wartość w wierszu „Histereza, czas”. Określa, jak daleko od progu musi wrócić odczyt, żeby efekt ustąpił. W drugim polu ustaw czas w milisekundach, przez jaki warunek ma się utrzymać.</p></section>
+<section id="game"><h2>HUD w grze</h2>
+<p class="text">HUD jest przeznaczony dla gier na Vulkanie, w tym gier z Windowsa uruchamianych przez Protona. OpenGL nie jest obsługiwany. Steam z Flathuba nie był jeszcze sprawdzony.</p>
+<p class="text">Nie włączaj HUD-u w grach z anti-cheatem ani w rozgrywkach rankingowych online. Ryzykujesz utratę konta. Kłódka oznacza, że VerseHUD wykrył zabezpieczenie. Może jednak nie wykryć każdego.</p><ol>
+<li>Otwórz projekt HUD-u i kliknij „Pokaż w grze”. Sprawdź „HUD domyślny” u góry okna.</li>
+<li>Znajdź grę na liście i włącz przełącznik obok jej nazwy. Aby użyć innego HUD-u tylko w tej grze, wybierz projekt w jej wierszu.</li>
+<li>Jeśli widzisz „Po zamknięciu Steama”, w menu Steam wybierz „Zakończ”. Zostaw VerseHUD otwarty i poczekaj, aż napis zniknie.</li>
+<li>Kliknij „Zagraj” albo uruchom grę ze Steama. Jeśli gra już działa, uruchom ją ponownie. HUD włącza się przy starcie gry.</li></ol>
+<p class="tip">Po skonfigurowaniu gry możesz zamknąć VerseHUD. Zostaw go otwarty, jeśli chcesz używać skrótów. Po zmianie projektu naciśnij Ctrl+S, żeby gra dostała nową wersję.</p></section>
+<section id="keys"><h2>Skróty w grze</h2><ol>
+<li>W oknie „Pokaż w grze” włącz „Skróty w grze”. Gdy pulpit poprosi o zgodę, zatwierdź skróty.</li>
+<li>Zostaw VerseHUD otwarty. Możesz go zminimalizować. Uruchom grę z HUD-em.</li></ol>
+<p class="keys"><kbd>Ctrl+Alt+H</kbd> Pokaż lub ukryj HUD.</p>
+<p class="keys"><kbd>Ctrl+Alt+R</kbd> Zacznij lub zakończ nagrywanie pomiaru. Skrót pomija opóźnienie startu.</p>
+<p class="tip">Dopóki pulpit nie poda przypisanych klawiszy, widzisz domyślne skróty. W KDE możesz je zmienić w ustawieniach skrótów. Listę otworzysz też klawiszem F1 w głównym oknie VerseHUD.</p></section>
+<section id="benchmark"><h2>Benchmark</h2>
+<p class="text">Benchmark rejestruje wydajność gry. Żeby sprawdzić wpływ jednego ustawienia, nagraj ten sam odcinek rozgrywki dwa razy. Między próbami zmień tylko to ustawienie.</p><ol>
+<li>Uruchom grę z HUD-em. Otwórz „Pokaż w grze”. W polu „Nagrywaj przez” ustaw czas od 0,1 do 240 minut. W polu „zacznij po” podaj od 0 do 600 sekund na powrót do gry.</li>
+<li>Kliknij „Nagraj” i wróć do gry. Pomiar skończy się po wybranym czasie. Aby skończyć wcześniej, kliknij „Zatrzymaj nagrywanie”. W oknie „Pokaż w grze” wybierz „Pokaż wyniki”.</li></ol>
+<p class="text">1% low to średnie FPS dla najwolniejszego 1% klatek. 0.1% low obejmuje najwolniejszą klatkę na tysiąc. Wyższe wyniki oznaczają płynniejsze działanie w trudnych chwilach. Do drugiego wyniku potrzeba co najmniej tysiąca klatek.</p>
+<p class="text">„Zacięcia” zliczają klatki, które trwały znacznie dłużej niż sąsiednie. Sprawdź na wykresie, czy skoki wypadają w trakcie gry, czy na ekranie ładowania.</p><ol>
+<li>W zakładce „Przegląd” kliknij pierwszy przebieg (A). Przy drugim wybierz „Porównaj z A” w Basic lub kliknij kwadrat obok przebiegu w Studio. Drugi przebieg to B.</li>
+<li>W zakładce Benchmark przeciągnij po wykresie, aby pominąć menu gry. Zaznacz co najmniej sekundę i kliknij „Zostaw tylko ten fragment”. W porównaniu użyj „Przytnij A do tego” lub „Przytnij B do tego”. Plik pozostaje cały. Przycięcie cofniesz poleceniem „Przywróć całe A” lub „Przywróć całe B”.</li></ol><figure style="max-width:1600px"><a href="assets/benchmark-pl.webp"><img loading="lazy"  src="assets/benchmark-pl-small.webp" width="1600" height="900" alt="Czas klatki w pomiarach A i B na jednym wykresie"></a><figcaption>Przykładowe pomiary vkcube z renderowaniem programowym.</figcaption></figure></section>
+<section id="graphics"><h2>Grafika</h2><ol>
+<li>Wybierz przebieg lub parę A i B w zakładce Benchmark. Zaznacz na wykresie fragment, który chcesz pokazać. Przejdź do zakładki „Grafika” (Ctrl+4).</li>
+<li>W Studio rozwiń „Napisy”. Wpisz tytuł, opis i autora. Możesz też dodać logo z pliku PNG lub JPG. W sekcji „Barwy” dobierz tło, kolor tekstu i osobne kolory dla A i B.</li>
+<li>Wybierz proporcje i rozmiar obrazu. Kliknij element na podglądzie, żeby go przesunąć lub zmienić jego rozmiar. „Przywróć rozmieszczenie” cofnie ręczne ustawienie elementów.</li>
+<li>Wybierz format obok przycisku „Zapisz obraz”, a potem kliknij ten przycisk i wskaż plik.</li></ol>
+<p class="keys"><kbd>SVG</kbd> Do edycji linii i napisów w programie takim jak Inkscape. Plik zawiera wykres i tabelę wyników, bez logo i własnego układu.</p><figure style="max-width:1600px"><a href="assets/graphics-pl.webp"><img loading="lazy"  src="assets/graphics-pl-small.webp" width="1600" height="900" alt="Edytor grafiki z wykresem i tabelą wyników"></a><figcaption>Przykładowe pomiary vkcube z renderowaniem programowym.</figcaption></figure></section>
+<section id="files"><h2>Udostępnianie i usuwanie</h2><ol>
+<li>Aby przenieść jeden projekt, otwórz go i wybierz „Udostępnij jako .gopkg…” z menu „Plik” w Studio lub z menu projektu w Basic. Na drugim komputerze w Studio wybierz „Plik” i „Otwórz projekt .gopkg…”.</li>
+<li>Przed usunięciem programu otwórz „Pokaż w grze”. Jeśli masz włączone gry, kliknij „Wyłącz we wszystkich grach”. Zamknij Steam i poczekaj, aż zmiany wejdą w życie. Usuń też ręcznie dodane polecenia VerseHUD w innych programach do gier.</li></ol>
+<p class="tip">Gra z wpisem odwołującym się do usuniętego programu może się nie uruchomić. W razie potrzeby usuń wpis VerseHUD we właściwościach gry na Steamie w polu „Opcje uruchamiania”.</p></section>
+<section id="help"><h2>Gdy coś nie działa</h2>
+<p class="text">Nie widzisz HUD-u? Otwórz „Pokaż w grze” i sprawdź komunikat przy nazwie gry. Jeśli HUD jest ukryty, kliknij „Pokaż HUD”. Sprawdź też wybrany projekt. Zapisz go ponownie i uruchom grę od nowa.</p>
+<p class="text">Gra nie korzysta z Vulkana? Jeśli oferuje wybór, ustaw Vulkan i uruchom ją ponownie. Niektóre gry używają formatu obrazu, którego HUD jeszcze nie obsługuje.</p>
+<p class="text">Skróty nie reagują? Sprawdź zgodę pulpitu i klawisze podane w „Pokaż w grze”. Jeśli pulpit nie obsługuje skrótów, użyj przycisków w tym oknie podczas gry.</p>
+<p class="tip">Zniknęły panele w Studio? F3 przełącza lewy panel, F4 prawy. F9 ukrywa lub przywraca oba.</p></section></article></main><footer class="wrap">
+<a class="support" href="https://paypal.me/lukaszNowakPL"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21 3.8 12C-2 5 7 0 12 6c5-6 14-1 8.2 6z"/></svg><strong>Wesprzyj VerseHUD</strong><span>PayPal <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></span></a>
+<div class="links"><b>DevŁukaszNowak</b><a href="https://github.com/DevLukaszNowak/VerseHUD">GitHub</a><a href="poradnik.html">Poradnik</a><a href="https://github.com/DevLukaszNowak/VerseHUD/blob/main/LICENSE">GPL v3</a><a href="assets/OFL-hankengrotesk.txt">Hanken Grotesk · OFL</a></div>
+<p>SuperTuxKart 0.9 · <a href="https://commons.wikimedia.org/wiki/File:Supertuxkart-0.9-screenshot-7.jpg">STK dev team</a> · <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a> · Kadr po przycięciu i kompresji, z przykładowymi nakładkami.</p>
+<p>Nazwa Cyberpunk 2077 należy do jej właściciela. VerseHUD jest niezależnym projektem bez powiązań z grą ani jej twórcami.</p>
+</footer></body></html>
