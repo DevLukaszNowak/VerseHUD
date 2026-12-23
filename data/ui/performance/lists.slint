@@ -1,0 +1,209 @@
+// Listy: warstwy, biblioteka elementów, przebiegi. Wariant decyduje o ich rozmiarze i miejscu.
+import { Theme, Icons, Small } from "@gameopt-ui/base.slint";
+import { IconButton } from "@gameopt-ui/controls.slint";
+import { Hud, Layer, Block } from "state.slint";
+
+// Element przenoszony z biblioteki na płótno.
+export global Carry {
+    in-out property <bool> on;
+    in-out property <string> id;
+    in-out property <image> picture;
+    in-out property <length> x;
+    in-out property <length> y;
+}
+
+export component CarryGhost inherits Rectangle {
+    in property <length> origin-x;
+    in property <length> origin-y;
+    visible: Carry.on;
+    x: Carry.x - root.origin-x + 12px;
+    y: Carry.y - root.origin-y + 10px;
+    width: 160px;
+    height: 80px;
+    Image {
+        width: 100%;
+        height: 100%;
+        source: Carry.picture;
+        image-fit: contain;
+        horizontal-alignment: left;
+        vertical-alignment: top;
+        opacity: 0.85;
+    }
+}
+
+export component LayerKind inherits Image {
+    in property <string> kind;
+    width: Theme.icon;
+    height: Theme.icon;
+    source: root.kind == "text" ? Icons.text-t : root.kind == "graph" ? Icons.chart-line : root.kind == "gauge" ? Icons.gauge : root.kind == "bar" ? Icons.chart-bar-horizontal
+        : root.kind == "icon" ? Icons.star : root.kind == "image" ? Icons.image : root.kind == "container" ? Icons.layout : root.kind == "group" ? Icons.bounding-box
+        : root.kind == "instance" ? Icons.squares-four : root.kind == "repeat" ? Icons.list : root.kind == "line" ? Icons.minus : Icons.rectangle;
+    colorize: Theme.text-soft;
+}
+
+export component LayerRow inherits Rectangle {
+    in property <Layer> data;
+    in property <length> indent: 14px;
+    in property <bool> edge; // a bar at the selected row
+    callback menu(length, length);
+    property <bool> editing;
+    height: Theme.row;
+    background: root.data.selected ? Theme.selected : hit.has-hover ? Theme.hover : transparent;
+    accessible-role: list-item;
+    accessible-label: root.data.name;
+    accessible-item-selected: root.data.selected;
+    if root.edge && root.data.selected: Rectangle {
+        x: 0;
+        width: 3px;
+        background: Theme.accent;
+    }
+    hit := TouchArea {
+        pointer-event(e) => {
+            if (e.kind == PointerEventKind.down && e.button == PointerEventButton.right) {
+                if (!root.data.selected) {
+                    Hud.select(root.data.id, false);
+                }
+                root.menu(self.absolute-position.x + self.mouse-x, self.absolute-position.y + self.mouse-y);
+            }
+            if (e.kind == PointerEventKind.down && e.button == PointerEventButton.left) {
+                Hud.select(root.data.id, e.modifiers.control || e.modifiers.shift);
+            }
+        }
+        double-clicked => {
+            root.editing = !root.data.locked;
+        }
+    }
+    HorizontalLayout {
+        padding-left: 6px + root.data.depth * root.indent;
+        padding-right: 4px;
+        spacing: 5px;
+        Rectangle {
+            width: 14px;
+            if root.data.children > 0: Image {
+                width: 11px;
+                height: 11px;
+                source: root.data.open ? Icons.down : Icons.right;
+                colorize: Theme.text-soft;
+            }
+            if root.data.children > 0: TouchArea {
+                clicked => {
+                    Hud.toggle(root.data.id, "open");
+                }
+            }
+        }
+        VerticalLayout {
+            alignment: center;
+            LayerKind {
+                kind: root.data.kind;
+                opacity: root.data.hidden ? 0.4 : 1;
+            }
+        }
+        if !root.editing: Text {
+            text: root.data.name;
+            color: root.data.hidden ? Theme.text-faint : root.data.selected ? Theme.selected-text : Theme.text;
+            font-size: Theme.size;
+            font-weight: root.data.selected ? Theme.strong : Theme.normal;
+            vertical-alignment: center;
+            overflow: elide;
+            horizontal-stretch: 1;
+        }
+        if root.editing: TextInput {
+            text: root.data.name;
+            color: Theme.text;
+            font-size: Theme.size;
+            vertical-alignment: center;
+            horizontal-stretch: 1;
+            init => {
+                self.focus();
+                self.select-all();
+            }
+            accepted => {
+                Hud.words("name", self.text);
+                root.editing = false;
+            }
+            changed has-focus => {
+                if (!self.has-focus) {
+                    root.editing = false;
+                }
+            }
+        }
+        VerticalLayout {
+            alignment: center;
+            IconButton {
+                size: Theme.row - 4px;
+                icon-size: Theme.icon - 2px;
+                icon: root.data.locked ? Icons.lock-simple : Icons.lock-simple-open;
+                visible: root.data.locked || hit.has-hover || root.data.selected;
+                quiet: !root.data.locked;
+                tone: root.data.selected ? Theme.selected-text : Theme.text-faint;
+                clicked => {
+                    Hud.toggle(root.data.id, "lock");
+                }
+            }
+        }
+        VerticalLayout {
+            alignment: center;
+            IconButton {
+                size: Theme.row - 4px;
+                icon-size: Theme.icon - 2px;
+                icon: root.data.hidden ? Icons.eye-slash : Icons.eye;
+                quiet: true;
+                tone: root.data.selected ? Theme.selected-text : Theme.text-faint;
+                clicked => {
+                    Hud.toggle(root.data.id, "hide");
+                }
+            }
+        }
+    }
+}
+
+export component LayerList inherits VerticalLayout {
+    in property <bool> edge;
+    in property <length> indent: 14px;
+    callback menu(length, length);
+    alignment: start;
+    for l in Hud.layers: LayerRow {
+        data: l;
+        edge: root.edge;
+        indent: root.indent;
+        menu(x, y) => {
+            root.menu(x, y);
+        }
+    }
+}
+
+// Element biblioteki. Kliknięcie dodaje go na środku, przeciągnięcie w wybranym miejscu.
+export component BlockTouch inherits TouchArea {
+    in property <Block> data;
+    in property <bool> own; // from the shelf of the user
+    callback dropped(string, length, length);
+    property <bool> moved-away;
+    mouse-cursor: grab;
+    pointer-event(e) => {
+        if (e.kind == PointerEventKind.down) {
+            self.moved-away = false;
+        }
+        if (e.kind == PointerEventKind.up) {
+            if (Carry.on) {
+                Carry.on = false;
+                root.dropped(root.data.id, self.absolute-position.x + self.mouse-x, self.absolute-position.y + self.mouse-y);
+            } else if (root.own) {
+                Hud.insert-own(root.data.id, -1, -1);
+            } else {
+                Hud.insert(root.data.id, -1, -1);
+            }
+        }
+        if (e.kind == PointerEventKind.cancel) {
+            Carry.on = false;
+        }
+    }
+    moved => {
+        if (!Carry.on && abs((self.mouse-x - self.pressed-x) / 1px) + abs((self.mouse-y - self.pressed-y) / 1px) > 5) {
+            Carry.id = root.data.id;
+            Carry.picture = root.data.picture;
+            Carry.on = true;
+        }
+        Carry.x = self.absolute-position.x + self.mouse-x;
+        Carry.y = self.absolute-position.y + self.mouse-y;
+    }
+}

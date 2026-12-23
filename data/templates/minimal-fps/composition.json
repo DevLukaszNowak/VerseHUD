@@ -1,0 +1,235 @@
+{
+  "format": "gop-composition",
+  "version": [
+    1,
+    0
+  ],
+  "use": "hud",
+  "canvas": {
+    "size": [
+      1920,
+      1080
+    ],
+    "scaling": "height"
+  },
+  "tokens": {
+    "accent": "#F4D050",
+    "ink": "#10141CF2",
+    "text": "#F9FAFC",
+    "soft": "#C2CBD8",
+    "ok": "#A5D479",
+    "warn": "#FFB744",
+    "bad": "#FF7264"
+  },
+  "nodes": [
+    {
+      "id": "main",
+      "name": "FPS counter",
+      "type": "container",
+      "direction": "column",
+      "nodes": [
+        {
+          "id": "fps",
+          "name": "Frames per second",
+          "type": "container",
+          "direction": "row",
+          "nodes": [
+            {
+              "id": "fps-stripe",
+              "name": "Accent stripe",
+              "type": "rect",
+              "size": [
+                4,
+                35
+              ],
+              "color": "$accent"
+            },
+            {
+              "id": "fps-value",
+              "name": "Value",
+              "type": "text",
+              "size": [
+                84,
+                34
+              ],
+              "color": "$text",
+              "weight": 700,
+              "align": "right",
+              "fit": "shrink",
+              "bind": {
+                "text": {
+                  "key": "fps",
+                  "missing": "–"
+                }
+              },
+              "rules": [
+                {
+                  "when": {
+                    "key": "fps",
+                    "op": "<",
+                    "value": 60,
+                    "hysteresis": 3,
+                    "for_ms": 300,
+                    "release_ms": 500
+                  },
+                  "set": {
+                    "color": "$warn"
+                  },
+                  "priority": 1
+                },
+                {
+                  "when": {
+                    "key": "fps",
+                    "op": "<",
+                    "value": 30,
+                    "hysteresis": 3,
+                    "for_ms": 300,
+                    "release_ms": 500
+                  },
+                  "set": {
+                    "color": "$bad"
+                  },
+                  "priority": 2
+                }
+              ]
+            },
+            {
+              "id": "fps-label",
+              "name": "Label",
+              "type": "text",
+              "size": [
+                44,
+                16
+              ],
+              "text": "FPS",
+              "color": "$accent",
+              "weight": 600,
+              "align": "left",
+              "fit": "shrink"
+            }
+          ],
+          "align": "end",
+          "gap": 9
+        },
+        {
+          "id": "low-one",
+          "name": "1% low frame rate",
+          "type": "container",
+          "direction": "row",
+          "nodes": [
+            {
+              "id": "low-one-label",
+              "name": "Label",
+              "type": "text",
+              "size": [
+                75,
+                13
+              ],
+              "text": "1% LOW",
+              "color": "$soft",
+              "weight": 600,
+              "align": "left",
+              "fit": "shrink"
+            },
+            {
+              "id": "low-one-value",
+              "name": "Value",
+              "type": "text",
+              "size": [
+                75,
+                15
+              ],
+              "color": "$text",
+              "weight": 700,
+              "align": "right",
+              "fit": "shrink",
+              "bind": {
+                "text": {
+                  "key": "low1_avg_fps",
+                  "missing": "–"
+                }
+              }
+            }
+          ],
+          "align": "center",
+          "size": [
+            150,
+            "auto"
+          ],
+          "justify": "between",
+          "padding": [
+            0,
+            5
+          ],
+          "visible": false
+        },
+        {
+          "id": "time",
+          "name": "Frame time",
+          "type": "container",
+          "direction": "row",
+          "nodes": [
+            {
+              "id": "time-label",
+              "name": "Label",
+              "type": "text",
+              "size": [
+                75,
+                13
+              ],
+              "text": "FRAME",
+              "color": "$soft",
+              "weight": 600,
+              "align": "left",
+              "fit": "shrink"
+            },
+            {
+              "id": "time-value",
+              "name": "Value",
+              "type": "text",
+              "size": [
+                75,
+                15
+              ],
+              "color": "$text",
+              "weight": 700,
+              "align": "right",
+              "fit": "shrink",
+              "bind": {
+                "text": {
+                  "key": "frametime_ms",
+                  "suffix": " ms",
+                  "decimals": 1,
+                  "missing": "–"
+                }
+              }
+            }
+          ],
+          "align": "center",
+          "size": [
+            150,
+            "auto"
+          ],
+          "justify": "between",
+          "padding": [
+            0,
+            5
+          ],
+          "visible": false
+        }
+      ],
+      "color": "$ink",
+      "padding": [
+        12,
+        12
+      ],
+      "gap": 7,
+      "anchor": "top-left",
+      "offset": [
+        24,
+        24
+      ],
+      "scale": 1
+    }
+  ]
+}

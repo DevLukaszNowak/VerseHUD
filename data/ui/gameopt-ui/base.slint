@@ -1,0 +1,90 @@
+// Podstawy: napisy, linie, ikona, obwódka fokusu. Kolory i rozmiary są w theme.slint wariantu.
+import { Theme, Icons } from "@look";
+
+export { Theme, Icons }
+
+// Rozmiar okna. Główne okno wpisuje go tutaj, a menu i listy wiedzą, ile mają miejsca.
+export global Screen {
+    in-out property <length> width;
+    in-out property <length> height;
+}
+
+export component Label inherits Text {
+    in property <bool> soft;
+    in property <bool> strong;
+    color: root.soft ? Theme.text-soft : Theme.text;
+    font-size: Theme.size;
+    font-weight: root.strong ? Theme.strong : Theme.normal;
+    vertical-alignment: center;
+    overflow: elide;
+}
+
+export component Small inherits Text {
+    color: Theme.text-soft;
+    font-size: Theme.size-small;
+    font-weight: Theme.normal;
+    vertical-alignment: center;
+    overflow: elide;
+}
+
+// Liczba i jednostka: liczba kończy się zawsze w tym samym miejscu, jednostka ma stałą szerokość.
+export component Value inherits HorizontalLayout {
+    in property <string> number;
+    in property <string> unit;
+    in property <length> unit-width: 30px;
+    in property <length> size: Theme.size;
+    in property <int> weight: Theme.normal;
+    in property <color> tint: Theme.text;
+    spacing: 4px;
+    Text {
+        text: root.number;
+        color: root.tint;
+        font-size: root.size;
+        font-weight: root.weight;
+        horizontal-alignment: right;
+        vertical-alignment: center;
+        horizontal-stretch: 1;
+    }
+    Text {
+        width: root.unit-width;
+        text: root.unit;
+        color: Theme.text-soft;
+        font-size: min(root.size, Theme.size);
+        vertical-alignment: center;
+    }
+}
+
+export component Icon inherits Image {
+    in property <length> size: Theme.icon;
+    width: root.size;
+    height: root.size;
+    colorize: Theme.text;
+    image-fit: contain;
+}
+
+export component LineH inherits Rectangle {
+    height: 1px;
+    vertical-stretch: 0;
+    background: Theme.line;
+}
+
+export component LineV inherits Rectangle {
+    width: 1px;
+    horizontal-stretch: 0;
+    background: Theme.line;
+}
+
+// Obwódka widoczna tylko przy obsłudze klawiaturą.
+export component FocusRing inherits Rectangle {
+    in property <bool> on;
+    in property <length> radius: Theme.radius;
+    if root.on: Rectangle {
+        x: -2px;
+        y: -2px;
+        width: root.width + 4px;
+        height: root.height + 4px;
+        border-width: 2px;
+        border-color: Theme.focus;
+        border-radius: root.radius + 2px;
+    }
+}

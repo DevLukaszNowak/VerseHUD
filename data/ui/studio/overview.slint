@@ -1,0 +1,424 @@
+// Overview: projects, a dense table of runs, details of the chosen one and the pair to compare.
+import { Theme, Icons, Screen, Label, Small, LineH, LineV, Value } from "@gameopt-ui/base.slint";
+import { IconButton, Button } from "@gameopt-ui/controls.slint";
+import { Scroll, Splitter } from "@gameopt-ui/panes.slint";
+import { Spark } from "@performance/charts.slint";
+import { App, Analysis, Run, Space } from "@performance/state.slint";
+import { ProjectMenu, RunMenu, RightClick } from "@performance/menus.slint";
+import { DockTabs } from "parts.slint";
+
+component Cell inherits Text {
+    in property <bool> strong;
+    in property <bool> head;
+    color: root.head ? Theme.text-faint : root.strong ? Theme.text : Theme.text-soft;
+    font-size: root.head ? Theme.size-small : Theme.size;
+    font-weight: root.strong ? Theme.strong : Theme.normal;
+    vertical-alignment: center;
+    horizontal-alignment: right;
+    overflow: elide;
+}
+
+component TableRow inherits Rectangle {
+    in property <Run> data;
+    in property <bool> odd;
+    in property <bool> wide;
+    callback opened();
+    height: Theme.row;
+    background: root.data.role == 1 ? Theme.selected : hit.has-hover ? Theme.hover : root.odd ? Theme.panel.with-alpha(0.5) : transparent;
+    callback asked(length, length);
+    hit := RightClick {
+        asked(x, y) => {
+            root.asked(x, y);
+        }
+        clicked => {
+            Analysis.open(root.data.key);
+        }
+        double-clicked => {
+            root.opened();
+        }
+    }
+    HorizontalLayout {
+        padding-left: 8px;
+        padding-right: 12px;
+        spacing: 12px;
+        Rectangle {
+            width: 14px;
+            Rectangle {
+                width: 8px;
+                height: 8px;
+                background: root.data.role == 1 ? Theme.s1 : root.data.role == 2 ? Theme.s2 : transparent;
+                border-width: root.data.role == 0 ? 1px : 0;
+                border-color: mark.has-hover ? Theme.s2 : Theme.line-strong;
+            }
+            mark := TouchArea {
+                clicked => {
+                    Analysis.compare(root.data.key);
+                }
+            }
+        }
+        Cell {
+            horizontal-stretch: 1;
+            horizontal-alignment: left;
+            text: root.data.name + (root.data.example ? "  · " + @tr("example") : "");
+            strong: root.data.role > 0;
+        }
+        Cell {
+            width: 100px;
+            text: root.data.date;
+        }
+        if root.wide: Cell {
+            width: 132px;
+            text: root.data.detail;
+        }
+        Cell {
+            width: 46px;
+            text: root.data.duration;
+        }
+        if root.wide: Cell {
+            width: 64px;
+            text: root.data.frames;
+        }
+        Cell {
+            width: 60px;
+            text: root.data.average;
+            strong: true;
+        }
+        Cell {
+            width: 60px;
+            text: root.data.low;
+        }
+        if root.wide: Cell {
+            width: 60px;
+            text: root.data.low01;
+        }
+        if root.wide: Cell {
+            width: 60px;
+            text: root.data.p99;
+        }
+        Cell {
+            width: 60px;
+            text: root.data.spikes;
+        }
+        VerticalLayout {
+            alignment: center;
+            IconButton {
+                size: 26px;
+                icon-size: 14px;
+                quiet: true;
+                icon: Icons.trash;
+                tip: root.data.example ? @tr("Hide the examples") : @tr("Delete this run");
+                clicked => {
+                    Analysis.manage("delete", root.data.key);
+                }
+            }
+        }
+    }
+}
+
+component Queue inherits HorizontalLayout {
+    in property <Run> data;
+    in property <int> slot;
+    height: 62px;
+    padding-left: 10px;
+    padding-right: 12px;
+    spacing: 12px;
+    Text {
+        width: 14px;
+        text: root.slot == 0 ? "A" : "B";
+        color: Theme.series(root.slot);
+        font-size: 14px;
+        font-weight: 700;
+        vertical-alignment: center;
+    }
+    VerticalLayout {
+        width: 190px;
+        alignment: center;
+        Label {
+            text: root.data.short;
+            strong: true;
+        }
+        Small {
+            text: (root.data.tag == "" ? "" : root.data.tag + ", ") + root.data.detail;
+            color: Theme.text-faint;
+        }
+    }
+    Rectangle {
+        horizontal-stretch: 1;
+        Rectangle {
+            y: 55px;
+            height: 1px;
+            background: Theme.line-strong;
+        }
+        for t in Analysis.pair-times: Rectangle {
+            x: parent.width * t.at;
+            y: 5px;
+            width: 1px;
+            height: 50px;
+            background: Theme.line;
+        }
+        Image {
+            y: 5px;
+            width: 100%;
+            height: 50px;
+            source: Analysis.pair[root.slot].picture;
+            image-fit: fill;
+            colorize: Theme.series(root.slot);
+        }
+    }
+    Value {
+        width: 90px;
+        number: root.data.average;
+        unit: "FPS";
+        size: 14px;
+        weight: Theme.strong;
+    }
+}
+
+export component OverviewPage inherits Rectangle {
+    callback go(int);
+    property <length> small-right: Screen.width < 1400px ? min(Space.details, 320px) : Space.details;
+    property <bool> wide: Screen.width > 1450px;
+    project := ProjectMenu { }
+    run := RunMenu { }
+    HorizontalLayout {
+        x: 0;
+        y: 0;
+        width: root.width;
+        height: root.height;
+        if Space.left: Rectangle {
+            width: Space.projects;
+            background: Theme.panel;
+            VerticalLayout {
+                DockTabs {
+                    tabs: [@tr("Projects")];
+                }
+                LineH { }
+                Scroll {
+                    for p in App.projects: Rectangle {
+                        height: 44px;
+                        background: App.current == p.path ? Theme.selected : hit.has-hover ? Theme.hover : transparent;
+                        HorizontalLayout {
+                            padding-left: 10px;
+                            padding-right: 8px;
+                            spacing: 10px;
+                            VerticalLayout {
+                                alignment: center;
+                                Image {
+                                    width: 54px;
+                                    height: 30px;
+                                    source: p.picture;
+                                    image-fit: cover;
+                                }
+                            }
+                            VerticalLayout {
+                                alignment: center;
+                                horizontal-stretch: 1;
+                                Label {
+                                    text: p.name;
+                                }
+                                Small {
+                                    text: (p.use == "graphic" ? @tr("graphic") + ", " : "") + p.changed;
+                                    color: Theme.text-faint;
+                                }
+                            }
+                        }
+                        hit := RightClick {
+                            asked(x, y) => {
+                                project.show(p.path, x, y);
+                            }
+                            clicked => {
+                                App.open-project(p.path);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        if Space.left: Splitter {
+            size <=> Space.projects;
+            minimum: 200px;
+            maximum: 440px;
+        }
+        Rectangle {
+            horizontal-stretch: 1;
+            background: Theme.chart;
+            VerticalLayout {
+                HorizontalLayout {
+                    height: 24px;
+                    padding-left: 34px;
+                    padding-right: 12px;
+                    spacing: 12px;
+                    Cell {
+                        head: true;
+                        horizontal-stretch: 1;
+                        horizontal-alignment: left;
+                        text: @tr("Run");
+                    }
+                    Cell {
+                        head: true;
+                        width: 100px;
+                        text: @tr("Date");
+                    }
+                    if root.wide: Cell {
+                        head: true;
+                        width: 132px;
+                        text: @tr("Picture");
+                    }
+                    Cell {
+                        head: true;
+                        width: 46px;
+                        text: @tr("Length");
+                    }
+                    if root.wide: Cell {
+                        head: true;
+                        width: 64px;
+                        text: @tr("Frames");
+                    }
+                    Cell {
+                        head: true;
+                        width: 60px;
+                        text: @tr("Avg FPS");
+                    }
+                    Cell {
+                        head: true;
+                        width: 60px;
+                        text: "1% low";
+                    }
+                    if root.wide: Cell {
+                        head: true;
+                        width: 60px;
+                        text: @tr("0.1% low");
+                    }
+                    if root.wide: Cell {
+                        head: true;
+                        width: 60px;
+                        text: "P99 ms";
+                    }
+                    Cell {
+                        head: true;
+                        width: 60px;
+                        text: @tr("Stutters");
+                    }
+                }
+                LineH { }
+                Scroll {
+                    vertical-stretch: 1;
+                    for r[i] in Analysis.runs: TableRow {
+                        data: r;
+                        odd: mod(i, 2) == 1;
+                        wide: root.wide;
+                        opened => {
+                            Analysis.open(r.key);
+                            root.go(2);
+                        }
+                        asked(x, y) => {
+                            run.show(r.key, r.example, x, y);
+                        }
+                    }
+                }
+                Splitter {
+                    flat: true;
+                    flip: true;
+                    size <=> Space.queue;
+                    minimum: 92px;
+                    maximum: Screen.height - 320px;
+                }
+                Rectangle {
+                    height: Space.queue;
+                    background: Theme.panel;
+                    VerticalLayout {
+                        alignment: start;
+                        DockTabs {
+                            tabs: [@tr("Comparison, frame time ") + Analysis.pair-scale];
+                        }
+                        LineH { }
+                        if Analysis.empty: Label {
+                            height: 60px;
+                            text: "      " + @tr("No runs yet. Add .gobench or MangoHud .csv files, or record a game: Benchmark menu.");
+                            soft: true;
+                        }
+                        if !Analysis.empty: Queue {
+                            slot: 0;
+                            data: Analysis.main;
+                        }
+                        LineH { }
+                        if Analysis.comparing: Queue {
+                            slot: 1;
+                            data: Analysis.other;
+                        }
+                        if !Analysis.comparing && !Analysis.empty: Label {
+                            height: 40px;
+                            text: "      " + @tr("Click the square next to a run to compare it.");
+                            soft: true;
+                        }
+                    }
+                }
+            }
+        }
+        if Space.right: Splitter {
+            size <=> Space.details;
+            flip: true;
+            minimum: 272px;
+            maximum: 520px;
+        }
+        if Space.right: Rectangle {
+            width: root.small-right;
+            background: Theme.panel;
+            VerticalLayout {
+                alignment: start;
+                DockTabs {
+                    tabs: [@tr("A, frame time ") + Analysis.pair-scale];
+                }
+                LineH { }
+                Rectangle {
+                    height: 120px;
+                    background: Theme.chart;
+                    Image {
+                        y: 10px;
+                        width: 100%;
+                        height: 100px;
+                        source: Analysis.pair[0].picture;
+                        image-fit: fill;
+                        colorize: Theme.series(0);
+                    }
+                }
+                LineH { }
+                for m in Analysis.metrics: HorizontalLayout {
+                    height: Theme.row - 3px;
+                    padding-left: 10px;
+                    padding-right: 10px;
+                    Label {
+                        horizontal-stretch: 1;
+                        text: m.label;
+                        soft: true;
+                    }
+                    Value {
+                        width: 110px;
+                        number: m.value;
+                        unit: m.unit;
+                    }
+                }
+                Rectangle {
+                    height: 8px;
+                }
+                LineH { }
+                VerticalLayout {
+                    padding: 10px;
+                    spacing: 4px;
+                    for d in Analysis.details: HorizontalLayout {
+                        spacing: 8px;
+                        Small {
+                            width: 92px;
+                            text: d.key;
+                            color: Theme.text-faint;
+                        }
+                        Label {
+                            horizontal-stretch: 1;
+                            text: d.text;
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

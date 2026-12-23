@@ -1,0 +1,111 @@
+// Parts used only by Basic: command bar, sliding panel, command.
+import { Theme, Icons, Label, Small, LineH, LineV } from "@gameopt-ui/base.slint";
+import { IconButton } from "@gameopt-ui/controls.slint";
+
+export component BottomBar inherits Rectangle {
+    height: 64px;
+    vertical-stretch: 0;
+    background: Theme.panel;
+    Rectangle {
+        y: 0;
+        height: 1px;
+        background: Theme.line;
+    }
+    HorizontalLayout {
+        padding-left: 20px;
+        padding-right: 20px;
+        padding-top: 14px;
+        padding-bottom: 14px;
+        spacing: 8px;
+        @children
+    }
+}
+
+// Command with an icon and a word. A line above it marks its open panel.
+export component Command inherits Rectangle {
+    in property <string> text;
+    in property <image> icon;
+    in property <bool> on;
+    callback clicked();
+    min-width: line.min-width;
+    horizontal-stretch: 0;
+    border-radius: Theme.radius;
+    background: hit.pressed ? Theme.pressed : hit.has-hover ? Theme.hover : transparent;
+    accessible-role: button;
+    accessible-label: root.text;
+    accessible-action-default => {
+        root.clicked();
+    }
+    line := HorizontalLayout {
+        padding-left: 10px;
+        padding-right: 12px;
+        spacing: 7px;
+        VerticalLayout {
+            alignment: center;
+            Image {
+                width: Theme.icon;
+                height: Theme.icon;
+                source: root.icon;
+                colorize: root.on ? Theme.accent-text : Theme.text;
+            }
+        }
+        Text {
+            text: root.text;
+            font-size: Theme.size;
+            font-weight: root.on ? Theme.strong : Theme.normal;
+            color: Theme.text;
+            vertical-alignment: center;
+        }
+    }
+    Rectangle {
+        y: -14px;
+        height: 2px;
+        visible: root.on;
+        background: Theme.accent;
+    }
+    hit := TouchArea {
+        clicked => {
+            root.clicked();
+        }
+    }
+}
+
+// Panel sliding in from the left over the document.
+export component Drawer inherits Rectangle {
+    in property <bool> open;
+    in property <string> title;
+    callback closed();
+    x: root.open ? 0px : -self.width - 20px;
+    animate x { duration: Theme.normal-time; easing: ease-out; }
+    y: 0;
+    width: 340px;
+    background: Theme.raised;
+    drop-shadow-blur: root.open ? 24px : 0px;
+    drop-shadow-color: Theme.shadow;
+    // clicks must not reach the canvas below
+    TouchArea { }
+    VerticalLayout {
+        HorizontalLayout {
+            height: 56px;
+            padding-left: 20px;
+            padding-right: 12px;
+            Label {
+                text: root.title;
+                font-size: 17px;
+                strong: true;
+                horizontal-stretch: 1;
+            }
+            VerticalLayout {
+                alignment: center;
+                IconButton {
+                    icon: Icons.x;
+                    tip: @tr("Close");
+                    clicked => {
+                        root.closed();
+                    }
+                }
+            }
+        }
+        @children
+    }
+}

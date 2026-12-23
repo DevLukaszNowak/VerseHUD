@@ -1,0 +1,174 @@
+{
+  "schema": 1,
+  "size": [
+    1920,
+    1080
+  ],
+  "background": "#0B1018",
+  "elements": [
+    {
+      "type": "text",
+      "id": "title",
+      "x": 80,
+      "y": 38,
+      "width": 1380,
+      "height": 105,
+      "text": "{title}",
+      "style": {
+        "font_size": 70,
+        "weight": 700,
+        "color": "#F2F6FA",
+        "align": "left"
+      }
+    },
+    {
+      "type": "text",
+      "id": "author",
+      "x": 1470,
+      "y": 51,
+      "width": 370,
+      "height": 75,
+      "text": "{author}",
+      "style": {
+        "font_size": 32,
+        "weight": 500,
+        "color": "#AAB6C5",
+        "align": "right"
+      }
+    },
+    {
+      "type": "text",
+      "id": "subtitle",
+      "x": 80,
+      "y": 147,
+      "width": 1700,
+      "height": 67,
+      "text": "{subtitle}",
+      "style": {
+        "font_size": 37,
+        "weight": 500,
+        "color": "#AAB6C5",
+        "align": "left"
+      }
+    },
+    {
+      "type": "rect",
+      "id": "left-key",
+      "x": 490,
+      "y": 270,
+      "width": 36,
+      "height": 36,
+      "style": {
+        "color": "#1BAF7A"
+      }
+    },
+    {
+      "type": "text",
+      "id": "left",
+      "x": 548,
+      "y": 249,
+      "width": 490,
+      "height": 74,
+      "text": "{a.label}  /  {a.runs} runs",
+      "style": {
+        "font_size": 37,
+        "weight": 600,
+        "color": "#F2F6FA",
+        "align": "left"
+      }
+    },
+    {
+      "type": "rect",
+      "id": "right-key",
+      "x": 1080,
+      "y": 270,
+      "width": 36,
+      "height": 36,
+      "style": {
+        "color": "#4A7DE0"
+      }
+    },
+    {
+      "type": "text",
+      "id": "right",
+      "x": 1136,
+      "y": 249,
+      "width": 495,
+      "height": 74,
+      "text": "{b.label}  /  {b.runs} runs",
+      "style": {
+        "font_size": 37,
+        "weight": 600,
+        "color": "#F2F6FA",
+        "align": "left"
+      }
+    },
+    {
+      "type": "text",
+      "id": "units",
+      "x": 80,
+      "y": 249,
+      "width": 316,
+      "height": 74,
+      "text": "FPS",
+      "style": {
+        "font_size": 38,
+        "weight": 600,
+        "color": "#AAB6C5",
+        "align": "left"
+      }
+    },
+    {
+      "type": "text",
+      "id": "change",
+      "x": 1640,
+      "y": 249,
+      "width": 200,
+      "height": 74,
+      "text": "B vs A",
+      "style": {
+        "font_size": 37,
+        "weight": 600,
+        "color": "#AAB6C5",
+        "align": "right"
+      }
+    },
+    {
+      "type": "bars",
+      "id": "fps",
+      "x": 80,
+      "y": 345,
+      "width": 1760,
+      "height": 684,
+      "style": {
+        "font_size": 36,
+        "weight": 600,
+        "series": "#1BAF7A",
+        "series_b": "#4A7DE0",
+        "grid": "#2A3545"
+      },
+      "metrics": [
+        {
+          "key": "avg_fps",
+          "label": "Average"
+        },
+        {
+          "key": "p1_fps",
+          "label": "P1"
+        },
+        {
+          "key": "low1_avg_fps",
+          "label": "1% Low Average"
+        },
+        {
+          "key": "p01_fps",
+          "label": "P0.1"
+        },
+        {
+          "key": "low01_avg_fps",
+          "label": "0.1% Low Average"
+        }
+      ]
+    }
+  ]
+}

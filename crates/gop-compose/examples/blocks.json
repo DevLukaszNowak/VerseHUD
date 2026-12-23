@@ -1,0 +1,21 @@
+{
+  "format": "gop-composition",
+  "version": [1, 0],
+  "use": "hud",
+  "requires": [],
+  "canvas": {"size": [1920, 1080], "scaling": "height"},
+  "nodes": [
+    {"id": "panel", "type": "group", "offset": [30, 30], "size": [360, 190], "nodes": [
+      {"id": "background", "type": "rect", "size": [360, 190], "color": "#161C25EF", "radius": 8},
+      {"id": "dot", "type": "ellipse", "offset": [20, 21], "size": [14, 14], "color": "#7FD1B9"},
+      {"id": "label", "type": "text", "offset": [46, 20], "size": [120, 16], "text": "FRAME TIME", "color": "#DDE6EE"},
+      {"id": "reading", "type": "group", "offset": [18, 54], "size": [175, 36], "nodes": [
+        {"id": "value", "type": "text", "size": [118, 36], "bind": {"text": {"key": "frametime_ms", "decimals": 2}}, "weight": 700, "color": "#FFFFFF"},
+        {"id": "unit", "type": "text", "offset": [124, 19], "size": [40, 17], "text": "ms", "color": "#B5C3D0"}
+      ]},
+      {"id": "fps", "type": "text", "anchor": "top-right", "offset": [-20, 65], "size": [122, 24], "align": "right", "bind": {"text": {"key": "fps", "suffix": " FPS"}}, "color": "#FFFFFF"},
+      {"id": "load", "type": "bar", "offset": [20, 106], "size": [320, 6], "value": "frametime_ms", "max": 33.33, "color": "#7FD1B9", "track": "#FFFFFF32"},
+      {"id": "history", "type": "graph", "offset": [20, 125], "size": [320, 46], "seconds": 5, "color": "#7FD1B9", "stroke": 2, "fill": "#7FD1B940"}
+    ]}
+  ]
+}

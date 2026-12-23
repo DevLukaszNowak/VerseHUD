@@ -1,0 +1,705 @@
+{
+ "format": "gop-composition",
+ "version": [
+  1,
+  0
+ ],
+ "use": "hud",
+ "canvas": {
+  "size": [
+   1920,
+   1080
+  ],
+  "scaling": "height"
+ },
+ "tokens": {
+  "accent": "#80B9F7",
+  "ink": "#10141CF2",
+  "text": "#F9FAFC",
+  "soft": "#C2CBD8",
+  "ok": "#A5D479",
+  "warn": "#FFB744",
+  "bad": "#FF7264"
+ },
+ "components": {
+  "reading": {
+   "name": "Reading",
+   "revision": 1,
+   "size": [
+    250,
+    44
+   ],
+   "params": {
+    "label": {
+     "type": "text",
+     "default": "GPU"
+    },
+    "source": {
+     "type": "source",
+     "default": "gpu.load"
+    },
+    "unit": {
+     "type": "text",
+     "default": "%"
+    },
+    "top": {
+     "type": "number",
+     "default": 100
+    },
+    "tint": {
+     "type": "color",
+     "default": "$text"
+    },
+    "scale": {
+     "type": "number",
+     "default": 1
+    },
+    "digits": {
+     "type": "number",
+     "default": 0
+    }
+   },
+   "nodes": [
+    {
+     "id": "background",
+     "name": "Panel background",
+     "type": "rect",
+     "size": [
+      250,
+      44
+     ],
+     "color": "$ink"
+    },
+    {
+     "id": "label",
+     "name": "Label",
+     "type": "text",
+     "size": [
+      110,
+      14
+     ],
+     "text": "@label",
+     "color": "$text",
+     "weight": 600,
+     "align": "left",
+     "fit": "shrink",
+     "anchor": "left",
+     "offset": [
+      14,
+      0
+     ]
+    },
+    {
+     "id": "value",
+     "name": "Value",
+     "type": "text",
+     "size": [
+      108,
+      20
+     ],
+     "color": "@tint",
+     "align": "right",
+     "fit": "shrink",
+     "weight": 700,
+     "bind": {
+      "text": {
+       "key": "@source",
+       "scale": "@scale",
+       "decimals": "@digits",
+       "suffix": "@unit",
+       "missing": "–"
+      }
+     },
+     "anchor": "right",
+     "offset": [
+      -14,
+      0
+     ]
+    }
+   ]
+  },
+  "information": {
+   "name": "Information",
+   "revision": 1,
+   "size": [
+    330,
+    44
+   ],
+   "params": {
+    "label": {
+     "type": "text",
+     "default": "GAME"
+    },
+    "source": {
+     "type": "source",
+     "default": "app"
+    },
+    "tint": {
+     "type": "color",
+     "default": "$text"
+    }
+   },
+   "nodes": [
+    {
+     "id": "background",
+     "name": "Panel background",
+     "type": "rect",
+     "size": [
+      330,
+      44
+     ],
+     "color": "$ink"
+    },
+    {
+     "id": "label",
+     "name": "Label",
+     "type": "text",
+     "size": [
+      100,
+      14
+     ],
+     "text": "@label",
+     "color": "$text",
+     "weight": 600,
+     "align": "left",
+     "fit": "shrink",
+     "anchor": "left",
+     "offset": [
+      14,
+      0
+     ]
+    },
+    {
+     "id": "value",
+     "name": "Value",
+     "type": "text",
+     "size": [
+      196,
+      16
+     ],
+     "color": "@tint",
+     "align": "right",
+     "fit": "shrink",
+     "weight": 700,
+     "bind": {
+      "text": {
+       "key": "@source",
+       "missing": "–"
+      }
+     },
+     "anchor": "right",
+     "offset": [
+      -14,
+      0
+     ]
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "id": "fps",
+   "name": "Frames per second",
+   "type": "instance",
+   "component": "reading",
+   "offset": [
+    24,
+    24
+   ],
+   "params": {
+    "label": "FPS",
+    "source": "fps",
+    "unit": "",
+    "top": 240,
+    "tint": "$text",
+    "scale": 1,
+    "digits": 0
+   },
+   "anchor": "top-left"
+  },
+  {
+   "id": "frametime-ms",
+   "name": "Frame time",
+   "type": "instance",
+   "component": "reading",
+   "offset": [
+    24,
+    74
+   ],
+   "params": {
+    "label": "FRAME TIME",
+    "source": "frametime_ms",
+    "unit": " ms",
+    "top": 33,
+    "tint": "$text",
+    "scale": 1,
+    "digits": 1
+   },
+   "anchor": "top-left"
+  },
+  {
+   "id": "avg-fps",
+   "name": "Average FPS",
+   "type": "instance",
+   "component": "reading",
+   "offset": [
+    24,
+    124
+   ],
+   "params": {
+    "label": "AVG",
+    "source": "avg_fps",
+    "unit": "",
+    "top": 240,
+    "tint": "$text",
+    "scale": 1,
+    "digits": 0
+   },
+   "anchor": "top-left"
+  },
+  {
+   "id": "low1-avg-fps",
+   "name": "1% low",
+   "type": "instance",
+   "component": "reading",
+   "offset": [
+    24,
+    174
+   ],
+   "params": {
+    "label": "1% LOW",
+    "source": "low1_avg_fps",
+    "unit": "",
+    "top": 240,
+    "tint": "$text",
+    "scale": 1,
+    "digits": 0
+   },
+   "anchor": "top-left"
+  },
+  {
+   "id": "low01-avg-fps",
+   "name": "0.1% low",
+   "type": "instance",
+   "component": "reading",
+   "offset": [
+    24,
+    224
+   ],
+   "params": {
+    "label": "0.1% LOW",
+    "source": "low01_avg_fps",
+    "unit": "",
+    "top": 240,
+    "tint": "$text",
+    "scale": 1,
+    "digits": 0
+   },
+   "anchor": "top-left"
+  },
+  {
+   "id": "spikes-10s",
+   "name": "Spikes in 10 s",
+   "type": "instance",
+   "component": "reading",
+   "offset": [
+    24,
+    274
+   ],
+   "params": {
+    "label": "SPIKES / 10 s",
+    "source": "spikes_10s",
+    "unit": "",
+    "top": 20,
+    "tint": "$text",
+    "scale": 1,
+    "digits": 0
+   },
+   "anchor": "top-left"
+  },
+  {
+   "id": "gpu-load",
+   "name": "GPU load",
+   "type": "instance",
+   "component": "reading",
+   "offset": [
+    284,
+    24
+   ],
+   "params": {
+    "label": "GPU",
+    "source": "gpu.load",
+    "unit": "%",
+    "top": 100,
+    "tint": "$text",
+    "scale": 1,
+    "digits": 0
+   },
+   "anchor": "top-left"
+  },
+  {
+   "id": "gpu-temperature-c",
+   "name": "GPU temperature",
+   "type": "instance",
+   "component": "reading",
+   "offset": [
+    284,
+    74
+   ],
+   "params": {
+    "label": "GPU TEMP",
+    "source": "gpu.temperature_c",
+    "unit": "°C",
+    "top": 110,
+    "tint": "$text",
+    "scale": 1,
+    "digits": 0
+   },
+   "anchor": "top-left"
+  },
+  {
+   "id": "gpu-hotspot-c",
+   "name": "GPU hot spot",
+   "type": "instance",
+   "component": "reading",
+   "offset": [
+    284,
+    124
+   ],
+   "params": {
+    "label": "HOTSPOT",
+    "source": "gpu.hotspot_c",
+    "unit": "°C",
+    "top": 110,
+    "tint": "$text",
+    "scale": 1,
+    "digits": 0
+   },
+   "anchor": "top-left"
+  },
+  {
+   "id": "gpu-memory-temperature-c",
+   "name": "GPU memory temperature",
+   "type": "instance",
+   "component": "reading",
+   "offset": [
+    284,
+    174
+   ],
+   "params": {
+    "label": "VRAM TEMP",
+    "source": "gpu.memory_temperature_c",
+    "unit": "°C",
+    "top": 110,
+    "tint": "$text",
+    "scale": 1,
+    "digits": 0
+   },
+   "anchor": "top-left"
+  },
+  {
+   "id": "gpu-power-w",
+   "name": "GPU power",
+   "type": "instance",
+   "component": "reading",
+   "offset": [
+    284,
+    224
+   ],
+   "params": {
+    "label": "GPU POWER",
+    "source": "gpu.power_w",
+    "unit": " W",
+    "top": 300,
+    "tint": "$text",
+    "scale": 1,
+    "digits": 0
+   },
+   "anchor": "top-left"
+  },
+  {
+   "id": "gpu-mhz",
+   "name": "GPU clock",
+   "type": "instance",
+   "component": "reading",
+   "offset": [
+    284,
+    274
+   ],
+   "params": {
+    "label": "GPU CLOCK",
+    "source": "gpu.mhz",
+    "unit": " MHz",
+    "top": 3000,
+    "tint": "$text",
+    "scale": 1,
+    "digits": 0
+   },
+   "anchor": "top-left"
+  },
+  {
+   "id": "gpu-memory-mhz",
+   "name": "GPU memory clock",
+   "type": "instance",
+   "component": "reading",
+   "offset": [
+    284,
+    324
+   ],
+   "params": {
+    "label": "VRAM CLOCK",
+    "source": "gpu.memory_mhz",
+    "unit": " MHz",
+    "top": 3000,
+    "tint": "$text",
+    "scale": 1,
+    "digits": 0
+   },
+   "anchor": "top-left"
+  },
+  {
+   "id": "gpu-fan-rpm",
+   "name": "GPU fan",
+   "type": "instance",
+   "component": "reading",
+   "offset": [
+    284,
+    374
+   ],
+   "params": {
+    "label": "GPU FAN",
+    "source": "gpu.fan_rpm",
+    "unit": " RPM",
+    "top": 3500,
+    "tint": "$text",
+    "scale": 1,
+    "digits": 0
+   },
+   "anchor": "top-left"
+  },
+  {
+   "id": "gpu-vram-used-bytes",
+   "name": "GPU memory in use",
+   "type": "instance",
+   "component": "reading",
+   "offset": [
+    284,
+    424
+   ],
+   "params": {
+    "label": "VRAM",
+    "source": "gpu.vram_used_bytes",
+    "unit": " GiB",
+    "top": 8,
+    "tint": "$text",
+    "scale": 9.313225746154785e-10,
+    "digits": 1
+   },
+   "anchor": "top-left"
+  },
+  {
+   "id": "gpu-vram-total-bytes",
+   "name": "GPU memory in total",
+   "type": "instance",
+   "component": "reading",
+   "offset": [
+    284,
+    474
+   ],
+   "params": {
+    "label": "VRAM TOTAL",
+    "source": "gpu.vram_total_bytes",
+    "unit": " GiB",
+    "top": 24,
+    "tint": "$text",
+    "scale": 9.313225746154785e-10,
+    "digits": 0
+   },
+   "anchor": "top-left"
+  },
+  {
+   "id": "cpu-load",
+   "name": "CPU load",
+   "type": "instance",
+   "component": "reading",
+   "offset": [
+    544,
+    24
+   ],
+   "params": {
+    "label": "CPU",
+    "source": "cpu.load",
+    "unit": "%",
+    "top": 100,
+    "tint": "$text",
+    "scale": 1,
+    "digits": 0
+   },
+   "anchor": "top-left"
+  },
+  {
+   "id": "cpu-temperature-c",
+   "name": "CPU temperature",
+   "type": "instance",
+   "component": "reading",
+   "offset": [
+    544,
+    74
+   ],
+   "params": {
+    "label": "CPU TEMP",
+    "source": "cpu.temperature_c",
+    "unit": "°C",
+    "top": 100,
+    "tint": "$text",
+    "scale": 1,
+    "digits": 0
+   },
+   "anchor": "top-left"
+  },
+  {
+   "id": "cpu-mhz",
+   "name": "CPU clock",
+   "type": "instance",
+   "component": "reading",
+   "offset": [
+    544,
+    124
+   ],
+   "params": {
+    "label": "CPU CLOCK",
+    "source": "cpu.mhz",
+    "unit": " MHz",
+    "top": 5500,
+    "tint": "$text",
+    "scale": 1,
+    "digits": 0
+   },
+   "anchor": "top-left"
+  },
+  {
+   "id": "ram-used-bytes",
+   "name": "RAM in use",
+   "type": "instance",
+   "component": "reading",
+   "offset": [
+    544,
+    174
+   ],
+   "params": {
+    "label": "RAM",
+    "source": "ram.used_bytes",
+    "unit": " GiB",
+    "top": 32,
+    "tint": "$text",
+    "scale": 9.313225746154785e-10,
+    "digits": 1
+   },
+   "anchor": "top-left"
+  },
+  {
+   "id": "ram-total-bytes",
+   "name": "RAM in total",
+   "type": "instance",
+   "component": "reading",
+   "offset": [
+    544,
+    224
+   ],
+   "params": {
+    "label": "RAM TOTAL",
+    "source": "ram.total_bytes",
+    "unit": " GiB",
+    "top": 64,
+    "tint": "$text",
+    "scale": 9.313225746154785e-10,
+    "digits": 0
+   },
+   "anchor": "top-left"
+  },
+  {
+   "id": "swap-used-bytes",
+   "name": "Swap in use",
+   "type": "instance",
+   "component": "reading",
+   "offset": [
+    544,
+    274
+   ],
+   "params": {
+    "label": "SWAP",
+    "source": "swap.used_bytes",
+    "unit": " GiB",
+    "top": 16,
+    "tint": "$text",
+    "scale": 9.313225746154785e-10,
+    "digits": 1
+   },
+   "anchor": "top-left"
+  },
+  {
+   "id": "app",
+   "name": "Game",
+   "type": "instance",
+   "component": "information",
+   "offset": [
+    804,
+    24
+   ],
+   "params": {
+    "label": "GAME",
+    "source": "app",
+    "tint": "$text"
+   },
+   "anchor": "top-left"
+  },
+  {
+   "id": "engine",
+   "name": "Engine (DXVK, VKD3D)",
+   "type": "instance",
+   "component": "information",
+   "offset": [
+    804,
+    74
+   ],
+   "params": {
+    "label": "ENGINE",
+    "source": "engine",
+    "tint": "$text"
+   },
+   "anchor": "top-left"
+  },
+  {
+   "id": "proton",
+   "name": "Proton version",
+   "type": "instance",
+   "component": "information",
+   "offset": [
+    804,
+    124
+   ],
+   "params": {
+    "label": "PROTON",
+    "source": "proton",
+    "tint": "$text"
+   },
+   "anchor": "top-left"
+  },
+  {
+   "id": "resolution",
+   "name": "Resolution",
+   "type": "instance",
+   "component": "information",
+   "offset": [
+    804,
+    174
+   ],
+   "params": {
+    "label": "RESOLUTION",
+    "source": "resolution",
+    "tint": "$text"
+   },
+   "anchor": "top-left"
+  }
+ ]
+}

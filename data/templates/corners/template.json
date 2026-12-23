@@ -1,0 +1,66 @@
+{
+ "name": {
+  "en": "Four corners",
+  "pl": "Cztery rogi"
+ },
+ "about": {
+  "en": "The centre of the screen stays free, readings sit in the corners.",
+  "pl": "Środek ekranu zostaje wolny, odczyty są w rogach."
+ },
+ "metrics": [
+  {
+   "key": "fps",
+   "nodes": [
+    "fps"
+   ]
+  },
+  {
+   "key": "low1_avg_fps",
+   "nodes": [
+    "low1-avg-fps"
+   ]
+  },
+  {
+   "key": "gpu.load",
+   "nodes": [
+    "gpu-load"
+   ]
+  },
+  {
+   "key": "gpu.temperature_c",
+   "nodes": [
+    "gpu-temperature-c"
+   ]
+  },
+  {
+   "key": "gpu.power_w",
+   "nodes": [
+    "gpu-power-w"
+   ]
+  },
+  {
+   "key": "cpu.load",
+   "nodes": [
+    "cpu-load"
+   ]
+  },
+  {
+   "key": "cpu.temperature_c",
+   "nodes": [
+    "cpu-temperature-c"
+   ]
+  },
+  {
+   "key": "gpu.vram_used_bytes",
+   "nodes": [
+    "gpu-vram-used-bytes"
+   ]
+  },
+  {
+   "key": "ram.used_bytes",
+   "nodes": [
+    "ram-used-bytes"
+   ]
+  }
+ ]
+}

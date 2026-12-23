@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=VerseHUD
+GenericName=Game overlay constructor
+GenericName[pl]=Konstruktor nakładek do gier
+Comment=Design game overlays and analyse benchmarks
+Comment[pl]=Projektuj nakładki do gier i analizuj benchmarki
+Exec=versehud
+Icon=io.github.DevLukaszNowak.VerseHUD
+Terminal=false
+Categories=Utility;
+Keywords=HUD;overlay;benchmark;FPS;frametime;MangoHud;nakładka;
+StartupWMClass=io.github.DevLukaszNowak.VerseHUD

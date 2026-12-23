@@ -1,0 +1,165 @@
+{
+  "schema": 1,
+  "size": [
+    1080,
+    1920
+  ],
+  "background": "#0B1018",
+  "elements": [
+    {
+      "type": "text",
+      "id": "title",
+      "x": 60,
+      "y": 68,
+      "width": 960,
+      "height": 126,
+      "text": "{title}",
+      "style": {
+        "font_size": 84,
+        "weight": 700,
+        "color": "#F2F6FA",
+        "align": "left"
+      }
+    },
+    {
+      "type": "text",
+      "id": "subtitle",
+      "x": 60,
+      "y": 202,
+      "width": 960,
+      "height": 80,
+      "text": "{subtitle}",
+      "style": {
+        "font_size": 42,
+        "weight": 500,
+        "color": "#AAB6C5",
+        "align": "left"
+      }
+    },
+    {
+      "type": "text",
+      "id": "hero",
+      "x": 60,
+      "y": 348,
+      "width": 960,
+      "height": 185,
+      "text": "{avg_fps:.1} FPS",
+      "style": {
+        "font_size": 139,
+        "weight": 700,
+        "color": "#1BAF7A",
+        "align": "left"
+      }
+    },
+    {
+      "type": "text",
+      "id": "average",
+      "x": 60,
+      "y": 542,
+      "width": 960,
+      "height": 63,
+      "text": "Average",
+      "style": {
+        "font_size": 45,
+        "weight": 500,
+        "color": "#AAB6C5",
+        "align": "left"
+      }
+    },
+    {
+      "type": "bars",
+      "id": "fps",
+      "x": 60,
+      "y": 679,
+      "width": 960,
+      "height": 449,
+      "style": {
+        "font_size": 35,
+        "weight": 600,
+        "series": "#1BAF7A",
+        "series_b": "#4A7DE0",
+        "grid": "#2A3545"
+      },
+      "metrics": [
+        {
+          "key": "p1_fps",
+          "label": "P1"
+        },
+        {
+          "key": "low1_avg_fps",
+          "label": "1% Low Average"
+        },
+        {
+          "key": "p01_fps",
+          "label": "P0.1"
+        },
+        {
+          "key": "low01_avg_fps",
+          "label": "0.1% Low Average"
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "id": "units",
+      "x": 60,
+      "y": 1220,
+      "width": 545,
+      "height": 65,
+      "text": "Frame time",
+      "style": {
+        "font_size": 47,
+        "weight": 600,
+        "color": "#F2F6FA",
+        "align": "left"
+      }
+    },
+    {
+      "type": "text",
+      "id": "stutters",
+      "x": 590,
+      "y": 1220,
+      "width": 430,
+      "height": 65,
+      "text": "Stutters   {stutter_count}",
+      "style": {
+        "font_size": 38,
+        "weight": 600,
+        "color": "#F2C260",
+        "align": "right"
+      }
+    },
+    {
+      "type": "frametime",
+      "id": "trace",
+      "x": 53,
+      "y": 1331,
+      "width": 976,
+      "height": 358,
+      "target_ms": 16.667,
+      "style": {
+        "font_size": 27,
+        "stroke_width": 2,
+        "series": "#1BAF7A",
+        "series_b": "#4A7DE0",
+        "marker": "#F2C260",
+        "grid": "#2A3545"
+      }
+    },
+    {
+      "type": "text",
+      "id": "author",
+      "x": 60,
+      "y": 1765,
+      "width": 960,
+      "height": 83,
+      "text": "{author}",
+      "style": {
+        "font_size": 39,
+        "weight": 500,
+        "color": "#AAB6C5",
+        "align": "left"
+      }
+    }
+  ]
+}

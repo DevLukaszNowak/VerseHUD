@@ -1,0 +1,108 @@
+{
+ "name": {
+  "en": "Creator",
+  "pl": "Creator"
+ },
+ "about": {
+  "en": "Replace YOUR CHANNEL with your channel name and choose which readings appear in the video.",
+  "pl": "Wpisz nazwę kanału w miejsce napisu TWÓJ KANAŁ i wybierz pomiary widoczne na filmie."
+ },
+ "metrics": [
+  {
+   "key": "fps",
+   "nodes": [
+    "fps"
+   ]
+  },
+  {
+   "key": "avg_fps",
+   "nodes": [
+    "average"
+   ]
+  },
+  {
+   "key": "low1_avg_fps",
+   "nodes": [
+    "low-one"
+   ]
+  },
+  {
+   "key": "low01_avg_fps",
+   "nodes": [
+    "low-point-one"
+   ]
+  },
+  {
+   "key": "frametime_ms",
+   "nodes": [
+    "time"
+   ]
+  },
+  {
+   "key": "gpu.load",
+   "nodes": [
+    "gpu"
+   ]
+  },
+  {
+   "key": "gpu.temperature_c",
+   "nodes": [
+    "gpu-temp"
+   ]
+  },
+  {
+   "key": "cpu.load",
+   "nodes": [
+    "cpu"
+   ]
+  },
+  {
+   "key": "cpu.temperature_c",
+   "nodes": [
+    "cpu-temp"
+   ]
+  },
+  {
+   "key": "gpu.vram_used_bytes",
+   "nodes": [
+    "vram"
+   ]
+  },
+  {
+   "key": "ram.used_bytes",
+   "nodes": [
+    "ram"
+   ]
+  },
+  {
+   "key": "frames",
+   "nodes": [
+    "graph"
+   ]
+  },
+  {
+   "key": "gpu.name",
+   "nodes": [
+    "gpu-name"
+   ]
+  },
+  {
+   "key": "cpu.name",
+   "nodes": [
+    "cpu-name"
+   ]
+  },
+  {
+   "key": "recording",
+   "nodes": [
+    "rec"
+   ]
+  },
+  {
+   "key": "recording_s",
+   "nodes": [
+    "timer"
+   ]
+  }
+ ]
+}

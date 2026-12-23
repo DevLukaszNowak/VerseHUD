@@ -1,0 +1,181 @@
+// Graphics: the sheet fills the window. Format and palette in the bar, the rest in a panel.
+import { Theme, Icons, Screen, Label, Small, LineH, LineV } from "@gameopt-ui/base.slint";
+import { IconButton, Button, Switch, TextField, Select } from "@gameopt-ui/controls.slint";
+import { Sheet, Ratio, PairKey } from "@performance/sheet.slint";
+import { Graphic, Analysis } from "@performance/state.slint";
+import { GraphicTexts, GraphicColors, GraphicChart, GraphicStats, GraphicTemplates } from "@performance/graphic-forms.slint";
+import { Scroll } from "@gameopt-ui/panes.slint";
+import { BottomBar, Command, Drawer } from "parts.slint";
+
+export component GraphicPage inherits VerticalLayout {
+    property <bool> open: true;
+    Rectangle {
+        vertical-stretch: 1;
+        clip: true;
+        Sheet {
+            x: root.open ? 340px : 0px;
+            width: parent.width - self.x;
+        }
+        Drawer {
+            height: parent.height;
+            open: root.open;
+            title: @tr("Content");
+            closed => {
+                root.open = false;
+            }
+            Scroll {
+                vertical-stretch: 1;
+                VerticalLayout {
+                    padding-left: 20px;
+                    padding-right: 20px;
+                    padding-bottom: 20px;
+                    spacing: 10px;
+                    GraphicTexts { }
+                    LineH { }
+                    for p in Graphic.parts: Switch {
+                        text: p.name;
+                        checked: p.on;
+                        toggled => {
+                            Graphic.toggle(p.id);
+                        }
+                    }
+                    if Graphic.arranged: Button {
+                        text: @tr("Reset the layout");
+                        clicked => {
+                            Graphic.reset-layout();
+                        }
+                    }
+                    LineH { }
+                    GraphicChart { }
+                    LineH { }
+                    Label {
+                        text: @tr("Statistics in the table");
+                        strong: true;
+                    }
+                    GraphicStats { }
+                    LineH { }
+                    Label {
+                        text: @tr("Colours");
+                        strong: true;
+                    }
+                    GraphicColors { }
+                    LineH { }
+                    Label {
+                        text: @tr("My templates");
+                        strong: true;
+                    }
+                    GraphicTemplates { }
+                    LineH { }
+                    PairKey {
+                        text: Analysis.main.name;
+                        lettered: Analysis.comparing;
+                    }
+                    if Analysis.comparing: PairKey {
+                        slot: 1;
+                        text: Analysis.other.name;
+                    }
+                }
+            }
+        }
+    }
+    BottomBar {
+        Command {
+            text: @tr("Content");
+            icon: Icons.text-aa;
+            on: root.open;
+            clicked => {
+                root.open = !root.open;
+            }
+        }
+        Rectangle {
+            width: 17px;
+            LineV {
+                height: 24px;
+            }
+        }
+        for name[i] in Graphic.shapes: Rectangle {
+            width: 78px;
+            border-radius: Theme.radius;
+            background: hit.has-hover ? Theme.hover : transparent;
+            Rectangle {
+                y: -14px;
+                height: 2px;
+                visible: i == Graphic.shape;
+                background: Theme.accent;
+            }
+            Ratio {
+                x: 8px;
+                shape: i;
+                size: 20px;
+                ink: i == Graphic.shape ? Theme.accent-text : Theme.text-faint;
+            }
+            Text {
+                x: 35px;
+                text: name;
+                font-size: Theme.size;
+                font-weight: i == Graphic.shape ? Theme.strong : Theme.normal;
+                color: i == Graphic.shape ? Theme.text : Theme.text-soft;
+            }
+            hit := TouchArea {
+                clicked => {
+                    Graphic.shape = i;
+                    Graphic.changed();
+                }
+            }
+        }
+        Select {
+            width: 150px;
+            options: Graphic.sizes;
+            current: Graphic.size;
+            picked(i) => {
+                Graphic.size = i;
+                Graphic.changed();
+            }
+        }
+        Small {
+            horizontal-stretch: 1;
+            text: Graphic.weight == "" ? "" : @tr("  Saved, ") + Graphic.weight;
+        }
+        for c[i] in Graphic.papers: Rectangle {
+            width: 36px;
+            Rectangle {
+                width: 28px;
+                height: 28px;
+                border-radius: 14px;
+                background: c;
+                border-width: 1px;
+                border-color: Theme.line-strong;
+                Rectangle {
+                    width: 10px;
+                    height: 10px;
+                    border-radius: 5px;
+                    background: Graphic.inks[i];
+                }
+            }
+            Rectangle {
+                width: 36px;
+                height: 36px;
+                border-radius: 18px;
+                border-width: i == Graphic.scheme ? 2px : 0px;
+                border-color: Theme.accent;
+            }
+            TouchArea {
+                clicked => {
+                    Graphic.scheme = i;
+                    Graphic.color(-1, "");
+                }
+            }
+        }
+        Rectangle {
+            width: 12px;
+        }
+        Switch {
+            text: @tr("No background");
+            checked: Graphic.clear;
+            toggled(on) => {
+                Graphic.clear = on;
+                Graphic.changed();
+            }
+        }
+    }
+}

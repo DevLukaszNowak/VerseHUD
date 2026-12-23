@@ -1,0 +1,410 @@
+[
+  {
+    "id": "start",
+    "title": "Start in 5 minutes",
+    "blocks": [
+      {
+        "kind": "text",
+        "text": "A HUD is an overlay on top of your game. It can show frames per second (FPS), GPU temperature and other readings. Start with a preset layout."
+      },
+      {
+        "kind": "step",
+        "text": "If you already have a layout open, go to the next step. To start a project, press Ctrl+N, give it a name, pick a layout and click “Create”."
+      },
+      {
+        "kind": "step",
+        "text": "Open HUD (Ctrl+2). In Basic, tick the values you want under “Readings”. In Studio, drag readings from the library onto the picture."
+      },
+      {
+        "kind": "step",
+        "text": "Drag the HUD away from the map and health bar. Press Ctrl+S to save the project."
+      },
+      {
+        "kind": "step",
+        "text": "Before using “Show in a game”, read “HUD in a game” for the Steam setup and the anti-cheat warning."
+      },
+      {
+        "kind": "tip",
+        "text": "“Sample data” shows made-up numbers. Select “This computer, live” to check your hardware readings. A dash means a reading is unavailable."
+      },
+      {
+        "kind": "action",
+        "text": "Open HUD",
+        "target": "page-1"
+      }
+    ]
+  },
+  {
+    "id": "modes",
+    "title": "Basic and Studio",
+    "blocks": [
+      {
+        "kind": "text",
+        "text": "In Basic, start with “Layout”. A new layout replaces the current one. Press Ctrl+Z to undo the change. Use “Look” to set the position, size, background and main colour."
+      },
+      {
+        "kind": "text",
+        "text": "Studio lets you edit individual elements. The library and layers are on the left. On the right you can adjust the selected item’s properties, rules and motion."
+      },
+      {
+        "kind": "keys",
+        "text": "Switch modes. Your project stays open with all unsaved changes.",
+        "key": "Ctrl+M"
+      },
+      {
+        "kind": "keys",
+        "text": "Switch between Overview, HUD, Benchmark and Graphics, in that order.",
+        "key": "Ctrl+1 … Ctrl+4"
+      },
+      {
+        "kind": "keys",
+        "text": "Open “Settings” to change the language, theme or text size.",
+        "key": "Ctrl+,"
+      },
+      {
+        "kind": "keys",
+        "text": "Open “Keyboard and mouse”.",
+        "key": "F1"
+      },
+      {
+        "kind": "tip",
+        "text": "To reopen the guide, use “Help” in Studio or the project menu in the top left corner in Basic."
+      },
+      {
+        "kind": "action",
+        "text": "Settings",
+        "target": "settings"
+      }
+    ]
+  },
+  {
+    "id": "hud",
+    "title": "Building a HUD",
+    "blocks": [
+      {
+        "kind": "step",
+        "text": "Open HUD in Studio. Pick a category above the library thumbnails. Drag a panel or a single reading such as GPU temperature onto the picture."
+      },
+      {
+        "kind": "step",
+        "text": "Select a single reading. In “Properties”, find “Shown as”. Choose “Number”, “Bar”, “Circular gauge” or “Graph”."
+      },
+      {
+        "kind": "step",
+        "text": "Drag an item to move it. Arrow keys move it by one pixel, or ten with Shift. Drag a corner to resize it. Hold Shift while resizing a panel to change only its frame."
+      },
+      {
+        "kind": "step",
+        "text": "Click a ruler to add a guide. G toggles the grid and S toggles snapping. Hold Alt as you drag to turn snapping off temporarily."
+      },
+      {
+        "kind": "step",
+        "text": "If one item covers another, select it in “Layers”. Ctrl+] moves it up and Ctrl+[ moves it down. Hold Shift to select several items and press Ctrl+G to group them."
+      },
+      {
+        "kind": "step",
+        "text": "Select a preset panel and choose “Split into elements” (Ctrl+Shift+G). Now you can move each reading separately. Repeat on a reading to edit its parts, such as the caption and number."
+      },
+      {
+        "kind": "step",
+        "text": "To reuse an item in another project, right-click it and choose “Save as my component”. Find it under “Mine” in the library. Components with pictures or custom fonts stay in the current project."
+      },
+      {
+        "kind": "tip",
+        "text": "Hold Ctrl and scroll to zoom. Hold the middle mouse button and drag to pan."
+      },
+      {
+        "kind": "action",
+        "text": "Open HUD",
+        "target": "page-1"
+      }
+    ]
+  },
+  {
+    "id": "rules",
+    "title": "Colours, rules and motion",
+    "blocks": [
+      {
+        "kind": "step",
+        "text": "In Studio, select an item with its own colour. Click the colour swatch in “Properties”. To copy its look, press Ctrl+Alt+C, select another item and press Ctrl+Alt+V."
+      },
+      {
+        "kind": "step",
+        "text": "To highlight a drop below 60 FPS, open “Rules” and click “Add a rule”. Under “When”, select the FPS reading, choose “below” and enter 60."
+      },
+      {
+        "kind": "step",
+        "text": "Under “Then”, choose “Change the colour” and pick a warning colour. If the item has no colour of its own, try another effect such as changing the opacity."
+      },
+      {
+        "kind": "text",
+        "text": "If the colour keeps switching near 60 FPS, increase the first value under “Return margin”. It sets how far the reading must move back past the threshold before the effect ends. The second field sets how long the condition must hold in milliseconds."
+      },
+      {
+        "kind": "step",
+        "text": "In “Motion”, choose how the item appears and disappears. Try “Fade”. Select “Sample data” and start the preview below the picture. Press Space to pause."
+      },
+      {
+        "kind": "action",
+        "text": "Open HUD",
+        "target": "page-1"
+      }
+    ]
+  },
+  {
+    "id": "game",
+    "title": "HUD in a game",
+    "blocks": [
+      {
+        "kind": "text",
+        "text": "The overlay is made for Vulkan games, including Windows games that use Vulkan through Proton. OpenGL is unsupported. Steam from Flathub has yet to be tested."
+      },
+      {
+        "kind": "text",
+        "text": "Keep the HUD off in games with anti-cheat and in ranked online matches. You could lose your account. A lock means VerseHUD detected anti-cheat. Detection can miss some games."
+      },
+      {
+        "kind": "step",
+        "text": "Open your HUD project and click “Show in a game”. Check “Usual overlay” at the top."
+      },
+      {
+        "kind": "step",
+        "text": "Find a game and turn on the switch next to its name. To use a different HUD just for that game, select a project in its row."
+      },
+      {
+        "kind": "step",
+        "text": "If you see “After Steam is closed”, choose “Exit” from the Steam menu. Leave VerseHUD open until that message disappears."
+      },
+      {
+        "kind": "step",
+        "text": "Click “Play this game” or launch it from Steam. Restart the game if it is already running. The HUD loads when the game starts."
+      },
+      {
+        "kind": "tip",
+        "text": "Once the game is set up you can close VerseHUD. Keep it open to use shortcuts. After editing a project, press Ctrl+S to send the changes to the game."
+      },
+      {
+        "kind": "action",
+        "text": "Show in a game",
+        "target": "capture"
+      }
+    ]
+  },
+  {
+    "id": "keys",
+    "title": "Shortcuts in a game",
+    "blocks": [
+      {
+        "kind": "step",
+        "text": "In “Show in a game”, turn on “Shortcuts in a game”. Approve the shortcuts when your desktop asks."
+      },
+      {
+        "kind": "step",
+        "text": "Keep VerseHUD open. You can minimise it. Launch the game with the HUD enabled."
+      },
+      {
+        "kind": "keys",
+        "text": "Show or hide the overlay.",
+        "key": "hud"
+      },
+      {
+        "kind": "keys",
+        "text": "Start or stop recording performance. The shortcut skips the start delay.",
+        "key": "record"
+      },
+      {
+        "kind": "tip",
+        "text": "You see the defaults until the desktop reports its assigned keys. In KDE you can change them in the desktop shortcut settings. Press F1 in the main VerseHUD window to see the list again."
+      },
+      {
+        "kind": "action",
+        "text": "Show in a game",
+        "target": "capture"
+      }
+    ]
+  },
+  {
+    "id": "benchmark",
+    "title": "Benchmark",
+    "blocks": [
+      {
+        "kind": "text",
+        "text": "A benchmark records game performance. To test one setting, play through the same section twice. Change only that setting between runs."
+      },
+      {
+        "kind": "step",
+        "text": "Launch your game with the HUD enabled. Open “Show in a game”. Set “Record for” to 0.1–240 minutes. Use “starting after” to allow 0–600 seconds to return to the game."
+      },
+      {
+        "kind": "step",
+        "text": "Click “Record” and return to the game. Recording ends after the time you set. To finish early, click “Stop recording”. In “Show in a game”, click “Show the results”."
+      },
+      {
+        "kind": "text",
+        "text": "Average tells you how many frames per second the game delivered over the measured section. A high average can hide brief drops in smoothness."
+      },
+      {
+        "kind": "text",
+        "text": "1% low gives the average FPS for the slowest 1% of frames. 0.1% low covers the slowest one in a thousand. Higher values mean smoother play during slow moments. The second measure needs at least a thousand frames."
+      },
+      {
+        "kind": "text",
+        "text": "P95 and P99 measure frame time in milliseconds. If P99 is 20 ms, about 99% of frames took 20 ms or less. P95 gives the same cutoff for 95% of frames. Lower is better."
+      },
+      {
+        "kind": "text",
+        "text": "“Stutters” counts frames that took much longer than nearby frames. Check the chart to see if the spikes happened during play or on a loading screen."
+      },
+      {
+        "kind": "step",
+        "text": "In “Overview”, click the first run (A). For the second run, choose “Compare with A” in Basic or click the square beside the run in Studio. The second run becomes B."
+      },
+      {
+        "kind": "step",
+        "text": "In Benchmark, drag across the chart to leave out the game menu. Select at least a second and click “Keep only this part”. In a comparison, use “Trim A to this” or “Trim B to this”. The file stays intact. Use “Restore the whole A” or “Restore the whole B” to undo a trim."
+      },
+      {
+        "kind": "step",
+        "text": "To remove a recording, click the bin next to its name on the list and confirm. In Benchmark the Delete key removes recording A. The file moves to the trash folder in the VerseHUD data directory."
+      },
+      {
+        "kind": "action",
+        "text": "Open Benchmark",
+        "target": "page-2"
+      }
+    ]
+  },
+  {
+    "id": "graphics",
+    "title": "Graphics",
+    "blocks": [
+      {
+        "kind": "step",
+        "text": "Select a run or an A/B pair in Benchmark. Drag across the chart to select the section you want to show. Open “Graphics” (Ctrl+4)."
+      },
+      {
+        "kind": "step",
+        "text": "In Studio, expand “Texts”. Enter a title, description and author. You can also add a PNG or JPG logo. In “Colours”, choose a background, text colour and separate colours for A and B."
+      },
+      {
+        "kind": "step",
+        "text": "Choose an aspect ratio and image size. Click an item in the preview to move or resize it. “Reset the layout” undoes manual placement."
+      },
+      {
+        "kind": "step",
+        "text": "Choose a format next to “Save the picture”, then click the button and choose a file."
+      },
+      {
+        "kind": "keys",
+        "text": "For sharp text or a transparent background.",
+        "key": "PNG"
+      },
+      {
+        "kind": "keys",
+        "text": "For sites that require JPG. Use a solid background.",
+        "key": "JPG"
+      },
+      {
+        "kind": "keys",
+        "text": "For sharing when file size matters.",
+        "key": "WebP"
+      },
+      {
+        "kind": "keys",
+        "text": "For editing lines and text in an app such as Inkscape. The file includes the chart and results table without the logo or custom layout.",
+        "key": "SVG"
+      },
+      {
+        "kind": "tip",
+        "text": "To work on individual elements in VerseHUD, click “Edit freely in the constructor” in Studio. This creates a separate graphics project. “Back to the HUD” at the top right returns to the previous HUD."
+      },
+      {
+        "kind": "action",
+        "text": "Open Graphics",
+        "target": "page-3"
+      }
+    ]
+  },
+  {
+    "id": "files",
+    "title": "Files, backup and removal",
+    "blocks": [
+      {
+        "kind": "text",
+        "text": "In the Flatpak version, projects are in projects, recordings in runs and custom components in components. You’ll find all three folders here."
+      },
+      {
+        "kind": "text",
+        "text": "~/.var/app/io.github.DevLukaszNowak.VerseHUD/data/versehud/"
+      },
+      {
+        "kind": "step",
+        "text": "Close the game and VerseHUD. Copy the entire versehud folder to another drive. To keep preferences and recording trims too, copy config/versehud from the same app directory."
+      },
+      {
+        "kind": "step",
+        "text": "To transfer one project, open it and choose “Share as .gopkg…” from “File” in Studio or the project menu in Basic. On the other computer, open “File” in Studio and choose “Open a .gopkg project…”."
+      },
+      {
+        "kind": "step",
+        "text": "Before uninstalling, open “Show in a game”. If any games are enabled, click “Turn off in all games”. Exit Steam and wait for the changes to take effect. Remove any VerseHUD commands you added to other launchers."
+      },
+      {
+        "kind": "tip",
+        "text": "A game may fail to start if its launch command still points to a removed program. If needed, remove the VerseHUD entry from “Launch Options” in the game’s Steam properties."
+      },
+      {
+        "kind": "step",
+        "text": "Close VerseHUD. To uninstall a per-user Flatpak and keep your data, enter the following command in a terminal. Adding --delete-data permanently removes the app’s data as well."
+      },
+      {
+        "kind": "text",
+        "text": "flatpak uninstall --user io.github.DevLukaszNowak.VerseHUD"
+      },
+      {
+        "kind": "action",
+        "text": "Overview",
+        "target": "page-0"
+      }
+    ]
+  },
+  {
+    "id": "help",
+    "title": "When something goes wrong",
+    "blocks": [
+      {
+        "kind": "text",
+        "text": "Missing HUD? Open “Show in a game” and check the message beside the game name. If the HUD is hidden, click “Show the overlay”. Check the selected project, save it again and restart the game."
+      },
+      {
+        "kind": "text",
+        "text": "Is the game running without Vulkan? If it offers a choice, select Vulkan and restart it. Some games use a picture format the HUD cannot display yet."
+      },
+      {
+        "kind": "text",
+        "text": "Game missing from the list? Clear “Search”. Check that the library drive is connected. The Flatpak can read libraries on drives mounted under /mnt, /media and /run/media. Restart VerseHUD after connecting the drive."
+      },
+      {
+        "kind": "text",
+        "text": "Steam still running after you close its window? Choose “Exit” from the Steam menu. VerseHUD waits for Steam to exit before saving. It keeps a backup in steam-backup before changing launch options."
+      },
+      {
+        "kind": "text",
+        "text": "Shortcuts not responding? Check desktop permission and the keys listed in “Show in a game”. If your desktop lacks shortcut support, use the buttons in that window while the game runs."
+      },
+      {
+        "kind": "text",
+        "text": "No results? In Studio, open “File” and choose “Add runs from files…” to load a .gobench recording or a MangoHud .csv file. If the file picker fails to open, check that the desktop portal for KDE or GNOME is installed."
+      },
+      {
+        "kind": "tip",
+        "text": "Lost your Studio panels? F3 toggles the left panel and F4 the right. F9 hides or restores both."
+      },
+      {
+        "kind": "action",
+        "text": "Show in a game",
+        "target": "capture"
+      }
+    ]
+  }
+]

@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="160" viewBox="0 0 1100 160" role="img" aria-label="Support VerseHUD on PayPal">
+ <defs>
+  <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="#34363c"/></pattern>
+  <pattern id="ticks" width="80" height="15" patternUnits="userSpaceOnUse"><path d="M0 0v15M10 0v5M20 0v5M30 0v5M40 0v9M50 0v5M60 0v5M70 0v5" stroke="#777b84"/></pattern>
+ </defs>
+ <rect width="1100" height="160" fill="#17181b"/>
+ <path fill="url(#grid)" d="M0 0h1100v160H0z"/>
+ <path fill="url(#ticks)" d="M0 0h1100v15H0z"/>
+ <g stroke="#f2b75c" stroke-width="3" fill="none">
+  <path d="M41 54V41h13m64 0h13v13m0 64v13h-13m-64 0H41v-13"/>
+  <path d="M86 113 61 88C44 69 70 46 86 67c16-21 42 2 25 21Z" stroke-linejoin="round" stroke-width="5"/>
+  <path d="M617 86h35l8-10 10 20 13-38 14 56 12-39 9 11h34" stroke-linejoin="round"/>
+ </g>
+ <g font-family="Arial,sans-serif" font-weight="bold">
+  <text x="164" y="101" font-size="46" fill="#ededf0" letter-spacing="-1.6">Support VerseHUD</text>
+  <rect x="790" y="46" width="265" height="80" rx="6" fill="#f2b75c"/>
+  <text x="826" y="99" font-size="39" font-style="italic" fill="#241907">PayPal</text>
+  <path d="M993 98l24-24m-23 0h23v23" stroke="#241907" fill="none" stroke-width="4" stroke-linecap="round"/>
+ </g>
+</svg>

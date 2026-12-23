@@ -1,0 +1,514 @@
+// Data and events of the application. No look here: Python fills these fields, the screens show them.
+// Both modes, Basic and Studio, use this one file.
+import { Palette } from "std-widgets.slint";
+
+export struct Layer {
+    id: string,
+    name: string,
+    kind: string,
+    depth: int,
+    children: int,
+    open: bool,
+    locked: bool,
+    hidden: bool,
+    selected: bool,
+}
+export struct Block {
+    id: string,
+    name: string,
+    group: string,
+    picture: image,
+}
+export struct Mark {
+    x: float,
+    y: float,
+    w: float,
+    h: float,
+}
+export struct Line {
+    vertical: bool,
+    at: float,
+}
+// One editable property. Python decides which properties an object has, the forms only show them.
+export struct Field {
+    key: string,
+    label: string,
+    kind: string, // text, number, color, source, choice, toggle, slider, info
+    text: string,
+    number: float,
+    digits: int,
+    unit: string,
+    minimum: float,
+    maximum: float,
+    tint: color,
+    choice: int,
+    options: [string],
+    on: bool,
+    off: bool, // the value is automatic
+}
+// "When X is above Y, change Z".
+export struct Rule {
+    source: int,
+    op: int,
+    value: float,
+    hysteresis: float,
+    wait: float,
+    effect: int,
+    tint: color,
+    code: string,
+    amount: float,
+    fade: float,
+    complex: string, // shown instead of the fields when the editor cannot express the rule
+}
+export struct Param {
+    id: string,
+    name: string,
+    on: bool,
+    group: string,
+}
+export struct Template {
+    id: string,
+    name: string,
+    about: string,
+    picture: image,
+}
+export struct Option {
+    key: string,
+    text: string,
+    on: bool,
+}
+export struct Selected {
+    id: string,
+    name: string,
+    kind: string,
+    x: float,
+    y: float,
+    w: float,
+    h: float,
+    auto-w: bool,
+    auto-h: bool,
+    opacity: float,
+    anchor: int,
+    locked: bool,
+    component: string, // empty for ordinary objects
+    changed: bool, // the instance differs from its component
+    live: string,
+}
+export struct Project {
+    name: string,
+    path: string,
+    detail: string,
+    changed: string,
+    use: string, // hud or graphic
+    picture: image,
+}
+export struct Run {
+    key: string,
+    name: string,
+    short: string, // nazwa bez dopisku
+    tag: string, // dopisek, np. zakłócony
+    detail: string,
+    date: string,
+    duration: string,
+    frames: string,
+    average: string,
+    low: string,
+    low01: string,
+    p99: string,
+    spikes: string,
+    spark: string,
+    day: string,
+    hour: string,
+    role: int, // 0 not shown, 1 main, 2 compared
+    example: bool,
+    trimmed: bool, // only a part chosen by the user counts
+}
+export struct Series {
+    name: string,
+    path: string,
+    picture: image, // gotowa linia; gdy jej nie ma, rysujemy `path`
+    slot: int, // numer barwy z motywu
+    dim: bool,
+}
+// Part of the generated graphic that can be moved and resized.
+export struct Part {
+    id: string,
+    name: string,
+    x: float,
+    y: float,
+    w: float,
+    h: float,
+    on: bool,
+}
+export struct Tick {
+    at: float,
+    label: string,
+}
+export struct Spike {
+    at: float,
+    time: string,
+    ms: string,
+    index: int,
+}
+export struct Metric {
+    group: string,
+    label: string,
+    value: string,
+    unit: string,
+    other: string,
+    change: string,
+    verdict: int, // 1 lepiej, -1 gorzej, 0 bez różnicy
+    share: float,
+    other-share: float,
+}
+export struct Sensor {
+    name: string,
+    unit: string,
+    path: string,
+    track: string, // ten sam czas co na wykresie głównym
+    now: string,
+    low: string,
+    mean: string,
+    high: string,
+}
+
+export struct Game {
+    key: string,
+    name: string,
+    note: string,
+    on: bool,
+    blocked: bool, // has an anti-cheat
+    waiting: bool, // changed when Steam closes
+    profile: int, // 0 the usual overlay, then App.overlays
+}
+
+export struct Format {
+    name: string,
+    detail: string,
+    picture: image,
+    ratio: float,
+}
+
+export struct GuideBlock {
+    kind: string,
+    text: string,
+    number: int,
+    key: string,
+    target: string,
+}
+
+export global App {
+    in property <[string]> chapters;
+    in property <int> chapter;
+    in property <[GuideBlock]> guide-blocks;
+    callback read-chapter(int);
+    in property <string> hud-key;
+    in property <string> record-key;
+    in-out property <int> page;
+    in-out property <bool> studio: true;
+    in-out property <string> dialog; // welcome, settings, about, keys, guide, new, rename, leave, delete, capture, recover
+    in-out property <string> notice;
+    in property <bool> trouble; // the notice is about an error
+    in property <string> version;
+    in property <string> gpu;
+    in property <string> cpu;
+    in property <string> os;
+    in property <string> memory;
+    in property <[Project]> projects;
+    in property <string> current; // the open project
+    in property <string> target; // the project a dialog is about
+    in property <string> target-name;
+    in property <[Template]> templates;
+    in-out property <int> template;
+    in-out property <string> new-name;
+    in-out property <int> language; // 0 Polski, 1 English
+    in-out property <int> theme; // 0 system, 1 light, 2 dark, 3 graphite
+    in-out property <int> tint;
+    in-out property <int> text-size;
+    in-out property <bool> examples;
+    in-out property <bool> hints;
+    in property <string> hint; // context help for the current page
+    in property <string> folder; // where the data is kept
+    in property <bool> sandbox;
+    out property <bool> system-dark: Palette.color-scheme == ColorScheme.dark;
+    in property <string> launch; // text for Steam launch options
+    in property <string> helper-note; // why games cannot be served at all
+    in property <[string]> overlays; // projects a game can show
+    in property <int> overlay;
+    in property <[Game]> games;
+    in property <int> games-found;
+    in property <int> games-on;
+    callback all-games-off();
+    in-out property <bool> shortcuts; // keys that work over a game
+    in property <string> shortcuts-text;
+    callback switch-shortcuts(bool);
+    in property <string> games-note;
+    in property <bool> steam-found;
+    in property <bool> steam-boxed;
+    in property <bool> steam-on;
+    in property <int> steam-waits; // switches waiting for Steam to close
+    in property <bool> game-live; // a game with the helper is running now
+    in property <bool> game-drawing;
+    in property <bool> game-visible;
+    in property <bool> game-recording;
+    in-out property <float> record-minutes: 5;
+    in-out property <float> record-delay: 15; // seconds
+    in property <string> game-name;
+    in property <string> game-state;
+    in property <string> game-result; // a run recorded a moment ago
+    in property <[string]> profiles; // the usual one and App.overlays
+    callback game-profile(string, int);
+    callback show-result();
+    callback pick-overlay(int);
+    callback game-search(string);
+    callback game-switch(string, bool);
+    callback game-play(string);
+    callback game-order(string); // hud-on, hud-off, record, stop
+    callback open-project(string);
+    callback project(string, string); // rename, duplicate, delete, export and the project
+    callback import-project();
+    callback create();
+    callback renamed(string);
+    callback answer(string); // of the dialog on the screen
+    callback changed-settings();
+    callback mode(bool);
+    callback finish-welcome();
+    callback hide-hint();
+    callback reset-workspace();
+    callback copy-launch();
+    callback back-to-hud();
+    callback quit();
+    callback page-opened(int);
+}
+
+// Sizes of the panels, remembered between runs.
+export global Space {
+    in-out property <bool> left: true;
+    in-out property <bool> right: true;
+    in-out property <length> library: 248px;
+    in-out property <length> inspector: 340px;
+    in-out property <length> layers: 340px;
+    in-out property <length> projects: 280px;
+    in-out property <length> details: 380px;
+    in-out property <length> queue: 184px;
+    in-out property <length> runs: 268px;
+    in-out property <length> results: 356px;
+    in-out property <length> tracks: 216px;
+    in-out property <length> spread: 230px;
+    in-out property <length> parts: 256px;
+    in-out property <length> output: 340px;
+    in-out property <length> strip: 158px;
+}
+
+export global Hud {
+    in property <string> name;
+    in property <bool> dirty;
+    in property <float> width: 1920;
+    in property <float> height: 1080;
+    in property <image> background;
+    in property <int> background-index;
+    in property <[string]> backgrounds;
+    in property <image> picture;
+    in property <Mark> picture-at; // w pikselach projektu
+    in property <image> lifted; // obiekt właśnie przeciągany, osobno od reszty
+    in property <Mark> lifted-at;
+    in property <[Layer]> layers;
+    in property <[Block]> blocks;
+    in property <[Mark]> marks; // zaznaczone obiekty
+    in property <Mark> frame; // ramka obejmująca zaznaczenie
+    in property <Mark> hover;
+    in property <int> count; // ile zaznaczonych
+    in property <bool> resizable;
+    in property <[Line]> lines; // linie przyciągania
+    in property <[Line]> guides;
+    in property <Selected> item;
+    in property <[Field]> data-fields; // content and source
+    in property <[Field]> look-fields;
+    in property <[Field]> motion-fields;
+    in property <[Rule]> rules;
+    in property <[string]> rule-ops;
+    in property <[string]> rule-effects;
+    in property <[Block]> own; // components made by the user
+    in-out property <string> search; // filter of the library
+    in property <[string]> shelves; // kinds of blocks, the first one is everything
+    in-out property <int> shelf;
+    in property <bool> can-paste;
+    in property <bool> can-paste-style;
+    in property <bool> graphic; // the project is a graphic, not an overlay
+    in property <bool> demo; // the numbers on the canvas are samples
+    in property <string> cost; // why the overlay is too large for a game
+    in property <[Param]> params; // Basic mode: what the overlay shows
+    in property <bool> has-main;
+    in property <int> main-anchor;
+    in property <float> main-scale: 100;
+    in property <float> main-paper: 85;
+    in property <color> main-accent;
+    in property <string> main-code;
+    in property <[string]> sources;
+    in property <string> undo;
+    in property <string> redo;
+    in-out property <bool> grid;
+    in-out property <float> grid-size: 20;
+    in-out property <bool> snap: true;
+    in-out property <bool> hand; // dragging moves the view
+    in-out property <float> zoom: 0.5;
+    in-out property <float> page-x; // róg projektu w oknie
+    in-out property <float> page-y;
+    in property <float> time;
+    in property <float> length: 1;
+    in property <string> time-text;
+    in property <bool> playing;
+    in property <int> data-index;
+    in property <[string]> data-names;
+
+    callback view(float); // piksele ekranu na piksel projektu
+    callback press(float, float, bool);
+    callback point(float, float);
+    callback drag(float, float, bool);
+    callback stretch(int, int, float, float, bool);
+    callback marquee(float, float, float, float, bool);
+    callback release();
+    callback select(string, bool);
+    callback select-all();
+    callback clear-selection();
+    callback nudge(float, float);
+    callback insert(string, float, float);
+    callback command(string); // undo, redo, copy, remove, group, front, align-left...
+    callback toggle(string, string); // obiekt i: lock, hide, open
+    callback number(string, float, bool); // pole, wartość, czy trwa przeciąganie
+    callback words(string, string);
+    callback pick-anchor(int);
+    callback edit(string, string, float, bool); // field, text, number, still dragging
+    callback edit-color(string, color);
+    callback rule(int, string, float); // index, what, value; "add", "remove"
+    callback rule-color(int, color);
+    callback rule-code(int, string);
+    callback searched();
+    callback insert-own(string, float, float);
+    callback remove-own(string);
+    callback insert-image();
+    callback show-param(string, bool);
+    callback main(string, float, bool); // anchor, scale, paper
+    callback main-color(color);
+    callback main-words(string);
+    callback use-template(string);
+    callback add-background();
+    callback set-background(int);
+    callback set-data(int);
+    callback seek(float);
+    callback play();
+    callback guide(bool, float);
+    callback save();
+}
+
+export global Analysis {
+    in property <[Run]> runs;
+    in property <bool> empty; // no runs at all
+    in-out property <bool> fps; // the chart shows FPS instead of frame time
+    in property <string> chart-unit: "ms";
+    in property <[Option]> details; // description of the main run: key and text
+    in property <Run> main;
+    in property <Run> other;
+    in property <bool> comparing;
+    in property <string> note;
+    in property <[Series]> series;
+    in property <[Series]> legend;
+    in property <[Series]> whole; // cały przebieg na pasku nawigacji
+    in property <[Series]> pair; // oba przebiegi od początku, na wspólnej skali
+    in property <string> pair-scale;
+    in property <[Tick]> pair-times;
+    in property <[Series]> spread; // rozkład percentyli
+    in property <[Tick]> times;
+    in property <[Tick]> levels;
+    in property <[Tick]> spread-levels;
+    in property <[Spike]> spikes;
+    in property <[Spike]> spike-list;
+    in property <int> spike-count;
+    in property <[Metric]> metrics;
+    in property <[Metric]> key-metrics;
+    in property <[Sensor]> sensors;
+    in property <float> start; // widoczny zakres, 0–1
+    in property <float> end: 1;
+    in property <float> mark-start; // zaznaczony zakres, 0–1 widoku
+    in property <float> mark-end;
+    in property <bool> marked;
+    in property <string> range-text;
+    in property <string> mark-text;
+    in property <float> target; // poziom 60 kl./s na wykresie, 0–1
+    in-out property <bool> show-spikes: true;
+    in-out property <float> cursor: -1; // położenie kursora na osi czasu, 0–1
+    in property <string> hover-time;
+    in property <string> hover-value;
+    in property <string> hover-other;
+    in property <float> hover-level;
+    in property <float> hover-other-level;
+
+    callback open(string);
+    callback compare(string);
+    callback resized(float, float);
+    callback zoom(float, float);
+    callback pan(float);
+    callback look(float, float);
+    callback mark(float, float);
+    callback clear-mark();
+    callback zoom-mark();
+    callback trim(int); // 0 A, 1 B: only the marked part counts
+    callback untrim(int);
+    callback whole-range();
+    callback hover(float);
+    callback go(int);
+    callback export(string); // frames-csv, summary-csv, json, json-frames
+    callback import();
+    callback manage(string, string); // rename, delete, show and the run
+    callback kind(bool);
+}
+
+export global Graphic {
+    in-out property <string> title;
+    in-out property <string> subtitle;
+    in-out property <string> author;
+    in property <[Part]> parts;
+    in-out property <string> chosen; // the part being arranged
+    in property <[Option]> stats; // rows of the table
+    in property <[string]> fonts;
+    in-out property <int> font;
+    in-out property <bool> chart-fps;
+    in-out property <bool> chart-both; // both runs in the chart
+    in property <string> range; // empty for the whole run
+    in property <bool> own-colors;
+    in property <[color]> colors; // paper, text, A, B
+    in property <[string]> color-codes;
+    in property <[string]> saved; // templates of the user
+    in property <bool> arranged; // some part was moved by hand
+    in-out property <bool> clear; // przezroczyste tło
+    in-out property <int> shape; // 16:9, 9:16, 1:1, 21:9
+    in-out property <int> size: 1;
+    in-out property <int> scheme;
+    in property <[string]> shapes: ["16:9", "9:16", "1:1", "21:9"];
+    in property <[string]> sizes;
+    in property <[color]> papers;
+    in property <[color]> inks;
+    in property <[color]> pair-inks; // barwy A i B w wybranym zestawie
+    in property <image> logo-image;
+    in property <bool> light-ink: true; // light text, so a dark checkerboard
+    in property <[Format]> formats; // previews of all proportions
+    in property <image> preview;
+    in property <float> width: 1920;
+    in property <float> height: 1080;
+    in property <string> result;
+    in property <string> weight;
+    in property <[string]> files: ["PNG", "JPG", "WebP", "SVG"]; // formats of the exported file
+    in-out property <int> file;
+    callback changed();
+    callback view(float);
+    callback choose-logo();
+    callback toggle(string); // a part
+    callback stat(string);
+    callback arrange(string, float, float, float, float, bool); // part, change of x, y, w, h, still dragging
+    callback reset-layout();
+    callback color(int, string);
+    callback pick-color(int, color);
+    callback template(string, int); // save, load, delete
+    callback edit-freely(); // as a project in the constructor
+    callback export(string);
+}

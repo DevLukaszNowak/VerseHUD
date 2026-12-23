@@ -1,0 +1,571 @@
+// HUD editor: the picture of the game fills the window. Layout, readings and look slide in from the left,
+// details of the selected object open above the command bar.
+import { Theme, Icons, Screen, Label, Small, LineH, LineV } from "@gameopt-ui/base.slint";
+import { IconButton, Select, Button, Slider, NumberField, Switch, Check, ColorField } from "@gameopt-ui/controls.slint";
+import { Scroll, FormRow } from "@gameopt-ui/panes.slint";
+import { Menu } from "@gameopt-ui/menu.slint";
+import { HudCanvas } from "@performance/canvas.slint";
+import { BlockTouch, CarryGhost } from "@performance/lists.slint";
+import { AlignBar, AnchorPicker, FieldForm } from "@performance/inspector.slint";
+import { App, Hud } from "@performance/state.slint";
+import { TemplateGrid } from "../dialogs.slint";
+import { BottomBar, Command, Drawer } from "parts.slint";
+
+component Number inherits NumberField {
+    in property <string> field;
+    width: 104px;
+    enabled: !Hud.item.locked;
+    edited(v, busy) => {
+        Hud.number(root.field, v, busy);
+    }
+}
+
+export component HudPage inherits Rectangle {
+    property <int> drawer: Hud.params.length > 0 ? 2 : 0; // 0 closed, 1 add, 2 readings, 3 layout, 4 look
+    property <int> sheet; // 0 closed, 1 details, 2 preview
+    property <bool> wide: Screen.width > 1500px;
+    property <bool> picked: Hud.count > 0;
+    changed picked => {
+        if (!root.picked && root.sheet == 1) {
+            root.sheet = 0;
+        }
+    }
+
+    VerticalLayout {
+        x: 0;
+        y: 0;
+        width: root.width;
+        height: root.height;
+        stage := Rectangle {
+            vertical-stretch: 1;
+            clip: true;
+            background: Theme.canvas;
+            canvas := HudCanvas {
+                x: root.drawer > 0 ? 340px : 0px;
+                width: parent.width - self.x - (root.sheet > 0 && (root.sheet == 2 || Hud.count == 1) ? 364px : 0px);
+                margin: 20px;
+                menu(x, y) => {
+                    context.show(x, y);
+                }
+            }
+            Drawer {
+                height: parent.height;
+                open: root.drawer == 1;
+                title: @tr("Add");
+                closed => {
+                    root.drawer = 0;
+                }
+                Scroll {
+                    vertical-stretch: 1;
+                    for b[i] in Hud.blocks: Rectangle {
+                        property <bool> first: i == 0 || Hud.blocks[i - 1].group != b.group;
+                        height: self.first ? 144px : 108px;
+                        if self.first: Small {
+                            x: 20px;
+                            y: 10px;
+                            height: 20px;
+                            text: b.group;
+                            color: Theme.text-faint;
+                        }
+                        Rectangle {
+                            x: 12px;
+                            y: parent.first ? 36px : 0px;
+                            width: parent.width - 24px;
+                            height: 104px;
+                            border-radius: Theme.radius;
+                            background: hit.has-hover ? Theme.hover : transparent;
+                            Rectangle {
+                                x: 8px;
+                                y: 6px;
+                                width: parent.width - 16px;
+                                height: 66px;
+                                background: #333A44;
+                                border-radius: Theme.radius-small;
+                                Image {
+                                    x: 10px;
+                                    y: 6px;
+                                    width: parent.width - 20px;
+                                    height: parent.height - 12px;
+                                    source: b.picture;
+                                    image-fit: contain;
+                                }
+                            }
+                            Label {
+                                x: 8px;
+                                y: 76px;
+                                text: b.name;
+                            }
+                            hit := BlockTouch {
+                                data: b;
+                                dropped(id, x, y) => {
+                                    canvas.drop(id, x, y);
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            Drawer {
+                height: parent.height;
+                open: root.drawer == 2;
+                title: @tr("Readings");
+                closed => {
+                    root.drawer = 0;
+                }
+                Scroll {
+                    vertical-stretch: 1;
+                    VerticalLayout {
+                        padding-left: 20px;
+                        padding-right: 20px;
+                        padding-bottom: 16px;
+                        for p[i] in Hud.params: VerticalLayout {
+                            if i == 0 || Hud.params[i - 1].group != p.group: Small {
+                                height: 32px;
+                                text: p.group;
+                                color: Theme.text-faint;
+                                vertical-alignment: bottom;
+                            }
+                            Check {
+                                text: p.name;
+                                checked: p.on;
+                                toggled(on) => {
+                                    Hud.show-param(p.id, on);
+                                }
+                            }
+                        }
+                        if Hud.params.length == 0: Text {
+                            text: @tr("This overlay has nothing to choose from. Pick a layout first or add elements.");
+                            color: Theme.text-soft;
+                            font-size: Theme.size;
+                            wrap: word-wrap;
+                        }
+                    }
+                }
+            }
+            Drawer {
+                height: parent.height;
+                open: root.drawer == 3;
+                title: @tr("Layout");
+                closed => {
+                    root.drawer = 0;
+                }
+                HorizontalLayout {
+                    padding-left: 20px;
+                    padding-right: 20px;
+                    padding-bottom: 10px;
+                    Small {
+                        text: @tr("A new layout replaces the current one. Ctrl+Z brings it back.");
+                        wrap: word-wrap;
+                        overflow: clip;
+                        color: Theme.text-faint;
+                    }
+                }
+                Scroll {
+                    vertical-stretch: 1;
+                    HorizontalLayout {
+                        padding-left: 20px;
+                        padding-right: 20px;
+                        TemplateGrid {
+                            columns: 1;
+                            current: -1;
+                            picked(i) => {
+                                Hud.use-template(App.templates[i].id);
+                                root.drawer = App.templates[i].id == "" ? 1 : 2;
+                            }
+                        }
+                    }
+                }
+            }
+            Drawer {
+                height: parent.height;
+                open: root.drawer == 4;
+                title: @tr("Look");
+                closed => {
+                    root.drawer = 0;
+                }
+                VerticalLayout {
+                    padding-left: 20px;
+                    padding-right: 20px;
+                    spacing: 10px;
+                    alignment: start;
+                    if !Hud.has-main: Text {
+                        text: @tr("Pick a layout first.");
+                        color: Theme.text-soft;
+                        font-size: Theme.size;
+                    }
+                    if Hud.has-main: Small {
+                        text: @tr("Place on the screen");
+                    }
+                    if Hud.has-main: HorizontalLayout {
+                        alignment: start;
+                        AnchorPicker {
+                            cell: 34px;
+                            current: Hud.main-anchor;
+                            picked(i) => {
+                                Hud.main("anchor", i, false);
+                            }
+                        }
+                    }
+                    if Hud.has-main: Small {
+                        text: @tr("Size: {}%", round(Hud.main-scale));
+                    }
+                    if Hud.has-main: Slider {
+                        minimum: 50;
+                        maximum: 200;
+                        step: 5;
+                        value: Hud.main-scale;
+                        edited(v, busy) => {
+                            Hud.main("scale", round(v / 5) * 5, busy);
+                        }
+                    }
+                    if Hud.has-main: Small {
+                        text: @tr("Background: {}%", round(Hud.main-paper));
+                    }
+                    if Hud.has-main: Slider {
+                        value: Hud.main-paper;
+                        step: 5;
+                        edited(v, busy) => {
+                            Hud.main("paper", round(v), busy);
+                        }
+                    }
+                    if Hud.has-main: Small {
+                        text: @tr("Main colour");
+                    }
+                    if Hud.has-main: ColorField {
+                        tint: Hud.main-accent;
+                        code: Hud.main-code;
+                        edited(code) => {
+                            Hud.main-words(code);
+                        }
+                        chosen(c) => {
+                            Hud.main-color(c);
+                        }
+                    }
+                }
+            }
+            // details above the bar, close to the number fields
+            Rectangle {
+                property <bool> shown: root.sheet == 1 && Hud.count == 1;
+                x: parent.width - self.width - 16px;
+                y: self.shown ? parent.height - self.height - 16px : parent.height + 10px;
+                animate y { duration: Theme.normal-time; easing: ease-out; }
+                width: 348px;
+                height: min(parent.height - 32px, details.preferred-height);
+                clip: true;
+                background: Theme.raised;
+                border-radius: Theme.radius-menu;
+                drop-shadow-blur: 24px;
+                drop-shadow-offset-y: 4px;
+                drop-shadow-color: Theme.shadow;
+                visible: self.y < parent.height;
+                TouchArea { }
+                details := VerticalLayout {
+                    padding: 20px;
+                    padding-top: 16px;
+                    spacing: 14px;
+                    alignment: start;
+                    HorizontalLayout {
+                        spacing: 16px;
+                        VerticalLayout {
+                            horizontal-stretch: 1;
+                            alignment: center;
+                            Label {
+                                text: Hud.item.name;
+                                strong: true;
+                            }
+                            Small {
+                                text: Hud.item.kind;
+                                color: Theme.text-faint;
+                            }
+                        }
+                        AnchorPicker { }
+                    }
+                    AlignBar {
+                        size: 34px;
+                    }
+                    LineH { }
+                    FieldForm {
+                        fields: Hud.data-fields;
+                    }
+                    FieldForm {
+                        fields: Hud.look-fields;
+                    }
+                }
+            }
+            Rectangle {
+                property <bool> shown: root.sheet == 2;
+                x: parent.width - self.width - 16px;
+                y: self.shown ? parent.height - self.height - 16px : parent.height + 10px;
+                animate y { duration: Theme.normal-time; easing: ease-out; }
+                width: 348px;
+                height: setup.preferred-height;
+                background: Theme.raised;
+                border-radius: Theme.radius-menu;
+                drop-shadow-blur: 24px;
+                drop-shadow-offset-y: 4px;
+                drop-shadow-color: Theme.shadow;
+                visible: self.y < parent.height;
+                TouchArea { }
+                setup := VerticalLayout {
+                    padding: 20px;
+                    padding-top: 16px;
+                    spacing: 12px;
+                    alignment: start;
+                    Label {
+                        text: @tr("Preview");
+                        strong: true;
+                    }
+                    FormRow {
+                        text: @tr("Game picture");
+                        Select {
+                            options: Hud.backgrounds;
+                            current: Hud.background-index;
+                            picked(i) => {
+                                Hud.set-background(i);
+                            }
+                        }
+                    }
+                    HorizontalLayout {
+                        alignment: end;
+                        Button {
+                            text: @tr("Own picture…");
+                            clicked => {
+                                Hud.add-background();
+                            }
+                        }
+                    }
+                    FormRow {
+                        text: @tr("Data");
+                        Select {
+                            options: Hud.data-names;
+                            current: Hud.data-index;
+                            picked(i) => {
+                                Hud.set-data(i);
+                            }
+                        }
+                    }
+                    FormRow {
+                        text: @tr("Moment");
+                        Slider {
+                            maximum: Hud.length;
+                            value: Hud.time;
+                            step: 100;
+                            edited(v, busy) => {
+                                Hud.seek(v);
+                            }
+                        }
+                    }
+                    Switch {
+                        text: @tr("Grid");
+                        checked: Hud.grid;
+                        toggled => {
+                            Hud.command("grid");
+                        }
+                    }
+                    Switch {
+                        text: @tr("Snapping");
+                        checked: Hud.snap;
+                        toggled => {
+                            Hud.command("snap");
+                        }
+                    }
+                }
+            }
+        }
+        BottomBar {
+            Command {
+                text: @tr("Layout");
+                icon: Icons.layout;
+                on: root.drawer == 3;
+                clicked => {
+                    root.drawer = root.drawer == 3 ? 0 : 3;
+                }
+            }
+            Command {
+                text: @tr("Readings");
+                icon: Icons.list;
+                on: root.drawer == 2;
+                clicked => {
+                    root.drawer = root.drawer == 2 ? 0 : 2;
+                }
+            }
+            Command {
+                text: @tr("Look");
+                icon: Icons.palette;
+                on: root.drawer == 4;
+                clicked => {
+                    root.drawer = root.drawer == 4 ? 0 : 4;
+                }
+            }
+            Command {
+                text: @tr("Add");
+                icon: Icons.plus;
+                on: root.drawer == 1;
+                clicked => {
+                    root.drawer = root.drawer == 1 ? 0 : 1;
+                }
+            }
+            Rectangle {
+                width: 17px;
+                LineV {
+                    height: 24px;
+                }
+            }
+            if Hud.count == 0: Small {
+                text: Hud.cost != "" ? Hud.cost : @tr("Click an element to change it");
+                color: Hud.cost != "" ? Theme.warn : Theme.text-faint;
+            }
+            if Hud.count > 0: HorizontalLayout {
+                spacing: 8px;
+                Rectangle {
+                    width: 14px;
+                    Rectangle {
+                        x: 2px;
+                        width: 3px;
+                        height: 20px;
+                        border-radius: 1.5px;
+                        background: Theme.accent;
+                    }
+                }
+                Label {
+                    text: Hud.item.name;
+                    strong: true;
+                    max-width: root.wide ? 260px : 130px;
+                }
+            }
+            Rectangle {
+                horizontal-stretch: 1;
+            }
+            if Hud.count == 1 && root.wide: HorizontalLayout {
+                spacing: 8px;
+                Number {
+                    field: "x";
+                    label: "X";
+                    value: Hud.item.x;
+                }
+                Number {
+                    field: "y";
+                    label: "Y";
+                    value: Hud.item.y;
+                }
+                Number {
+                    field: "w";
+                    label: @tr("W");
+                    value: Hud.item.w;
+                    minimum: 1;
+                    automatic: Hud.item.auto-w;
+                }
+                Number {
+                    field: "h";
+                    label: @tr("H");
+                    value: Hud.item.h;
+                    minimum: 1;
+                    automatic: Hud.item.auto-h;
+                }
+            }
+            if Hud.count == 1 && !root.wide: HorizontalLayout {
+                spacing: 8px;
+                Number {
+                    width: 84px;
+                    field: "x";
+                    label: "X";
+                    value: Hud.item.x;
+                }
+                Number {
+                    width: 84px;
+                    field: "y";
+                    label: "Y";
+                    value: Hud.item.y;
+                }
+            }
+            if Hud.count == 1: Command {
+                text: @tr("Details");
+                icon: Icons.sliders-horizontal;
+                on: root.sheet == 1;
+                clicked => {
+                    root.sheet = root.sheet == 1 ? 0 : 1;
+                }
+            }
+            if Hud.count > 0: IconButton {
+                icon: Icons.copy;
+                tip: @tr("Duplicate (Ctrl+D)");
+                clicked => {
+                    Hud.command("duplicate");
+                }
+            }
+            if Hud.count > 0: IconButton {
+                icon: Icons.trash;
+                tip: @tr("Delete (Delete)");
+                clicked => {
+                    Hud.command("remove");
+                }
+            }
+            Rectangle {
+                width: 17px;
+                LineV {
+                    height: 24px;
+                }
+            }
+            if Hud.demo && root.wide: Small {
+                text: @tr("Sample data");
+                color: Theme.warn;
+            }
+            IconButton {
+                icon: Hud.playing ? Icons.pause : Icons.play;
+                tip: @tr("Play the preview");
+                clicked => {
+                    Hud.play();
+                }
+            }
+            Command {
+                text: @tr("Preview");
+                icon: Icons.game-controller;
+                on: root.sheet == 2;
+                clicked => {
+                    root.sheet = root.sheet == 2 ? 0 : 2;
+                }
+            }
+            IconButton {
+                icon: Icons.minus;
+                tip: @tr("Zoom out");
+                clicked => {
+                    canvas.zoom-step(0.8);
+                }
+            }
+            Button {
+                width: 64px;
+                flat: true;
+                text: "\{round(Hud.zoom * 100)}%";
+                clicked => {
+                    canvas.fit();
+                }
+            }
+            IconButton {
+                icon: Icons.plus;
+                tip: @tr("Zoom in");
+                clicked => {
+                    canvas.zoom-step(1.25);
+                }
+            }
+        }
+    }
+    context := Menu {
+        plain: true;
+        entries: [
+            { id: "duplicate", text: @tr("Duplicate"), key: "Ctrl+D", off: Hud.count == 0 },
+            { id: "remove", text: @tr("Delete"), key: "Delete", off: Hud.count == 0 },
+            { line: true },
+            { id: "front", text: @tr("Bring to front"), off: Hud.count != 1 },
+            { id: "back", text: @tr("Send to back"), off: Hud.count != 1 },
+            { id: "group", text: @tr("Group"), key: "Ctrl+G", off: Hud.count < 2 },
+            { id: "ungroup", text: @tr("Split into elements"), key: "Ctrl+Shift+G", off: Hud.count != 1 },
+        ];
+        activated(id) => {
+            Hud.command(id);
+        }
+    }
+    CarryGhost {
+        origin-x: root.absolute-position.x;
+        origin-y: root.absolute-position.y;
+    }
+}

@@ -1,0 +1,225 @@
+{
+ "format": "gop-composition",
+ "version": [
+  1,
+  0
+ ],
+ "use": "hud",
+ "canvas": {
+  "size": [
+   1920,
+   1080
+  ],
+  "scaling": "height"
+ },
+ "tokens": {
+  "accent": "#80B9F7",
+  "ink": "#10141CF2",
+  "text": "#F9FAFC",
+  "soft": "#C2CBD8",
+  "ok": "#A5D479",
+  "warn": "#FFB744",
+  "bad": "#FF7264"
+ },
+ "components": {
+  "temperature": {
+   "name": "Temperature history",
+   "revision": 1,
+   "size": [
+    264,
+    82
+   ],
+   "params": {
+    "label": {
+     "type": "text",
+     "default": "GPU"
+    },
+    "source": {
+     "type": "source",
+     "default": "gpu.temperature_c"
+    },
+    "unit": {
+     "type": "text",
+     "default": "°C"
+    },
+    "top": {
+     "type": "number",
+     "default": 100
+    },
+    "tint": {
+     "type": "color",
+     "default": "$accent"
+    },
+    "scale": {
+     "type": "number",
+     "default": 1
+    },
+    "digits": {
+     "type": "number",
+     "default": 0
+    }
+   },
+   "nodes": [
+    {
+     "id": "background",
+     "name": "Panel background",
+     "type": "rect",
+     "size": [
+      264,
+      82
+     ],
+     "color": "$ink"
+    },
+    {
+     "id": "label",
+     "name": "Label",
+     "type": "text",
+     "size": [
+      94,
+      13
+     ],
+     "text": "@label",
+     "color": "$soft",
+     "weight": 600,
+     "align": "left",
+     "fit": "shrink",
+     "anchor": "top-left",
+     "offset": [
+      14,
+      14
+     ]
+    },
+    {
+     "id": "value",
+     "name": "Value",
+     "type": "text",
+     "size": [
+      94,
+      24
+     ],
+     "color": "$text",
+     "align": "left",
+     "fit": "shrink",
+     "weight": 700,
+     "bind": {
+      "text": {
+       "key": "@source",
+       "scale": "@scale",
+       "decimals": "@digits",
+       "suffix": "@unit",
+       "missing": "–"
+      }
+     },
+     "anchor": "bottom-left",
+     "offset": [
+      14,
+      -15
+     ]
+    },
+    {
+     "id": "history",
+     "name": "Chart",
+     "type": "graph",
+     "size": [
+      128,
+      54
+     ],
+     "kind": "line",
+     "source": "@source",
+     "seconds": 10,
+     "min": 0,
+     "max": "@top",
+     "color": "@tint",
+     "stroke": 2,
+     "anchor": "right",
+     "offset": [
+      -14,
+      0
+     ]
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "id": "gpu-temperature-c",
+   "name": "GPU temperature",
+   "type": "instance",
+   "component": "temperature",
+   "offset": [
+    24,
+    24
+   ],
+   "params": {
+    "label": "GPU TEMP",
+    "source": "gpu.temperature_c",
+    "unit": "°C",
+    "top": 110,
+    "tint": "$accent",
+    "scale": 1,
+    "digits": 0
+   },
+   "anchor": "top-left"
+  },
+  {
+   "id": "gpu-hotspot-c",
+   "name": "GPU hot spot",
+   "type": "instance",
+   "component": "temperature",
+   "offset": [
+    24,
+    112
+   ],
+   "params": {
+    "label": "HOTSPOT",
+    "source": "gpu.hotspot_c",
+    "unit": "°C",
+    "top": 110,
+    "tint": "$accent",
+    "scale": 1,
+    "digits": 0
+   },
+   "anchor": "top-left"
+  },
+  {
+   "id": "gpu-memory-temperature-c",
+   "name": "GPU memory temperature",
+   "type": "instance",
+   "component": "temperature",
+   "offset": [
+    24,
+    200
+   ],
+   "params": {
+    "label": "VRAM TEMP",
+    "source": "gpu.memory_temperature_c",
+    "unit": "°C",
+    "top": 110,
+    "tint": "$accent",
+    "scale": 1,
+    "digits": 0
+   },
+   "anchor": "top-left"
+  },
+  {
+   "id": "cpu-temperature-c",
+   "name": "CPU temperature",
+   "type": "instance",
+   "component": "temperature",
+   "offset": [
+    24,
+    288
+   ],
+   "params": {
+    "label": "CPU TEMP",
+    "source": "cpu.temperature_c",
+    "unit": "°C",
+    "top": 100,
+    "tint": "$accent",
+    "scale": 1,
+    "digits": 0
+   },
+   "anchor": "top-left"
+  }
+ ]
+}

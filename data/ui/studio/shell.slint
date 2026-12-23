@@ -1,0 +1,482 @@
+// Studio: menu, options of the current tool, docked panels with movable edges
+// and a switch between the four screens at the bottom.
+import { Theme, Icons, Screen, Label, Small, LineH, LineV } from "@gameopt-ui/base.slint";
+import { IconButton, Button, NumberField, Segments, Select } from "@gameopt-ui/controls.slint";
+import { MenuBarStrip, MenuList } from "@gameopt-ui/menu.slint";
+import { App, Hud, Analysis, Graphic, Space } from "@performance/state.slint";
+import { HintBar } from "../dialogs.slint";
+import { AlignBar } from "@performance/inspector.slint";
+import { Station } from "parts.slint";
+import { OverviewPage } from "overview.slint";
+import { HudPage } from "hud.slint";
+import { AnalysisPage } from "analysis.slint";
+import { GraphicPage } from "graphic.slint";
+
+export component StudioShell inherits Rectangle {
+    callback go(int);
+    callback run(string);
+
+    property <[MenuList]> menus: [
+        {
+            title: @tr("File"),
+            entries: [
+                { id: "new", text: @tr("New project…"), key: "Ctrl+N", icon: Icons.file-plus },
+                { id: "page-0", text: @tr("Projects and runs"), key: "Ctrl+O", icon: Icons.folder-open },
+                { id: "import-project", text: @tr("Open a .gopkg project…") },
+                { line: true },
+                { id: "save", text: @tr("Save"), key: "Ctrl+S", icon: Icons.floppy-disk, off: !Hud.dirty },
+                { id: "project-duplicate", text: @tr("Duplicate the project") },
+                { id: "project-export", text: @tr("Share as .gopkg…"), icon: Icons.export },
+                { line: true },
+                { id: "import-run", text: @tr("Add runs from files…"), icon: Icons.download-simple },
+                { id: "png", text: @tr("Save the picture…"), key: "Ctrl+E", icon: Icons.image },
+                { line: true },
+                { id: "settings", text: @tr("Settings"), key: "Ctrl+,", icon: Icons.gear-six },
+                { id: "quit", text: @tr("Quit"), key: "Ctrl+Q" },
+            ],
+        },
+        {
+            title: @tr("Edit"),
+            entries: [
+                { id: "undo", text: Hud.undo == "" ? @tr("Undo") : @tr("Undo: ") + Hud.undo, key: "Ctrl+Z", off: Hud.undo == "" },
+                { id: "redo", text: Hud.redo == "" ? @tr("Redo") : @tr("Redo: ") + Hud.redo, key: "Ctrl+Shift+Z", off: Hud.redo == "" },
+                { line: true },
+                { id: "cut", text: @tr("Cut"), key: "Ctrl+X", off: Hud.count == 0 },
+                { id: "copy", text: @tr("Copy"), key: "Ctrl+C", off: Hud.count == 0 },
+                { id: "paste", text: @tr("Paste"), key: "Ctrl+V", off: !Hud.can-paste },
+                { id: "duplicate", text: @tr("Duplicate"), key: "Ctrl+D", off: Hud.count == 0 },
+                { id: "remove", text: @tr("Delete"), key: "Delete", off: Hud.count == 0 },
+                { line: true },
+                { id: "style-copy", text: @tr("Copy the look"), key: "Ctrl+Alt+C", off: Hud.count != 1 },
+                { id: "style-paste", text: @tr("Paste the look"), key: "Ctrl+Alt+V", off: Hud.count == 0 || !Hud.can-paste-style },
+                { line: true },
+                { id: "all", text: @tr("Select all"), key: "Ctrl+A" },
+            ],
+        },
+        {
+            title: @tr("Object"),
+            entries: [
+                { id: "image", text: @tr("Insert a picture…"), icon: Icons.image },
+                { line: true },
+                { id: "front", text: @tr("Bring to front"), off: Hud.count != 1 },
+                { id: "up", text: @tr("Move up"), key: "Ctrl+]", off: Hud.count != 1 },
+                { id: "down", text: @tr("Move down"), key: "Ctrl+[", off: Hud.count != 1 },
+                { id: "back", text: @tr("Send to back"), off: Hud.count != 1 },
+                { line: true },
+                { id: "group", text: @tr("Group"), key: "Ctrl+G", off: Hud.count < 2 },
+                { id: "ungroup", text: @tr("Split into elements"), icon: Icons.split, key: "Ctrl+Shift+G", off: Hud.count != 1 },
+                { id: "component", text: @tr("Save as my component"), icon: Icons.squares-four, off: Hud.count == 0 },
+                { id: "detach", text: @tr("Detach from the component"), off: Hud.item.component == "" },
+                { line: true },
+                { id: "spread-x", text: @tr("Distribute horizontally"), off: Hud.count < 3 },
+                { id: "spread-y", text: @tr("Distribute vertically"), off: Hud.count < 3 },
+            ],
+        },
+        {
+            title: @tr("Benchmark"),
+            entries: [
+                { id: "page-2", text: @tr("Runs and charts"), key: "Ctrl+3", icon: Icons.chart-line },
+                { id: "capture", text: @tr("Record in a game…"), icon: Icons.record },
+                { line: true },
+                { id: "range-zoom", text: @tr("Zoom to range"), key: "Z", off: !Analysis.marked },
+                { id: "range-clear", text: @tr("Clear range"), key: "Esc", off: !Analysis.marked },
+                { id: "range-all", text: @tr("Whole run"), key: "Home", off: Analysis.empty },
+                { line: true },
+                { id: "frames-csv", text: @tr("Frames to CSV…"), off: Analysis.empty },
+                { id: "summary-csv", text: @tr("Results to CSV…"), off: Analysis.empty },
+                { id: "json", text: @tr("Results to JSON…"), off: Analysis.empty },
+                { id: "json-frames", text: @tr("Results and frames to JSON…"), off: Analysis.empty },
+                { line: true },
+                { id: "run-rename", text: @tr("Rename this run…"), off: Analysis.empty },
+                { id: "run-delete", text: @tr("Delete this run"), icon: Icons.trash, off: Analysis.empty },
+            ],
+        },
+        {
+            title: @tr("View"),
+            entries: [
+                { id: "mode", text: @tr("Switch to Basic"), key: "Ctrl+M" },
+                { line: true },
+                { id: "left", text: @tr("Left panel"), key: "F3", checked: Space.left },
+                { id: "right", text: @tr("Right panel"), key: "F4", checked: Space.right },
+                { id: "only", text: @tr("Canvas only"), key: "F9", checked: !Space.left && !Space.right },
+                { line: true },
+                { id: "grid", text: @tr("Grid"), key: "G", checked: Hud.grid },
+                { id: "snap", text: @tr("Snapping"), key: "S", checked: Hud.snap },
+                { id: "clear-guides", text: @tr("Remove guides"), off: Hud.guides.length == 0 },
+                { id: "background", text: @tr("Own picture under the overlay…") },
+            ],
+        },
+        {
+            title: @tr("Help"),
+            entries: [
+                { id: "guide", text: @tr("Guide") },
+                { id: "keys", text: @tr("Keyboard and mouse"), key: "F1" },
+                { id: "about", text: @tr("About VerseHUD") },
+            ],
+        },
+    ];
+
+        VerticalLayout {
+            x: 0;
+            y: 0;
+            width: root.width;
+            height: root.height;
+            Rectangle {
+                height: Theme.control + 1px;
+                background: Theme.panel;
+                HorizontalLayout {
+                    padding-left: 4px;
+                    padding-right: 10px;
+                    MenuBarStrip {
+                        menus: root.menus;
+                        cell-height: Theme.control;
+                        cell-pad: 8px;
+                        activated(id) => {
+                            root.run(id);
+                        }
+                    }
+                    Small {
+                        horizontal-stretch: 1;
+                        horizontal-alignment: right;
+                        text: App.notice != "" ? App.notice : Hud.name + (Hud.dirty ? @tr(" (unsaved)") : "");
+                        color: App.notice == "" ? Theme.text-faint : App.trouble ? Theme.bad : Theme.accent-text;
+                    }
+                }
+            }
+            LineH { }
+            // options of the current tool
+            Rectangle {
+                height: Theme.control + 8px;
+                background: Theme.panel;
+                if App.page == 1: HorizontalLayout {
+                    padding: 4px;
+                    padding-left: 10px;
+                    padding-right: 10px;
+                    spacing: 4px;
+                    Label {
+                        width: 168px;
+                        text: Hud.count == 0 ? (Hud.hand ? @tr("Pan the view") : @tr("Select")) : Hud.item.name;
+                        strong: Hud.count > 0;
+                    }
+                    Rectangle {
+                        width: 9px;
+                        LineV {
+                            height: 16px;
+                        }
+                    }
+                    AlignBar { }
+                    Rectangle {
+                        width: 9px;
+                        LineV {
+                            height: 16px;
+                        }
+                    }
+                    IconButton {
+                        icon: Icons.arrow-line-up;
+                        tip: @tr("Bring to front");
+                        enabled: Hud.count == 1;
+                        clicked => {
+                            Hud.command("front");
+                        }
+                    }
+                    IconButton {
+                        icon: Icons.arrow-line-down;
+                        tip: @tr("Send to back");
+                        enabled: Hud.count == 1;
+                        clicked => {
+                            Hud.command("back");
+                        }
+                    }
+                    IconButton {
+                        icon: Icons.bounding-box;
+                        tip: @tr("Group (Ctrl+G)");
+                        enabled: Hud.count > 1;
+                        clicked => {
+                            Hud.command("group");
+                        }
+                    }
+                    IconButton {
+                        icon: Icons.split;
+                        tip: @tr("Split into elements (Ctrl+Shift+G)");
+                        enabled: Hud.count == 1;
+                        clicked => {
+                            Hud.command("ungroup");
+                        }
+                    }
+                    Rectangle {
+                        horizontal-stretch: 1;
+                    }
+                    IconButton {
+                        icon: Icons.grid-four;
+                        tip: @tr("Grid (G)");
+                        checked: Hud.grid;
+                        clicked => {
+                            Hud.command("grid");
+                        }
+                    }
+                    NumberField {
+                        width: 74px;
+                        value: Hud.grid-size;
+                        unit: "px";
+                        minimum: 2;
+                        maximum: 200;
+                        edited(v, busy) => {
+                            Hud.grid-size = v;
+                            Hud.command("grid-size");
+                        }
+                    }
+                    IconButton {
+                        icon: Icons.magnet;
+                        tip: @tr("Snapping (S)");
+                        checked: Hud.snap;
+                        clicked => {
+                            Hud.command("snap");
+                        }
+                    }
+                    if Hud.graphic: Button {
+                        text: @tr("Back to the HUD");
+                        icon: Icons.layout;
+                        primary: true;
+                        clicked => {
+                            App.back-to-hud();
+                        }
+                    }
+                    if !Hud.graphic: Button {
+                        text: @tr("Show in a game");
+                        icon: Icons.game-controller;
+                        primary: true;
+                        clicked => {
+                            root.run("capture");
+                        }
+                    }
+                }
+                if App.page == 2: HorizontalLayout {
+                    padding: 4px;
+                    padding-left: 10px;
+                    padding-right: 10px;
+                    spacing: 6px;
+                    Label {
+                        text: Analysis.marked ? @tr("Range ") + Analysis.mark-text : @tr("View ") + Analysis.range-text;
+                        strong: Analysis.marked;
+                    }
+                    if Analysis.marked: Button {
+                        text: Analysis.comparing ? @tr("Trim A to this") : @tr("Keep only this part");
+                        primary: true;
+                        clicked => {
+                            Analysis.trim(0);
+                        }
+                    }
+                    if Analysis.marked && Analysis.comparing: Button {
+                        text: @tr("Trim B to this");
+                        clicked => {
+                            Analysis.trim(1);
+                        }
+                    }
+                    if !Analysis.marked && !Analysis.empty && Analysis.main.trimmed: Button {
+                        text: Analysis.comparing ? @tr("Restore the whole A") : @tr("Restore the whole recording");
+                        clicked => {
+                            Analysis.untrim(0);
+                        }
+                    }
+                    if !Analysis.marked && Analysis.comparing && Analysis.other.trimmed: Button {
+                        text: @tr("Restore the whole B");
+                        clicked => {
+                            Analysis.untrim(1);
+                        }
+                    }
+                    if Analysis.marked: Button {
+                        text: @tr("Zoom in");
+                        clicked => {
+                            Analysis.zoom-mark();
+                        }
+                    }
+                    if Analysis.marked || Analysis.end - Analysis.start < 0.999: Button {
+                        text: @tr("Whole run");
+                        clicked => {
+                            Analysis.whole-range();
+                        }
+                    }
+                    Rectangle {
+                        horizontal-stretch: 1;
+                    }
+                    Segments {
+                        options: [@tr("Frame time"), "FPS"];
+                        current: Analysis.fps ? 1 : 0;
+                        picked(i) => {
+                            Analysis.kind(i == 1);
+                        }
+                    }
+                    IconButton {
+                        icon: Icons.pulse;
+                        tip: @tr("Stutter marks");
+                        checked: Analysis.show-spikes;
+                        clicked => {
+                            Analysis.show-spikes = !Analysis.show-spikes;
+                        }
+                    }
+                }
+                if App.page == 3: HorizontalLayout {
+                    padding: 4px;
+                    padding-left: 10px;
+                    padding-right: 10px;
+                    spacing: 6px;
+                    Label {
+                        text: Graphic.shapes[Graphic.shape] + ", " + Graphic.sizes[Graphic.size] + " px";
+                        horizontal-stretch: 1;
+                    }
+                    if Graphic.arranged: Button {
+                        text: @tr("Reset the layout");
+                        clicked => {
+                            Graphic.reset-layout();
+                        }
+                    }
+                    Button {
+                        text: @tr("Edit freely in the constructor");
+                        enabled: !Analysis.empty;
+                        clicked => {
+                            Graphic.edit-freely();
+                        }
+                    }
+                    Select {
+                        width: 96px;
+                        options: Graphic.files;
+                        current: Graphic.file;
+                        picked(i) => {
+                            Graphic.file = i;
+                        }
+                    }
+                    Button {
+                        text: @tr("Save the picture");
+                        primary: true;
+                        enabled: !Analysis.empty;
+                        clicked => {
+                            Graphic.export("png");
+                        }
+                    }
+                }
+                if App.page == 0: HorizontalLayout {
+                    padding: 4px;
+                    padding-left: 10px;
+                    padding-right: 10px;
+                    spacing: 6px;
+                    Label {
+                        horizontal-stretch: 1;
+                        text: @tr("Projects: {}, runs: {}", App.projects.length, Analysis.runs.length);
+                    }
+                    Button {
+                        text: @tr("Add runs…");
+                        clicked => {
+                            Analysis.import();
+                        }
+                    }
+                    Button {
+                        text: @tr("New project");
+                        clicked => {
+                            root.run("new");
+                        }
+                    }
+                    Button {
+                        text: Analysis.comparing ? @tr("Compare") : @tr("Analyse");
+                        primary: true;
+                        enabled: !Analysis.empty;
+                        clicked => {
+                            root.go(2);
+                        }
+                    }
+                }
+            }
+            LineH { }
+            HintBar { }
+            Rectangle {
+                vertical-stretch: 1;
+                if App.page == 0: OverviewPage {
+                    go(page) => {
+                        root.go(page);
+                    }
+                }
+                if App.page == 1: HudPage {
+                }
+                if App.page == 2: AnalysisPage {
+                }
+                if App.page == 3: GraphicPage {
+                }
+            }
+            LineH { }
+            Rectangle {
+                height: Theme.control + 6px;
+                background: Theme.panel;
+                Small {
+                    x: 12px;
+                    width: parent.width / 2 - 290px;
+                    text: App.page == 2 ? Analysis.note : App.page == 1 && Hud.count > 0 ? "X \{round(Hud.frame.x)}  Y \{round(Hud.frame.y)}  \{round(Hud.frame.w)} × \{round(Hud.frame.h)}" : App.page == 1 ? Hud.cost : App.page == 3 ? Graphic.result : "";
+                    color: App.page == 1 && Hud.count == 0 ? Theme.warn : Theme.text-faint;
+                }
+                HorizontalLayout {
+                    x: (parent.width - 528px) / 2;
+                    width: 528px;
+                    Station {
+                        text: @tr("Overview");
+                        icon: Icons.house;
+                        on: App.page == 0;
+                        clicked => {
+                            root.go(0);
+                        }
+                    }
+                    Station {
+                        text: "HUD";
+                        icon: Icons.layout;
+                        on: App.page == 1;
+                        clicked => {
+                            root.go(1);
+                        }
+                    }
+                    Station {
+                        text: "Benchmark";
+                        icon: Icons.chart-line;
+                        on: App.page == 2;
+                        clicked => {
+                            root.go(2);
+                        }
+                    }
+                    Station {
+                        text: @tr("Graphics");
+                        icon: Icons.image-square;
+                        on: App.page == 3;
+                        clicked => {
+                            root.go(3);
+                        }
+                    }
+                }
+                HorizontalLayout {
+                    x: parent.width - self.width - 8px;
+                    width: self.preferred-width;
+                    padding-top: 3px;
+                    spacing: 2px;
+                    alignment: start;
+                    Button {
+                        text: "Basic";
+                        flat: true;
+                        clicked => {
+                            root.run("mode");
+                        }
+                    }
+                    IconButton {
+                        icon: Icons.sidebar-simple;
+                        tip: @tr("Left panel (F3)");
+                        checked: Space.left;
+                        clicked => {
+                            root.run("left");
+                        }
+                    }
+                    IconButton {
+                        icon: Icons.sliders-horizontal;
+                        tip: @tr("Right panel (F4)");
+                        checked: Space.right;
+                        clicked => {
+                            root.run("right");
+                        }
+                    }
+                }
+            }
+        }
+}

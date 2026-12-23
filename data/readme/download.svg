@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="172" height="48" viewBox="0 0 172 48" role="img" aria-label="Download">
+ <rect width="171" height="47" x=".5" y=".5" rx="5" fill="#f2b75c" stroke="#241907"/>
+ <path transform="translate(21 12)" fill="none" stroke="#241907" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/>
+ <text x="102" y="30" text-anchor="middle" fill="#241907" font-family="Arial,sans-serif" font-weight="bold" font-size="17">Download</text>
+</svg>

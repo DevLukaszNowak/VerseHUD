@@ -1,0 +1,228 @@
+// The window: one state, two modes. Basic and Studio only differ in what they show.
+import { Theme, Icons, Screen } from "@gameopt-ui/base.slint";
+import { App, Hud, Analysis, Graphic, Space } from "@performance/state.slint";
+import { BasicShell } from "basic/shell.slint";
+import { StudioShell } from "studio/shell.slint";
+import { Dialogs } from "dialogs.slint";
+
+export { Theme }
+export * from "@performance/state.slint";
+
+export component Main inherits Window {
+    in property <length> start-width: 1440px;
+    in property <length> start-height: 900px;
+    preferred-width: root.start-width;
+    preferred-height: root.start-height;
+    min-width: 1024px;
+    min-height: 640px;
+    title: Hud.name == "" ? "VerseHUD" : Hud.name + " – VerseHUD";
+    icon: @image-url("../share/versehud.svg");
+    default-font-family: Theme.font;
+    default-font-size: Theme.size;
+    background: Theme.window;
+
+    out property <length> w: self.width;
+    out property <length> h: self.height;
+    changed w => {
+        Screen.width = root.w;
+    }
+    changed h => {
+        Screen.height = root.h;
+    }
+    init => {
+        Screen.width = root.w;
+        Screen.height = root.h;
+        keys.focus();
+    }
+    // the system can switch to dark in the evening
+    property <bool> night: App.system-dark;
+    changed night => {
+        App.changed-settings();
+    }
+    property <string> dialog: App.dialog;
+    changed dialog => {
+        if (root.dialog == "") {
+            keys.focus();
+        }
+    }
+
+    function go(page: int) {
+        App.page = page;
+        App.page-opened(page);
+        keys.focus();
+    }
+    function run(id: string) {
+        if (App.dialog != "") {
+            return;
+        }
+        if (id == "page-0" || id == "page-1" || id == "page-2" || id == "page-3") {
+            root.go(id == "page-0" ? 0 : id == "page-1" ? 1 : id == "page-2" ? 2 : 3);
+        } else if (id == "new" || id == "settings" || id == "about" || id == "keys" || id == "guide" || id == "capture") {
+            App.project(id, "");
+        } else if (id == "save") {
+            Hud.save();
+        } else if (id == "png") {
+            if (App.page == 1) {
+                Hud.command("export-png");
+            } else {
+                Graphic.export("png");
+            }
+        } else if (id == "all") {
+            Hud.select-all();
+        } else if (id == "quit") {
+            App.quit();
+        } else if (id == "mode") {
+            App.mode(!App.studio);
+        } else if (id == "import-project") {
+            App.import-project();
+        } else if (id == "import-run") {
+            Analysis.import();
+        } else if (id == "background") {
+            Hud.add-background();
+        } else if (id == "image") {
+            Hud.insert-image();
+        } else if (id == "play") {
+            Hud.play();
+        } else if (id == "left") {
+            Space.left = !Space.left;
+        } else if (id == "right") {
+            Space.right = !Space.right;
+        } else if (id == "only") {
+            Space.right = !(Space.left || Space.right);
+            Space.left = Space.right;
+        } else if (id == "run-rename" || id == "run-delete") {
+            Analysis.manage(id == "run-rename" ? "rename" : "delete", Analysis.main.key);
+        } else if (id == "range-zoom") {
+            Analysis.zoom-mark();
+        } else if (id == "range-clear") {
+            Analysis.clear-mark();
+        } else if (id == "range-all") {
+            Analysis.whole-range();
+        } else if (id == "frames-csv" || id == "summary-csv" || id == "json" || id == "json-frames") {
+            Analysis.export(id);
+        } else if (id == "project-rename" || id == "project-duplicate" || id == "project-export" || id == "project-delete") {
+            App.project(id == "project-rename" ? "rename" : id == "project-duplicate" ? "duplicate" : id == "project-export" ? "export" : "delete", App.current);
+        } else {
+            Hud.command(id);
+        }
+    }
+
+    keys := FocusScope {
+        for k in [
+            { keys: @keys(Control + "1"), id: "page-0" },
+            { keys: @keys(Control + "2"), id: "page-1" },
+            { keys: @keys(Control + "3"), id: "page-2" },
+            { keys: @keys(Control + "4"), id: "page-3" },
+            { keys: @keys(Control + Z), id: "undo" },
+            { keys: @keys(Control + Shift + Z), id: "redo" },
+            { keys: @keys(Control + Y), id: "redo" },
+            { keys: @keys(Control + S), id: "save" },
+            { keys: @keys(Control + N), id: "new" },
+            { keys: @keys(Control + O), id: "page-0" },
+            { keys: @keys(Control + C), id: "copy" },
+            { keys: @keys(Control + X), id: "cut" },
+            { keys: @keys(Control + V), id: "paste" },
+            { keys: @keys(Control + Alt + C), id: "style-copy" },
+            { keys: @keys(Control + Alt + V), id: "style-paste" },
+            { keys: @keys(Control + D), id: "duplicate" },
+            { keys: @keys(Control + A), id: "all" },
+            { keys: @keys(Control + G), id: "group" },
+            { keys: @keys(Control + Shift + G), id: "ungroup" },
+            { keys: @keys(Control + "]"), id: "up" },
+            { keys: @keys(Control + "["), id: "down" },
+            { keys: @keys(Control + E), id: "png" },
+            { keys: @keys(Control + M), id: "mode" },
+            { keys: @keys(Control + ","), id: "settings" },
+            { keys: @keys(Control + Q), id: "quit" },
+            { keys: @keys(F1), id: "keys" },
+            { keys: @keys(F3), id: "left" },
+            { keys: @keys(F4), id: "right" },
+            { keys: @keys(F9), id: "only" },
+            { keys: @keys(Home), id: "range-all" },
+        ]: KeyBinding {
+            keys: k.keys;
+            activated => {
+                root.run(k.id);
+            }
+        }
+        // single letters work when no text field has the focus
+        key-pressed(e) => {
+            if (e.modifiers.control || e.modifiers.alt || App.dialog != "") {
+                return reject;
+            }
+            if (App.page == 1) {
+                if (e.text == "v" || e.text == "h") {
+                    Hud.hand = e.text == "h";
+                    return accept;
+                }
+                if (e.text == "g") {
+                    Hud.command("grid");
+                    return accept;
+                }
+                if (e.text == "s") {
+                    Hud.command("snap");
+                    return accept;
+                }
+                if (e.text == " ") {
+                    Hud.play();
+                    return accept;
+                }
+            }
+            if (App.page == 2) {
+                if (e.text == "i" && Analysis.cursor >= 0) {
+                    Analysis.mark(Analysis.cursor, Analysis.marked && Analysis.mark-end > Analysis.cursor ? Analysis.mark-end : 1);
+                    return accept;
+                }
+                if (e.text == "o" && Analysis.cursor >= 0) {
+                    Analysis.mark(Analysis.marked && Analysis.mark-start < Analysis.cursor ? Analysis.mark-start : 0, Analysis.cursor);
+                    return accept;
+                }
+                if (e.text == "z") {
+                    Analysis.zoom-mark();
+                    return accept;
+                }
+                if (e.text == Key.Delete && !Analysis.empty) {
+                    root.run("run-delete");
+                    return accept;
+                }
+                if (e.text == Key.Escape) {
+                    Analysis.clear-mark();
+                    return accept;
+                }
+            }
+            reject
+        }
+        Rectangle {
+            x: 0;
+            y: 0;
+            width: root.width;
+            height: root.height;
+            if App.studio: StudioShell {
+                go(page) => {
+                    root.go(page);
+                }
+                run(id) => {
+                    root.run(id);
+                }
+            }
+            if !App.studio: BasicShell {
+                go(page) => {
+                    root.go(page);
+                }
+                run(id) => {
+                    root.run(id);
+                }
+            }
+        }
+    }
+    Dialogs {
+        run(id) => {
+            App.dialog = "";
+            root.run(id);
+        }
+        x: 0;
+        y: 0;
+        width: root.width;
+        height: root.height;
+    }
+}

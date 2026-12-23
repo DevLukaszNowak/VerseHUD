@@ -1,0 +1,219 @@
+// Settings of the generated graphic, used by both modes.
+import { Theme, Icons, Label, Small } from "@gameopt-ui/base.slint";
+import { Button, Check, TextField, Select, ColorField, IconButton, Segments, Switch } from "@gameopt-ui/controls.slint";
+import { FormRow } from "@gameopt-ui/panes.slint";
+import { Graphic, Analysis } from "state.slint";
+
+export component GraphicTexts inherits VerticalLayout {
+    spacing: Theme.gap;
+    FormRow {
+        text: @tr("Title");
+        TextField {
+            text: Graphic.title;
+            edited(t) => {
+                Graphic.title = t;
+                Graphic.changed();
+            }
+        }
+    }
+    FormRow {
+        text: @tr("Description");
+        TextField {
+            text: Graphic.subtitle;
+            edited(t) => {
+                Graphic.subtitle = t;
+                Graphic.changed();
+            }
+        }
+    }
+    FormRow {
+        text: @tr("Author");
+        TextField {
+            hint: @tr("Author or channel");
+            text: Graphic.author;
+            edited(t) => {
+                Graphic.author = t;
+                Graphic.changed();
+            }
+        }
+    }
+    FormRow {
+        text: @tr("Font");
+        Select {
+            options: Graphic.fonts;
+            current: Graphic.font;
+            picked(i) => {
+                Graphic.font = i;
+                Graphic.changed();
+            }
+        }
+    }
+    FormRow {
+        text: "Logo";
+        HorizontalLayout {
+            spacing: 8px;
+            alignment: start;
+            Image {
+                width: Theme.control;
+                height: Theme.control;
+                source: Graphic.logo-image;
+                image-fit: contain;
+            }
+            Button {
+                text: @tr("Change…");
+                clicked => {
+                    Graphic.choose-logo();
+                }
+            }
+        }
+    }
+}
+
+export component GraphicColors inherits VerticalLayout {
+    spacing: Theme.gap;
+    FormRow {
+        text: @tr("Palette");
+        HorizontalLayout {
+            spacing: 5px;
+            alignment: start;
+            for c[i] in Graphic.papers: Rectangle {
+                width: 31px;
+                height: Theme.field-height;
+                background: c;
+                border-radius: Theme.radius-small;
+                border-width: i == Graphic.scheme ? 2px : 1px;
+                border-color: i == Graphic.scheme ? Theme.accent : Theme.line-strong;
+                accessible-role: radio-button;
+                accessible-label: @tr("Palette {}", i + 1);
+                accessible-checked: i == Graphic.scheme;
+                Rectangle {
+                    y: parent.height - 9px;
+                    width: 17px;
+                    height: 3px;
+                    background: Graphic.inks[i];
+                }
+                TouchArea {
+                    clicked => {
+                        Graphic.scheme = i;
+                        Graphic.color(-1, "");
+                    }
+                }
+            }
+        }
+    }
+    for name[i] in [@tr("Background"), @tr("Text"), @tr("Run A"), @tr("Run B")]: FormRow {
+        text: name;
+        ColorField {
+            tint: Graphic.colors[i];
+            code: Graphic.color-codes[i];
+            edited(code) => {
+                Graphic.color(i, code);
+            }
+            chosen(c) => {
+                Graphic.pick-color(i, c);
+            }
+        }
+    }
+    FormRow {
+        text: "";
+        Check {
+            text: @tr("Transparent background");
+            checked: Graphic.clear;
+            toggled(on) => {
+                Graphic.clear = on;
+                Graphic.changed();
+            }
+        }
+    }
+}
+
+export component GraphicChart inherits VerticalLayout {
+    spacing: Theme.gap;
+    FormRow {
+        text: @tr("Shows");
+        Segments {
+            stretch: true;
+            options: [@tr("Frame time"), "FPS"];
+            current: Graphic.chart-fps ? 1 : 0;
+            picked(i) => {
+                Graphic.chart-fps = i == 1;
+                Graphic.changed();
+            }
+        }
+    }
+    FormRow {
+        text: @tr("Range");
+        Label {
+            height: Theme.field-height;
+            text: Graphic.range == "" ? @tr("whole run") : Graphic.range;
+            soft: Graphic.range == "";
+        }
+    }
+    if Analysis.comparing: FormRow {
+        text: "";
+        Check {
+            text: @tr("Both runs");
+            checked: Graphic.chart-both;
+            toggled(on) => {
+                Graphic.chart-both = on;
+                Graphic.changed();
+            }
+        }
+    }
+}
+
+export component GraphicStats inherits VerticalLayout {
+    for o in Graphic.stats: Check {
+        text: o.text;
+        checked: o.on;
+        toggled(on) => {
+            Graphic.stat(o.key);
+        }
+    }
+}
+
+export component GraphicTemplates inherits VerticalLayout {
+    property <int> at: 0;
+    property <string> typed;
+    spacing: Theme.gap;
+    HorizontalLayout {
+        spacing: 6px;
+        name := TextField {
+            horizontal-stretch: 1;
+            hint: @tr("Name of a new template");
+            edited(t) => {
+                root.typed = t;
+            }
+        }
+        Button {
+            text: @tr("Save");
+            enabled: root.typed != "";
+            clicked => {
+                Graphic.template(root.typed, -1);
+            }
+        }
+    }
+    for t[i] in Graphic.saved: HorizontalLayout {
+        spacing: 6px;
+        Button {
+            horizontal-stretch: 1;
+            text: t;
+            clicked => {
+                Graphic.template("load", i);
+            }
+        }
+        IconButton {
+            icon: Icons.trash;
+            tip: @tr("Delete the template");
+            clicked => {
+                Graphic.template("delete", i);
+            }
+        }
+    }
+    if Graphic.saved.length == 0: Small {
+        text: @tr("A template keeps texts, colours, layout and statistics. The runs stay yours to choose.");
+        wrap: word-wrap;
+        overflow: clip;
+        color: Theme.text-faint;
+    }
+}

@@ -1,0 +1,346 @@
+// Analysis: chart and sensors on one time axis with a shared cursor, stutters on the left,
+// results and distribution on the right.
+import { Theme, Icons, Screen, Label, Small, LineH, LineV, Value } from "@gameopt-ui/base.slint";
+import { IconButton, Button } from "@gameopt-ui/controls.slint";
+import { Scroll, Section, Splitter } from "@gameopt-ui/panes.slint";
+import { FrameChart, SpikeKey, Overview, SpreadChart, SensorTrack } from "@performance/charts.slint";
+import { Analysis, Metric, Space } from "@performance/state.slint";
+import { RunMenu, RightClick } from "@performance/menus.slint";
+import { DockTabs } from "parts.slint";
+
+component Num inherits Text {
+    color: Theme.text;
+    font-size: Theme.size;
+    horizontal-alignment: right;
+    vertical-alignment: center;
+}
+
+export component AnalysisPage inherits HorizontalLayout {
+    property <length> small-left: Screen.width < 1400px ? min(Space.runs, 216px) : Space.runs;
+    property <length> small-right: Screen.width < 1400px ? min(Space.results, 320px) : Space.results;
+    property <length> tracks: min(Space.tracks, Screen.height * 0.22);
+    property <length> spread: min(Space.spread, Screen.height * 0.24);
+    if Space.left: Rectangle {
+        width: root.small-left;
+        background: Theme.panel;
+        run := RunMenu { }
+        VerticalLayout {
+            DockTabs {
+                tabs: [@tr("Runs")];
+            }
+            LineH { }
+            Scroll {
+                vertical-stretch: 1;
+                for r in Analysis.runs: Rectangle {
+                    height: 2 * Theme.size + 16px;
+                    background: r.role == 1 ? Theme.selected : hit.has-hover ? Theme.hover : transparent;
+                    hit := RightClick {
+                        asked(x, y) => {
+                            run.show(r.key, r.example, x, y);
+                        }
+                        clicked => {
+                            Analysis.open(r.key);
+                        }
+                    }
+                    HorizontalLayout {
+                        padding-left: 8px;
+                        padding-right: 10px;
+                        spacing: 8px;
+                        Rectangle {
+                            width: 14px;
+                            Rectangle {
+                                width: 8px;
+                                height: 8px;
+                                background: r.role == 1 ? Theme.s1 : r.role == 2 ? Theme.s2 : transparent;
+                                border-width: r.role == 0 ? 1px : 0;
+                                border-color: pair.has-hover ? Theme.s2 : Theme.line-strong;
+                            }
+                            pair := TouchArea {
+                                clicked => {
+                                    Analysis.compare(r.key);
+                                }
+                            }
+                        }
+                        VerticalLayout {
+                            alignment: center;
+                            horizontal-stretch: 1;
+                            Label {
+                                text: r.short;
+                            }
+                            HorizontalLayout {
+                                Small {
+                                    horizontal-stretch: 1;
+                                    text: (r.tag == "" ? "" : r.tag + ", ") + r.duration;
+                                    color: Theme.text-faint;
+                                }
+                                Small {
+                                    text: r.average + " FPS";
+                                }
+                            }
+                        }
+                        VerticalLayout {
+                            alignment: center;
+                            IconButton {
+                                size: 26px;
+                                icon-size: 14px;
+                                quiet: true;
+                                icon: Icons.trash;
+                                tip: r.example ? @tr("Hide the examples") : @tr("Delete this run");
+                                clicked => {
+                                    Analysis.manage("delete", r.key);
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            LineH { }
+            DockTabs {
+                tabs: [(Analysis.marked ? @tr("Stutters A in range") : @tr("Stutters A")) + " (\{Analysis.spike-count})"];
+            }
+            LineH { }
+            Scroll {
+                vertical-stretch: 1;
+                for s[i] in Analysis.spike-list: Rectangle {
+                    height: Theme.row - 3px;
+                    background: row.has-hover ? Theme.hover : transparent;
+                    row := TouchArea {
+                        clicked => {
+                            Analysis.go(s.index);
+                        }
+                    }
+                    HorizontalLayout {
+                        padding-left: 10px;
+                        padding-right: 10px;
+                        spacing: 8px;
+                        VerticalLayout {
+                            alignment: center;
+                            Path {
+                                width: 8px;
+                                height: 7px;
+                                viewbox-width: 8;
+                                viewbox-height: 7;
+                                commands: "M0 0L8 0L4 7Z";
+                                fill: Theme.series(0);
+                            }
+                        }
+                        Label {
+                            horizontal-stretch: 1;
+                            text: s.time;
+                            soft: true;
+                        }
+                        Num {
+                            text: s.ms + " ms";
+                        }
+                    }
+                }
+            }
+        }
+    }
+    if Space.left: Splitter {
+        size <=> Space.runs;
+        maximum: 440px;
+    }
+    Rectangle {
+        horizontal-stretch: 1;
+        background: Theme.chart;
+        VerticalLayout {
+            HorizontalLayout {
+                height: Theme.section;
+                padding-left: 120px;
+                padding-right: 10px;
+                spacing: 18px;
+                for s in Analysis.legend: HorizontalLayout {
+                    spacing: 6px;
+                    horizontal-stretch: 0;
+                    VerticalLayout {
+                        alignment: center;
+                        Rectangle {
+                            width: 8px;
+                            height: 8px;
+                            background: Theme.series(s.slot);
+                        }
+                    }
+                    Small {
+                        text: s.name;
+                    }
+                }
+                SpikeKey { }
+                Rectangle {
+                    horizontal-stretch: 1;
+                }
+                if Screen.width > 1500px: Small {
+                    text: @tr("I start   O end of range   Z zoom");
+                    color: Theme.text-faint;
+                }
+            }
+            LineH { }
+            Rectangle {
+                vertical-stretch: 1;
+                FrameChart {
+                    axis: 120px;
+                    grid-vertical: true;
+                    background: transparent;
+                }
+                Label {
+                    x: 10px;
+                    y: 6px;
+                    text: Analysis.fps ? @tr("Frames per second") : @tr("Frame time");
+                    soft: true;
+                }
+                Small {
+                    x: 10px;
+                    y: 24px;
+                    text: Analysis.chart-unit;
+                    color: Theme.text-faint;
+                }
+            }
+            Splitter {
+                flat: true;
+                flip: true;
+                size <=> Space.tracks;
+                minimum: 60px;
+                maximum: Screen.height - 420px;
+            }
+            Scroll {
+                height: root.tracks;
+                for s[i] in Analysis.sensors: VerticalLayout {
+                    HorizontalLayout {
+                        height: max(44px, root.tracks / max(1, Analysis.sensors.length) - 1px);
+                        Rectangle {
+                            width: 119px;
+                            background: Theme.panel;
+                            Label {
+                                x: 10px;
+                                y: parent.height / 2 - 17px;
+                                width: 106px;
+                                text: s.name;
+                                soft: true;
+                                font-size: Theme.size-small;
+                            }
+                            Label {
+                                x: 10px;
+                                y: parent.height / 2 - 1px;
+                                text: s.mean + " " + s.unit;
+                            }
+                        }
+                        LineV { }
+                        SensorTrack {
+                            horizontal-stretch: 1;
+                            line: s.track;
+                            tint: Theme.series(mod(i, 2) + 2);
+                        }
+                    }
+                    LineH { }
+                }
+            }
+            Rectangle {
+                height: 44px;
+                background: Theme.panel;
+                Overview {
+                    x: 120px;
+                    y: 6px;
+                    width: parent.width - 121px;
+                    height: 32px;
+                }
+                Small {
+                    x: 10px;
+                    text: @tr("Whole run");
+                }
+            }
+        }
+    }
+    if Space.right: Splitter {
+        size <=> Space.results;
+        flip: true;
+        minimum: 272px;
+        maximum: 520px;
+    }
+    if Space.right: Rectangle {
+        width: root.small-right;
+        background: Theme.panel;
+        VerticalLayout {
+            DockTabs {
+                tabs: [@tr("Results")];
+            }
+            LineH { }
+            HorizontalLayout {
+                height: Theme.row - 3px;
+                padding-left: 10px;
+                padding-right: 10px;
+                spacing: 6px;
+                Small {
+                    horizontal-stretch: 1;
+                    text: Analysis.marked ? @tr("for the range") : @tr("whole run");
+                    color: Analysis.marked ? Theme.accent-text : Theme.text-faint;
+                }
+                Num {
+                    width: 62px;
+                    text: "A";
+                    color: Theme.s1;
+                    font-weight: 700;
+                }
+                if Analysis.comparing: Num {
+                    width: 62px;
+                    text: "B";
+                    color: Theme.s2;
+                    font-weight: 700;
+                }
+                if Analysis.comparing: Num {
+                    width: 62px;
+                    text: @tr("A vs B");
+                    color: Theme.text-faint;
+                    font-size: Theme.size-small;
+                }
+            }
+            LineH { }
+            Scroll {
+                vertical-stretch: 1;
+                for m[i] in Analysis.metrics: Rectangle {
+                    height: Theme.row - 3px;
+                    background: mod(i, 2) == 1 ? Theme.section-fill.with-alpha(0.6) : transparent;
+                    HorizontalLayout {
+                        padding-left: 10px;
+                        padding-right: 10px;
+                        spacing: 6px;
+                        Label {
+                            horizontal-stretch: 1;
+                            text: m.label + (m.unit == "" ? "" : ", " + m.unit);
+                            soft: true;
+                        }
+                        Num {
+                            width: 62px;
+                            text: m.value;
+                        }
+                        if Analysis.comparing: Num {
+                            width: 62px;
+                            text: m.other;
+                            color: Theme.text-soft;
+                        }
+                        if Analysis.comparing: Num {
+                            width: 62px;
+                            text: m.change;
+                            color: m.verdict > 0 ? Theme.ok : m.verdict < 0 ? Theme.bad : Theme.text-faint;
+                        }
+                    }
+                }
+            }
+            Splitter {
+                flat: true;
+                flip: true;
+                size <=> Space.spread;
+                minimum: 100px;
+                maximum: Screen.height - 400px;
+            }
+            DockTabs {
+                tabs: [@tr("Distribution, ms (X axis is not linear)")];
+            }
+            LineH { }
+            SpreadChart {
+                height: root.spread;
+                axis: 34px;
+                background: transparent;
+            }
+        }
+    }
+}

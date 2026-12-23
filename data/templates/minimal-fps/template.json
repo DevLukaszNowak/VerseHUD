@@ -1,0 +1,30 @@
+{
+ "name": {
+  "en": "Minimal FPS",
+  "pl": "Minimal FPS"
+ },
+ "about": {
+  "en": "Show FPS alone or add the 1% low and frame time below it.",
+  "pl": "Wyświetlaj FPS samodzielnie lub dodaj poniżej 1% low i czas klatki."
+ },
+ "metrics": [
+  {
+   "key": "fps",
+   "nodes": [
+    "fps"
+   ]
+  },
+  {
+   "key": "low1_avg_fps",
+   "nodes": [
+    "low-one"
+   ]
+  },
+  {
+   "key": "frametime_ms",
+   "nodes": [
+    "time"
+   ]
+  }
+ ]
+}

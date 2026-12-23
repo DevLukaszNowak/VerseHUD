@@ -1,0 +1,63 @@
+// A dialog in the middle of the window. The rest is dimmed and does not react.
+import { Theme, Icons, Screen, Label } from "base.slint";
+import { IconButton } from "controls.slint";
+
+export component Dialog inherits Rectangle {
+    in property <string> title;
+    in property <length> wide: 460px;
+    in property <bool> closable: true;
+    callback closed();
+    Rectangle {
+        background: black.with-alpha(Theme.dark ? 0.55 : 0.35);
+    }
+    TouchArea { }
+    keys := FocusScope {
+        key-pressed(e) => {
+            if (e.text == Key.Escape && root.closable) {
+                root.closed();
+                return accept;
+            }
+            if (e.text == Key.Tab || e.text == Key.Backtab) {
+                return reject;
+            }
+            // shortcuts of the window behind must not work now
+            accept
+        }
+    }
+    init => {
+        keys.focus();
+    }
+    Rectangle {
+        width: min(root.wide, root.width - 40px);
+        height: min(body.preferred-height, root.height - 40px);
+        background: Theme.raised;
+        border-radius: Theme.radius-menu;
+        border-width: 1px;
+        border-color: Theme.line-menu;
+        drop-shadow-blur: 28px;
+        drop-shadow-offset-y: 8px;
+        drop-shadow-color: Theme.shadow;
+        clip: true;
+        TouchArea { }
+        body := VerticalLayout {
+            padding: Theme.studio ? 18px : 24px;
+            spacing: Theme.studio ? 12px : 16px;
+            HorizontalLayout {
+                Label {
+                    horizontal-stretch: 1;
+                    text: root.title;
+                    font-size: Theme.size-title;
+                    strong: true;
+                }
+                if root.closable: IconButton {
+                    icon: Icons.x;
+                    tip: "Esc";
+                    clicked => {
+                        root.closed();
+                    }
+                }
+            }
+            @children
+        }
+    }
+}

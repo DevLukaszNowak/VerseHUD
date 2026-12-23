@@ -1,0 +1,4 @@
+#!/bin/sh
+base=${VERSEHUD_BASE:-$(dirname "$(dirname "$(readlink -f "$0")")")/share/versehud}
+export PYTHONPATH="$base/python${PYTHONPATH:+:$PYTHONPATH}"
+exec python3 -m versehud "$@"

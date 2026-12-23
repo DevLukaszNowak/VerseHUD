@@ -1,0 +1,627 @@
+// HUD editor: library, tools, rulers and canvas, timeline; layers above properties.
+import { Theme, Icons, Screen, Label, Small, LineH, LineV } from "@gameopt-ui/base.slint";
+import { IconButton, Select, Button, TextField } from "@gameopt-ui/controls.slint";
+import { Scroll, Section, Splitter, FormRow } from "@gameopt-ui/panes.slint";
+import { Menu } from "@gameopt-ui/menu.slint";
+import { HudCanvas, Ruler } from "@performance/canvas.slint";
+import { LayerList, BlockTouch, CarryGhost } from "@performance/lists.slint";
+import { PositionFields, AnchorPicker, FieldForm, RuleList } from "@performance/inspector.slint";
+import { App, Hud, Space, Block } from "@performance/state.slint";
+import { DockTabs, Tool } from "parts.slint";
+
+component Timeline inherits Rectangle {
+    background: Theme.panel;
+    property <length> start: 86px;
+    property <length> track: self.width - self.start - 14px;
+    HorizontalLayout {
+        x: 8px;
+        y: (parent.height - 26px) / 2;
+        height: 26px;
+        width: 70px;
+        IconButton {
+            icon: Icons.skip-back;
+            tip: @tr("To the start");
+            clicked => {
+                Hud.seek(0);
+            }
+        }
+        IconButton {
+            icon: Hud.playing ? Icons.pause : Icons.play;
+            tip: @tr("Play");
+            clicked => {
+                Hud.play();
+            }
+        }
+    }
+    area := Rectangle {
+        x: root.start;
+        width: root.track;
+        for i in floor(Hud.length / 1000) + 1: Rectangle {
+            x: parent.width * (i * 1000 / Hud.length);
+            y: mod(i, 5) == 0 ? 8px : 14px;
+            width: 1px;
+            height: mod(i, 5) == 0 ? 12px : 6px;
+            background: Theme.line-strong;
+        }
+        for i in floor(Hud.length / 5000) + 1: Text {
+            x: parent.width * (i * 5000 / Hud.length) + 4px;
+            y: 5px;
+            text: "\{i * 5} s";
+            visible: self.x + self.width < parent.width;
+            color: Theme.text-faint;
+            font-size: Theme.size-axis;
+        }
+        Rectangle {
+            y: 24px;
+            height: 1px;
+            background: Theme.line;
+        }
+        Rectangle {
+            x: 0;
+            y: 24px;
+            height: 2px;
+            width: parent.width * Hud.time / Hud.length;
+            background: Theme.accent;
+        }
+        Rectangle {
+            x: parent.width * Hud.time / Hud.length;
+            width: 1px;
+            background: Theme.accent;
+            Rectangle {
+                x: -4px;
+                y: 0;
+                width: 9px;
+                height: 9px;
+                border-bottom-left-radius: 4px;
+                border-bottom-right-radius: 4px;
+                background: Theme.accent;
+            }
+        }
+        TouchArea {
+            mouse-cursor: ew-resize;
+            pointer-event(e) => {
+                if (e.kind == PointerEventKind.down) {
+                    Hud.seek(clamp(self.mouse-x / self.width, 0, 1) * Hud.length);
+                }
+            }
+            moved => {
+                Hud.seek(clamp(self.mouse-x / self.width, 0, 1) * Hud.length);
+            }
+        }
+    }
+}
+
+// Two columns of thumbnails. Drag one to the canvas or click it.
+component Shelf inherits Rectangle {
+    in property <[Block]> blocks;
+    in property <length> cell;
+    in property <bool> own;
+    callback dropped(string, length, length);
+    height: ceil(root.blocks.length / 2) * (68px + Theme.size-small * 1.5) + 8px;
+    for b[i] in root.blocks: Rectangle {
+        property <length> tall: 66px + Theme.size-small * 1.5;
+        x: 6px + mod(i, 2) * (root.cell + 2px);
+        y: 4px + floor(i / 2) * (self.tall + 2px);
+        width: root.cell;
+        height: self.tall;
+        border-radius: Theme.radius;
+        background: hit.has-hover ? Theme.hover : transparent;
+        accessible-role: button;
+        accessible-label: b.name;
+        accessible-action-default => {
+            if (root.own) {
+                Hud.insert-own(b.id, -1, -1);
+            } else {
+                Hud.insert(b.id, -1, -1);
+            }
+        }
+        Rectangle {
+            x: 3px;
+            y: 3px;
+            width: parent.width - 6px;
+            height: 60px;
+            background: Theme.dark ? #3A3D45 : #4A515C;
+            border-radius: Theme.radius-small;
+            Image {
+                x: 5px;
+                y: 5px;
+                width: parent.width - 10px;
+                height: parent.height - 10px;
+                source: b.picture;
+                image-fit: contain;
+            }
+        }
+        Small {
+            x: 4px;
+            y: 65px;
+            width: parent.width - 8px;
+            text: b.name;
+        }
+        hit := BlockTouch {
+            data: b;
+            own: root.own;
+            dropped(id, x, y) => {
+                root.dropped(id, x, y);
+            }
+        }
+        if root.own && (hit.has-hover || bin.has-hover): Rectangle {
+            x: parent.width - 28px;
+            y: 6px;
+            width: 22px;
+            height: 22px;
+            border-radius: Theme.radius-small;
+            background: Theme.raised;
+        }
+        if root.own: Image {
+            x: parent.width - 24px;
+            y: 10px;
+            width: 14px;
+            height: 14px;
+            visible: hit.has-hover || bin.has-hover;
+            source: Icons.trash;
+            colorize: Theme.text;
+        }
+        bin := TouchArea {
+            x: parent.width - 28px;
+            y: 6px;
+            width: root.own ? 22px : 0px;
+            height: 22px;
+            enabled: root.own;
+            clicked => {
+                Hud.remove-own(b.id);
+            }
+        }
+    }
+}
+
+export component HudPage inherits Rectangle {
+    property <int> right-tab;
+    property <int> shelf;
+    property <length> small-left: Screen.width < 1400px ? min(Space.library, 210px) : Space.library;
+    property <length> small-right: Screen.width < 1400px ? min(Space.inspector, 300px) : Space.inspector;
+    // width left for the canvas and the bar under it
+    property <length> room: Screen.width - (Space.left ? root.small-left : 0px) - (Space.right ? root.small-right : 0px);
+
+    HorizontalLayout {
+        x: 0;
+        y: 0;
+        width: root.width;
+        height: root.height;
+        if Space.left: Rectangle {
+            width: root.small-left;
+            background: Theme.panel;
+            VerticalLayout {
+                DockTabs {
+                    tabs: [@tr("Library"), @tr("Mine")];
+                    current <=> root.shelf;
+                }
+                LineH { }
+                if root.shelf == 0: HorizontalLayout {
+                    padding: 6px;
+                    TextField {
+                        hint: @tr("Search");
+                        icon: Icons.magnifying-glass;
+                        text: Hud.search;
+                        edited(t) => {
+                            Hud.search = t;
+                            Hud.searched();
+                        }
+                    }
+                }
+                if root.shelf == 0: HorizontalLayout {
+                    padding-left: 6px;
+                    padding-right: 6px;
+                    padding-bottom: 6px;
+                    Select {
+                        options: Hud.shelves;
+                        current: Hud.shelf;
+                        picked(i) => {
+                            Hud.shelf = i;
+                            Hud.searched();
+                        }
+                    }
+                }
+                Scroll {
+                    vertical-stretch: 1;
+                    if root.shelf == 0: Shelf {
+                        cell: (root.small-left - 16px) / 2;
+                        blocks: Hud.blocks;
+                        dropped(id, x, y) => {
+                            canvas.drop(id, x, y);
+                        }
+                    }
+                    if root.shelf == 1: Shelf {
+                        cell: (root.small-left - 16px) / 2;
+                        blocks: Hud.own;
+                        own: true;
+                        dropped(id, x, y) => {
+                            canvas.drop-own(id, x, y);
+                        }
+                    }
+                    if root.shelf == 1 && Hud.own.length == 0: HorizontalLayout {
+                        padding: 12px;
+                        Small {
+                            text: @tr("Select something on the canvas and choose “Save as my component” from the right click menu. It will be here in every project.");
+                            wrap: word-wrap;
+                            overflow: clip;
+                            color: Theme.text-faint;
+                        }
+                    }
+                }
+            }
+        }
+        if Space.left: Splitter {
+            size <=> Space.library;
+            minimum: 170px;
+            maximum: 440px;
+        }
+        Rectangle {
+            width: 40px;
+            background: Theme.panel;
+            VerticalLayout {
+                padding: 4px;
+                spacing: 2px;
+                alignment: start;
+                Tool {
+                    icon: Icons.cursor;
+                    tip: @tr("Select (V)");
+                    on: !Hud.hand;
+                    clicked => {
+                        Hud.hand = false;
+                    }
+                }
+                Tool {
+                    icon: Icons.hand;
+                    tip: @tr("Pan the view (H)");
+                    on: Hud.hand;
+                    clicked => {
+                        Hud.hand = true;
+                    }
+                }
+                Rectangle {
+                    height: 9px;
+                    LineH {
+                        y: 4px;
+                    }
+                }
+                for t in [
+                    { id: "text", tip: @tr("Add text"), icon: Icons.text-t },
+                    { id: "fps-counter", tip: @tr("Add an FPS counter"), icon: Icons.number-square-one },
+                    { id: "frametime-graph", tip: @tr("Add a graph"), icon: Icons.chart-line },
+                    { id: "gauge", tip: @tr("Add a gauge"), icon: Icons.gauge },
+                    { id: "temperature", tip: @tr("Add a temperature"), icon: Icons.thermometer },
+                ]: Tool {
+                    icon: t.icon;
+                    tip: t.tip;
+                    clicked => {
+                        Hud.insert(t.id, -1, -1);
+                    }
+                }
+                Tool {
+                    icon: Icons.image;
+                    tip: @tr("Insert a picture…");
+                    clicked => {
+                        Hud.insert-image();
+                    }
+                }
+                Rectangle {
+                    height: 9px;
+                    LineH {
+                        y: 4px;
+                    }
+                }
+                Tool {
+                    icon: Icons.magnifying-glass-plus;
+                    tip: @tr("Zoom in (Ctrl+wheel)");
+                    clicked => {
+                        canvas.zoom-step(1.25);
+                    }
+                }
+                Tool {
+                    icon: Icons.magnifying-glass-minus;
+                    tip: @tr("Zoom out");
+                    clicked => {
+                        canvas.zoom-step(0.8);
+                    }
+                }
+                Tool {
+                    icon: Icons.corners-out;
+                    tip: @tr("Fit");
+                    clicked => {
+                        canvas.fit();
+                    }
+                }
+            }
+        }
+        LineV { }
+        VerticalLayout {
+            horizontal-stretch: 1;
+            HorizontalLayout {
+                height: 20px;
+                Rectangle {
+                    width: 38px;
+                    background: Theme.panel;
+                }
+                Ruler {
+                    horizontal-stretch: 1;
+                    pan: canvas.pan-x;
+                    length-px: Hud.width;
+                }
+            }
+            LineH { }
+            HorizontalLayout {
+                vertical-stretch: 1;
+                Ruler {
+                    width: 38px;
+                    vertical: true;
+                    pan: canvas.pan-y;
+                    length-px: Hud.height;
+                }
+                LineV { }
+                canvas := HudCanvas {
+                    horizontal-stretch: 1;
+                    margin: 16px;
+                    tool-hand: Hud.hand;
+                    menu(x, y) => {
+                        context.show(x, y);
+                    }
+                }
+            }
+            LineH { }
+            Timeline {
+                height: 50px;
+            }
+            LineH { }
+            Rectangle {
+                height: Theme.field-height + 8px;
+                background: Theme.panel;
+                HorizontalLayout {
+                    padding: 4px;
+                    padding-left: 10px;
+                    padding-right: 10px;
+                    spacing: 6px;
+                    if Hud.demo: Rectangle {
+                        width: sample.preferred-width + 14px;
+                        background: Theme.warn;
+                        border-radius: Theme.radius-small;
+                        sample := Text {
+                            text: @tr("SAMPLE DATA");
+                            font-size: 11px;
+                            font-weight: 700;
+                            color: Theme.dark ? #17181B : #FFFFFF;
+                        }
+                    }
+                    if !Hud.demo: Small {
+                        text: @tr("Data");
+                    }
+                    Select {
+                        width: root.room > 900px ? 176px : 140px;
+                        options: Hud.data-names;
+                        current: Hud.data-index;
+                        picked(i) => {
+                            Hud.set-data(i);
+                        }
+                    }
+                    Rectangle {
+                        width: 6px;
+                    }
+                    if root.room > 900px: Small {
+                        text: @tr("Picture");
+                    }
+                    Select {
+                        width: root.room > 900px ? 170px : 140px;
+                        options: Hud.backgrounds;
+                        current: Hud.background-index;
+                        picked(i) => {
+                            Hud.set-background(i);
+                        }
+                    }
+                    IconButton {
+                        size: Theme.field-height;
+                        icon: Icons.plus;
+                        tip: @tr("Own picture under the overlay…");
+                        clicked => {
+                            Hud.add-background();
+                        }
+                    }
+                    Rectangle {
+                        horizontal-stretch: 1;
+                    }
+                    for z in root.room > 900px ? [25, 50, 100, 200] : root.room > 640px ? [50, 100] : []: Button {
+                        height: Theme.field-height;
+                        text: "\{z}%";
+                        flat: true;
+                        clicked => {
+                            canvas.zoom-exact(z / 100);
+                        }
+                    }
+                    Label {
+                        width: 44px;
+                        horizontal-alignment: right;
+                        text: "\{round(Hud.zoom * 100)}%";
+                        strong: true;
+                    }
+                }
+            }
+        }
+        if Space.right: Splitter {
+            size <=> Space.inspector;
+            flip: true;
+            minimum: 264px;
+            maximum: 520px;
+        }
+        if Space.right: Rectangle {
+            width: root.small-right;
+            background: Theme.panel;
+            VerticalLayout {
+                DockTabs {
+                    tabs: [@tr("Layers")];
+                }
+                LineH { }
+                Scroll {
+                    height: min(Space.layers, root.height - 260px);
+                    LayerList {
+                        menu(x, y) => {
+                            context.show(x, y);
+                        }
+                    }
+                }
+                Splitter {
+                    flat: true;
+                    size <=> Space.layers;
+                    minimum: 120px;
+                    maximum: Screen.height - 330px;
+                }
+                DockTabs {
+                    tabs: [@tr("Properties"), @tr("Rules") + (Hud.rules.length > 0 ? " (\{Hud.rules.length})" : ""), @tr("Motion"), @tr("Guides")];
+                    current <=> root.right-tab;
+                }
+                LineH { }
+                if root.right-tab < 3 && Hud.count == 0: VerticalLayout {
+                    padding: 12px;
+                    spacing: 6px;
+                    alignment: start;
+                    vertical-stretch: 1;
+                    Label {
+                        text: @tr("Nothing selected");
+                    }
+                    Small {
+                        text: @tr("Click an object on the canvas or on the list of layers. Drag new ones from the library.");
+                        wrap: word-wrap;
+                        overflow: clip;
+                        color: Theme.text-faint;
+                    }
+                }
+                if root.right-tab == 0 && Hud.count > 0: Scroll {
+                    vertical-stretch: 1;
+                    HorizontalLayout {
+                        padding: 10px;
+                        padding-bottom: 8px;
+                        spacing: 10px;
+                        VerticalLayout {
+                            alignment: center;
+                            AnchorPicker {
+                                cell: 15px;
+                            }
+                        }
+                        VerticalLayout {
+                            alignment: center;
+                            horizontal-stretch: 1;
+                            if Hud.count == 1: PositionFields {
+                                gap: 4px;
+                            }
+                            if Hud.count > 1: Label {
+                                text: Hud.item.name;
+                            }
+                        }
+                    }
+                    if Hud.count == 1 && Hud.item.component != "": Section {
+                        title: @tr("Component: {}", Hud.item.component);
+                        HorizontalLayout {
+                            spacing: 6px;
+                            alignment: start;
+                            Button {
+                                text: @tr("Detach");
+                                clicked => {
+                                    Hud.command("detach");
+                                }
+                            }
+                            Button {
+                                text: @tr("Save as mine");
+                                clicked => {
+                                    Hud.command("component");
+                                }
+                            }
+                        }
+                    }
+                    if Hud.count == 1 && Hud.data-fields.length > 0: Section {
+                        title: @tr("Content");
+                        FieldForm {
+                            fields: Hud.data-fields;
+                        }
+                    }
+                    if Hud.count == 1: Section {
+                        title: @tr("Look");
+                        FieldForm {
+                            fields: Hud.look-fields;
+                        }
+                    }
+                }
+                if root.right-tab == 1 && Hud.count == 1: Scroll {
+                    vertical-stretch: 1;
+                    pad: 10px;
+                    RuleList { }
+                }
+                if root.right-tab == 2 && Hud.count == 1: Scroll {
+                    vertical-stretch: 1;
+                    pad: 10px;
+                    FieldForm {
+                        fields: Hud.motion-fields;
+                    }
+                    Rectangle {
+                        height: 8px;
+                    }
+                    Small {
+                        text: @tr("Press play under the canvas to see the motion.");
+                        color: Theme.text-faint;
+                    }
+                }
+                if (root.right-tab == 1 || root.right-tab == 2) && Hud.count > 1: Label {
+                    vertical-stretch: 1;
+                    vertical-alignment: top;
+                    text: "   " + @tr("Select one object.");
+                    soft: true;
+                }
+                if root.right-tab == 3: VerticalLayout {
+                    vertical-stretch: 1;
+                    padding: 10px;
+                    spacing: 4px;
+                    alignment: start;
+                    Small {
+                        text: @tr("Click a ruler to add a guide.");
+                        color: Theme.text-faint;
+                    }
+                    for g in Hud.guides: Label {
+                        height: 22px;
+                        text: (g.vertical ? @tr("Vertical, X ") : @tr("Horizontal, Y ")) + "\{g.at} px";
+                    }
+                    if Hud.guides.length > 0: Button {
+                        text: @tr("Remove all");
+                        clicked => {
+                            Hud.command("clear-guides");
+                        }
+                    }
+                }
+            }
+        }
+    }
+    context := Menu {
+        entries: [
+            { id: "cut", text: @tr("Cut"), key: "Ctrl+X", off: Hud.count == 0 },
+            { id: "copy", text: @tr("Copy"), key: "Ctrl+C", off: Hud.count == 0 },
+            { id: "paste", text: @tr("Paste"), key: "Ctrl+V", off: !Hud.can-paste },
+            { id: "duplicate", text: @tr("Duplicate"), key: "Ctrl+D", off: Hud.count == 0 },
+            { id: "remove", text: @tr("Delete"), key: "Delete", off: Hud.count == 0 },
+            { line: true },
+            { id: "style-copy", text: @tr("Copy the look"), key: "Ctrl+Alt+C", off: Hud.count != 1 },
+            { id: "style-paste", text: @tr("Paste the look"), key: "Ctrl+Alt+V", off: Hud.count == 0 || !Hud.can-paste-style },
+            { line: true },
+            { id: "front", text: @tr("Bring to front"), off: Hud.count != 1 },
+            { id: "up", text: @tr("Move up"), key: "Ctrl+]", off: Hud.count != 1 },
+            { id: "down", text: @tr("Move down"), key: "Ctrl+[", off: Hud.count != 1 },
+            { id: "back", text: @tr("Send to back"), off: Hud.count != 1 },
+            { line: true },
+            { id: "group", text: @tr("Group"), key: "Ctrl+G", off: Hud.count < 2 },
+            { id: "ungroup", text: @tr("Split into elements"), key: "Ctrl+Shift+G", icon: Icons.split, off: Hud.count != 1 },
+            { id: "component", text: @tr("Save as my component"), icon: Icons.squares-four, off: Hud.count == 0 },
+            { id: "detach", text: @tr("Detach from the component"), off: Hud.item.component == "" },
+        ];
+        activated(id) => {
+            Hud.command(id);
+        }
+    }
+    CarryGhost {
+        origin-x: root.absolute-position.x;
+        origin-y: root.absolute-position.y;
+    }
+}

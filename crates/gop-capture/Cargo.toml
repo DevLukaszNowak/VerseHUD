@@ -1,0 +1,15 @@
+[package]
+name = "gop-capture"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+libc.workspace = true
+serde_json.workspace = true
+gop-ring.workspace = true
+gop-core.workspace = true
+gop-hud = { path = "../gop-hud" }
+gop-compose = { path = "../gop-compose" }
+gop-project = { path = "../gop-project" }

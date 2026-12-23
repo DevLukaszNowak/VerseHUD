@@ -1,0 +1,228 @@
+{
+ "name": {
+  "en": "Advanced",
+  "pl": "Advanced"
+ },
+ "about": {
+  "en": "Track frame time spikes alongside CPU and GPU clocks, power draw, fan speed and memory use.",
+  "pl": "Obserwuj skoki czasu klatki, taktowanie CPU i GPU, pobór mocy, obroty wentylatora i zużycie pamięci."
+ },
+ "metrics": [
+  {
+   "key": "fps",
+   "nodes": [
+    "fps"
+   ]
+  },
+  {
+   "key": "frametime_ms",
+   "nodes": [
+    "time"
+   ]
+  },
+  {
+   "key": "frames",
+   "nodes": [
+    "graph"
+   ]
+  },
+  {
+   "key": "avg_fps",
+   "nodes": [
+    "average"
+   ]
+  },
+  {
+   "key": "low1_avg_fps",
+   "nodes": [
+    "low-one"
+   ]
+  },
+  {
+   "key": "low01_avg_fps",
+   "nodes": [
+    "low-point-one"
+   ]
+  },
+  {
+   "key": "spikes_10s",
+   "nodes": [
+    "spikes"
+   ]
+  },
+  {
+   "key": "gpu.name",
+   "nodes": [
+    "gpu-name"
+   ]
+  },
+  {
+   "key": "gpu.load",
+   "nodes": [
+    "gpu"
+   ]
+  },
+  {
+   "key": "gpu.temperature_c",
+   "nodes": [
+    "gpu-temp"
+   ]
+  },
+  {
+   "key": "gpu.power_w",
+   "nodes": [
+    "power"
+   ]
+  },
+  {
+   "key": "gpu.fan_rpm",
+   "nodes": [
+    "fan"
+   ]
+  },
+  {
+   "key": "gpu.mhz",
+   "nodes": [
+    "gpu-clock"
+   ]
+  },
+  {
+   "key": "cpu.mhz",
+   "nodes": [
+    "cpu-clock"
+   ]
+  },
+  {
+   "key": "gpu.hotspot_c",
+   "nodes": [
+    "hotspot"
+   ]
+  },
+  {
+   "key": "gpu.memory_temperature_c",
+   "nodes": [
+    "memory-temp"
+   ]
+  },
+  {
+   "key": "cpu.name",
+   "nodes": [
+    "cpu-name"
+   ]
+  },
+  {
+   "key": "cpu.load",
+   "nodes": [
+    "cpu"
+   ]
+  },
+  {
+   "key": "cpu.temperature_c",
+   "nodes": [
+    "cpu-temp"
+   ]
+  },
+  {
+   "key": "gpu.memory_mhz",
+   "nodes": [
+    "memory-clock"
+   ]
+  },
+  {
+   "key": "swap.used_bytes",
+   "nodes": [
+    "swap"
+   ]
+  },
+  {
+   "key": "gpu.vram_used_bytes",
+   "nodes": [
+    "vram"
+   ]
+  },
+  {
+   "key": "ram.used_bytes",
+   "nodes": [
+    "ram"
+   ]
+  },
+  {
+   "key": "gpu.vram_total_bytes",
+   "nodes": [
+    "vram-total"
+   ]
+  },
+  {
+   "key": "ram.total_bytes",
+   "nodes": [
+    "ram-total"
+   ]
+  },
+  {
+   "key": "controller.battery_percent",
+   "nodes": [
+    "pad"
+   ]
+  },
+  {
+   "key": "battery.percent",
+   "nodes": [
+    "battery"
+   ]
+  },
+  {
+   "key": "session_s",
+   "nodes": [
+    "session"
+   ]
+  },
+  {
+   "key": "clock",
+   "nodes": [
+    "clock"
+   ]
+  },
+  {
+   "key": "app",
+   "nodes": [
+    "app"
+   ]
+  },
+  {
+   "key": "resolution",
+   "nodes": [
+    "resolution"
+   ]
+  },
+  {
+   "key": "engine",
+   "nodes": [
+    "engine"
+   ]
+  },
+  {
+   "key": "proton",
+   "nodes": [
+    "proton"
+   ]
+  },
+  {
+   "key": "gpu.driver",
+   "nodes": [
+    "driver"
+   ]
+  },
+  {
+   "key": "recording",
+   "nodes": [
+    "rec"
+   ]
+  },
+  {
+   "key": "recording_s",
+   "nodes": [
+    "timer"
+   ]
+  }
+ ]
+}

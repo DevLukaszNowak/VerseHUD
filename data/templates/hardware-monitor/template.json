@@ -1,0 +1,138 @@
+{
+ "name": {
+  "en": "Hardware Monitor",
+  "pl": "Hardware Monitor"
+ },
+ "about": {
+  "en": "Compare CPU and GPU load, temperatures and memory use with horizontal bars.",
+  "pl": "Porównuj obciążenie CPU i GPU, temperatury oraz zajętość pamięci na poziomych paskach."
+ },
+ "metrics": [
+  {
+   "key": "fps",
+   "nodes": [
+    "fps"
+   ]
+  },
+  {
+   "key": "gpu.name",
+   "nodes": [
+    "gpu-name"
+   ]
+  },
+  {
+   "key": "gpu.load",
+   "nodes": [
+    "gpu"
+   ]
+  },
+  {
+   "key": "gpu.temperature_c",
+   "nodes": [
+    "gpu-temp"
+   ]
+  },
+  {
+   "key": "gpu.hotspot_c",
+   "nodes": [
+    "hotspot"
+   ]
+  },
+  {
+   "key": "gpu.mhz",
+   "nodes": [
+    "gpu-clock"
+   ]
+  },
+  {
+   "key": "gpu.power_w",
+   "nodes": [
+    "power"
+   ]
+  },
+  {
+   "key": "gpu.fan_rpm",
+   "nodes": [
+    "fan"
+   ]
+  },
+  {
+   "key": "gpu.vram_used_bytes",
+   "nodes": [
+    "vram"
+   ]
+  },
+  {
+   "key": "gpu.vram_total_bytes",
+   "nodes": [
+    "vram-total"
+   ]
+  },
+  {
+   "key": "gpu.memory_temperature_c",
+   "nodes": [
+    "memory-temp"
+   ]
+  },
+  {
+   "key": "gpu.memory_mhz",
+   "nodes": [
+    "memory-clock"
+   ]
+  },
+  {
+   "key": "cpu.name",
+   "nodes": [
+    "cpu-name"
+   ]
+  },
+  {
+   "key": "cpu.load",
+   "nodes": [
+    "cpu"
+   ]
+  },
+  {
+   "key": "cpu.temperature_c",
+   "nodes": [
+    "cpu-temp"
+   ]
+  },
+  {
+   "key": "cpu.mhz",
+   "nodes": [
+    "cpu-clock"
+   ]
+  },
+  {
+   "key": "ram.used_bytes",
+   "nodes": [
+    "ram"
+   ]
+  },
+  {
+   "key": "ram.total_bytes",
+   "nodes": [
+    "ram-total"
+   ]
+  },
+  {
+   "key": "swap.used_bytes",
+   "nodes": [
+    "swap"
+   ]
+  },
+  {
+   "key": "battery.percent",
+   "nodes": [
+    "battery"
+   ]
+  },
+  {
+   "key": "controller.battery_percent",
+   "nodes": [
+    "pad"
+   ]
+  }
+ ]
+}

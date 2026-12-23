@@ -1,0 +1,143 @@
+{
+  "schema": 1,
+  "size": [
+    1920,
+    1080
+  ],
+  "background": "#0B1018",
+  "elements": [
+    {
+      "type": "text",
+      "id": "title",
+      "x": 80,
+      "y": 38,
+      "width": 1320,
+      "height": 100,
+      "text": "{title}",
+      "style": {
+        "font_size": 72,
+        "weight": 700,
+        "color": "#F2F6FA",
+        "align": "left"
+      }
+    },
+    {
+      "type": "text",
+      "id": "subtitle",
+      "x": 80,
+      "y": 143,
+      "width": 1370,
+      "height": 60,
+      "text": "{subtitle}",
+      "style": {
+        "font_size": 38,
+        "weight": 500,
+        "color": "#AAB6C5",
+        "align": "left"
+      }
+    },
+    {
+      "type": "text",
+      "id": "author",
+      "x": 1470,
+      "y": 65,
+      "width": 370,
+      "height": 75,
+      "text": "{author}",
+      "style": {
+        "font_size": 32,
+        "weight": 500,
+        "color": "#AAB6C5",
+        "align": "right"
+      }
+    },
+    {
+      "type": "line",
+      "id": "divider",
+      "x": 80,
+      "y": 234,
+      "width": 1760,
+      "height": 0,
+      "style": {
+        "color": "#2A3545"
+      }
+    },
+    {
+      "type": "text",
+      "id": "units",
+      "x": 80,
+      "y": 263,
+      "width": 750,
+      "height": 65,
+      "text": "Frame time",
+      "style": {
+        "font_size": 43,
+        "weight": 600,
+        "color": "#F2F6FA",
+        "align": "left"
+      }
+    },
+    {
+      "type": "text",
+      "id": "target",
+      "x": 935,
+      "y": 263,
+      "width": 905,
+      "height": 65,
+      "text": "Target   16.67 ms   /   60 FPS",
+      "style": {
+        "font_size": 35,
+        "weight": 600,
+        "color": "#AAB6C5",
+        "align": "right"
+      }
+    },
+    {
+      "type": "frametime",
+      "id": "trace",
+      "x": 74,
+      "y": 350,
+      "width": 1770,
+      "height": 570,
+      "target_ms": 16.667,
+      "style": {
+        "font_size": 27,
+        "stroke_width": 2,
+        "series": "#1BAF7A",
+        "series_b": "#4A7DE0",
+        "marker": "#F2C260",
+        "grid": "#2A3545"
+      }
+    },
+    {
+      "type": "text",
+      "id": "frames",
+      "x": 80,
+      "y": 961,
+      "width": 675,
+      "height": 65,
+      "text": "{frame_count} frames   /   {meta.app.api}",
+      "style": {
+        "font_size": 36,
+        "weight": 500,
+        "color": "#AAB6C5",
+        "align": "left"
+      }
+    },
+    {
+      "type": "text",
+      "id": "stutters",
+      "x": 1220,
+      "y": 961,
+      "width": 620,
+      "height": 65,
+      "text": "Stutters   {stutter_count}",
+      "style": {
+        "font_size": 36,
+        "weight": 600,
+        "color": "#F2C260",
+        "align": "right"
+      }
+    }
+  ]
+}

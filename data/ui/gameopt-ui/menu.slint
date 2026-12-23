@@ -1,0 +1,303 @@
+// Menu. Treść menu to zwykła lista wpisów, wygląd jest tutaj i w motywie.
+import { Theme, Icons, Screen } from "base.slint";
+
+export struct Entry {
+    id: string,
+    text: string,
+    key: string, // skrót pokazany po prawej
+    icon: image,
+    off: bool,
+    checked: bool,
+    line: bool, // sama linia oddzielająca
+}
+export struct MenuList {
+    title: string,
+    entries: [Entry],
+}
+
+export component MenuPanel inherits Rectangle {
+    in property <[Entry]> entries;
+    in property <bool> plain; // bez kolumny ikon, znak wyboru po prawej
+    in-out property <int> at: -1;
+    callback activated(string);
+    background: Theme.raised;
+    border-radius: Theme.radius-menu;
+    border-width: 1px;
+    border-color: Theme.line-menu;
+    drop-shadow-blur: 18px;
+    drop-shadow-offset-y: 6px;
+    drop-shadow-color: Theme.shadow;
+    width: max(Theme.menu-width, list.preferred-width);
+    height: list.preferred-height;
+
+    public function step(by: int) {
+        root.at = mod(root.at + by + root.entries.length, max(1, root.entries.length));
+        if (root.entries[root.at].line || root.entries[root.at].off) {
+            root.at = mod(root.at + by + root.entries.length, max(1, root.entries.length));
+        }
+    }
+    public function run() {
+        if (root.at >= 0 && !root.entries[root.at].off && !root.entries[root.at].line) {
+            root.activated(root.entries[root.at].id);
+        }
+    }
+
+    list := VerticalLayout {
+        padding: Theme.menu-pad;
+        for e[i] in root.entries: VerticalLayout {
+            if e.line: Rectangle {
+                height: 9px;
+                Rectangle {
+                    x: Theme.menu-inset;
+                    width: parent.width - 2 * Theme.menu-inset;
+                    height: 1px;
+                    background: Theme.line;
+                }
+            }
+            if !e.line: Rectangle {
+                height: Theme.menu-row;
+                border-radius: Theme.radius-small;
+                background: !e.off && (hit.has-hover || i == root.at) ? Theme.menu-hover : transparent;
+                property <color> ink: e.off ? Theme.text-off : hit.has-hover || i == root.at ? Theme.menu-hover-text : Theme.text;
+                accessible-role: button;
+                accessible-label: e.text;
+                HorizontalLayout {
+                    padding-left: 8px;
+                    padding-right: 10px;
+                    spacing: 8px;
+                    if !root.plain: VerticalLayout {
+                        alignment: center;
+                        width: Theme.icon;
+                        Image {
+                            width: Theme.icon;
+                            height: Theme.icon;
+                            source: e.checked ? Icons.mark : e.icon;
+                            colorize: ink;
+                        }
+                    }
+                    Text {
+                        text: e.text;
+                        color: ink;
+                        font-size: Theme.size;
+                        vertical-alignment: center;
+                        horizontal-stretch: 1;
+                    }
+                    Text {
+                        text: e.key == "" ? "" : "      " + e.key;
+                        color: !e.off && (hit.has-hover || i == root.at) ? Theme.menu-hover-text : Theme.text-faint;
+                        font-size: Theme.size-small;
+                        vertical-alignment: center;
+                        horizontal-alignment: right;
+                    }
+                    if root.plain && e.checked: VerticalLayout {
+                        alignment: center;
+                        Image {
+                            width: 14px;
+                            height: 14px;
+                            source: Icons.mark;
+                            colorize: ink;
+                        }
+                    }
+                }
+                hit := TouchArea {
+                    enabled: !e.off;
+                    changed has-hover => {
+                        if (self.has-hover) {
+                            root.at = i;
+                        }
+                    }
+                    clicked => {
+                        root.activated(e.id);
+                    }
+                }
+            }
+        }
+    }
+}
+
+// Pasek menu. Po otwarciu jednego menu najechanie na sąsiednie od razu je pokazuje.
+export component MenuBarStrip inherits Rectangle {
+    in property <[MenuList]> menus;
+    in property <length> cell-pad: 9px;
+    in property <length> cell-height: Theme.control;
+    callback activated(string);
+    property <int> current: -1;
+    property <length> left;
+    height: root.cell-height;
+    min-width: line.min-width;
+    horizontal-stretch: 0;
+
+    public function open(i: int) {
+        root.current = i;
+        popup.show();
+    }
+
+    line := HorizontalLayout {
+        for m[i] in root.menus: Rectangle {
+            min-width: name.preferred-width + 2 * root.cell-pad;
+            horizontal-stretch: 0;
+            border-radius: Theme.radius;
+            background: popup.is-open && root.current == i ? Theme.pressed : hit.has-hover ? Theme.hover : transparent;
+            property <bool> mine: popup.is-open && root.current == i;
+            property <length> place: self.x;
+            changed mine => {
+                if (self.mine) {
+                    root.left = self.x;
+                }
+            }
+            accessible-role: button;
+            accessible-label: m.title;
+            accessible-action-default => {
+                root.left = self.x;
+                root.open(i);
+            }
+            name := Text {
+                text: m.title;
+                color: Theme.text;
+                font-size: Theme.size;
+            }
+            hit := TouchArea {
+                clicked => {
+                    root.left = parent.x;
+                    root.open(i);
+                }
+            }
+        }
+    }
+    popup := PopupWindow {
+        x: -root.absolute-position.x;
+        y: -root.absolute-position.y;
+        width: Screen.width;
+        height: Screen.height;
+        close-policy: no-auto-close;
+        forward-focus: keys;
+        keys := FocusScope {
+            key-pressed(event) => {
+                if (event.text == Key.Escape) {
+                    popup.close();
+                    return accept;
+                }
+                if (event.text == Key.DownArrow) {
+                    panel.step(1);
+                    return accept;
+                }
+                if (event.text == Key.UpArrow) {
+                    panel.step(-1);
+                    return accept;
+                }
+                if (event.text == Key.RightArrow || event.text == Key.LeftArrow) {
+                    root.current = mod(root.current + (event.text == Key.RightArrow ? 1 : -1) + root.menus.length, root.menus.length);
+                    panel.at = -1;
+                    return accept;
+                }
+                if (event.text == Key.Return) {
+                    panel.run();
+                    return accept;
+                }
+                reject
+            }
+            TouchArea {
+                clicked => {
+                    popup.close();
+                }
+            }
+            HorizontalLayout {
+                x: root.absolute-position.x;
+                y: root.absolute-position.y;
+                width: root.width;
+                height: root.height;
+                for m[i] in root.menus: Rectangle {
+                    min-width: probe.preferred-width + 2 * root.cell-pad;
+                    horizontal-stretch: 0;
+                    probe := Text {
+                        text: m.title;
+                        font-size: Theme.size;
+                        opacity: 0;
+                    }
+                    TouchArea {
+                        changed has-hover => {
+                            if (self.has-hover && root.current != i) {
+                                root.current = i;
+                                panel.at = -1;
+                            }
+                        }
+                        clicked => {
+                            popup.close();
+                        }
+                    }
+                }
+            }
+            panel := MenuPanel {
+                x: min(root.absolute-position.x + root.left, Screen.width - self.width - 6px);
+                y: root.absolute-position.y + root.height + 3px;
+                entries: root.menus[max(0, root.current)].entries;
+                activated(id) => {
+                    popup.close();
+                    root.activated(id);
+                }
+            }
+        }
+    }
+}
+
+// Menu pod prawym przyciskiem albo pod dowolnym przyciskiem.
+export component Menu inherits Rectangle {
+    in property <[Entry]> entries;
+    in property <bool> plain;
+    callback activated(string);
+    property <length> px;
+    property <length> py;
+    width: 0;
+    height: 0;
+    public function show(x: length, y: length) {
+        root.px = x;
+        root.py = y;
+        popup.show();
+    }
+    popup := PopupWindow {
+        x: -root.absolute-position.x;
+        y: -root.absolute-position.y;
+        width: Screen.width;
+        height: Screen.height;
+        close-policy: no-auto-close;
+        forward-focus: keys;
+        keys := FocusScope {
+            key-pressed(event) => {
+                if (event.text == Key.Escape) {
+                    popup.close();
+                    return accept;
+                }
+                if (event.text == Key.DownArrow) {
+                    panel.step(1);
+                    return accept;
+                }
+                if (event.text == Key.UpArrow) {
+                    panel.step(-1);
+                    return accept;
+                }
+                if (event.text == Key.Return) {
+                    panel.run();
+                    return accept;
+                }
+                reject
+            }
+            TouchArea {
+                pointer-event(e) => {
+                    if (e.kind == PointerEventKind.down) {
+                        popup.close();
+                    }
+                }
+            }
+            panel := MenuPanel {
+                x: clamp(root.px, 4px, max(4px, Screen.width - self.width - 6px));
+                y: clamp(root.py, 4px, max(4px, Screen.height - self.height - 6px));
+                plain: root.plain;
+                entries: root.entries;
+                activated(id) => {
+                    popup.close();
+                    root.activated(id);
+                }
+            }
+        }
+    }
+}

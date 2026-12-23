@@ -1,0 +1,287 @@
+{
+ "schema": 1,
+ "size": [
+  420,
+  284
+ ],
+ "background": "#0A0D12B8",
+ "radius": 6,
+ "elements": [
+  {
+   "type": "text",
+   "x": 14,
+   "y": 14,
+   "width": 102,
+   "height": 34,
+   "text": "{fps}",
+   "color": "#FFFFFF",
+   "weight": 700,
+   "align": "left"
+  },
+  {
+   "type": "text",
+   "x": 122,
+   "y": 34,
+   "width": 40,
+   "height": 12,
+   "text": "FPS",
+   "color": "#C9D2DC",
+   "weight": 500,
+   "align": "left"
+  },
+  {
+   "type": "text",
+   "x": 296,
+   "y": 14,
+   "width": 110,
+   "height": 11,
+   "text": "{frametime_ms:.1} ms",
+   "color": "#FFFFFF",
+   "weight": 600,
+   "align": "right"
+  },
+  {
+   "type": "text",
+   "x": 296,
+   "y": 35,
+   "width": 110,
+   "height": 11,
+   "text": "REC {recording_s} s",
+   "color": "#FF6B6B",
+   "weight": 600,
+   "align": "right",
+   "when": "recording"
+  },
+  {
+   "type": "text",
+   "x": 14,
+   "y": 62,
+   "width": 66,
+   "height": 10,
+   "text": "Average",
+   "color": "#C9D2DC",
+   "weight": 500,
+   "align": "left"
+  },
+  {
+   "type": "text",
+   "x": 86,
+   "y": 62,
+   "width": 44,
+   "height": 11,
+   "text": "{avg_fps}",
+   "color": "#FFFFFF",
+   "weight": 600,
+   "align": "right"
+  },
+  {
+   "type": "text",
+   "x": 146,
+   "y": 62,
+   "width": 76,
+   "height": 10,
+   "text": "1% Low Avg",
+   "color": "#C9D2DC",
+   "weight": 500,
+   "align": "left"
+  },
+  {
+   "type": "text",
+   "x": 224,
+   "y": 62,
+   "width": 44,
+   "height": 11,
+   "text": "{low1_avg_fps}",
+   "color": "#FFFFFF",
+   "weight": 600,
+   "align": "right"
+  },
+  {
+   "type": "text",
+   "x": 284,
+   "y": 62,
+   "width": 78,
+   "height": 10,
+   "text": "0.1% Low Avg",
+   "color": "#C9D2DC",
+   "weight": 500,
+   "align": "left"
+  },
+  {
+   "type": "text",
+   "x": 364,
+   "y": 62,
+   "width": 42,
+   "height": 11,
+   "text": "{low01_avg_fps}",
+   "color": "#FFFFFF",
+   "weight": 600,
+   "align": "right"
+  },
+  {
+   "type": "graph",
+   "x": 14,
+   "y": 84,
+   "width": 392,
+   "height": 46,
+   "color": "#FFFFFF",
+   "guide": "#FFFFFF55",
+   "target_ms": 16.667,
+   "seconds": 5
+  },
+  {
+   "type": "text",
+   "x": 14,
+   "y": 146,
+   "width": 192,
+   "height": 10,
+   "text": "GPU   {gpu.name}",
+   "color": "#C9D2DC",
+   "weight": 500,
+   "align": "left"
+  },
+  {
+   "type": "text",
+   "x": 210,
+   "y": 146,
+   "width": 54,
+   "height": 11,
+   "text": "{gpu.load}%",
+   "color": "#FFFFFF",
+   "weight": 600,
+   "align": "right"
+  },
+  {
+   "type": "text",
+   "x": 270,
+   "y": 146,
+   "width": 52,
+   "height": 11,
+   "text": "{gpu.temperature_c}°C",
+   "color": "#FFFFFF",
+   "weight": 600,
+   "align": "right"
+  },
+  {
+   "type": "text",
+   "x": 326,
+   "y": 146,
+   "width": 80,
+   "height": 11,
+   "text": "{gpu.power_w} W",
+   "color": "#FFFFFF",
+   "weight": 600,
+   "align": "right"
+  },
+  {
+   "type": "text",
+   "x": 14,
+   "y": 167,
+   "width": 192,
+   "height": 10,
+   "text": "CPU   {cpu.name}",
+   "color": "#C9D2DC",
+   "weight": 500,
+   "align": "left"
+  },
+  {
+   "type": "text",
+   "x": 210,
+   "y": 167,
+   "width": 54,
+   "height": 11,
+   "text": "{cpu.load}%",
+   "color": "#FFFFFF",
+   "weight": 600,
+   "align": "right"
+  },
+  {
+   "type": "text",
+   "x": 270,
+   "y": 167,
+   "width": 52,
+   "height": 11,
+   "text": "{cpu.temperature_c}°C",
+   "color": "#FFFFFF",
+   "weight": 600,
+   "align": "right"
+  },
+  {
+   "type": "text",
+   "x": 326,
+   "y": 167,
+   "width": 80,
+   "height": 11,
+   "text": "{cpu.mhz} MHz",
+   "color": "#FFFFFF",
+   "weight": 600,
+   "align": "right"
+  },
+  {
+   "type": "text",
+   "x": 14,
+   "y": 188,
+   "width": 46,
+   "height": 10,
+   "text": "VRAM",
+   "color": "#C9D2DC",
+   "weight": 500,
+   "align": "left"
+  },
+  {
+   "type": "text",
+   "x": 62,
+   "y": 188,
+   "width": 344,
+   "height": 11,
+   "text": "{gpu.vram_used_bytes:GiB} / {gpu.vram_total_bytes:GiB} GiB",
+   "color": "#FFFFFF",
+   "weight": 600,
+   "align": "right"
+  },
+  {
+   "type": "text",
+   "x": 14,
+   "y": 209,
+   "width": 46,
+   "height": 10,
+   "text": "RAM",
+   "color": "#C9D2DC",
+   "weight": 500,
+   "align": "left"
+  },
+  {
+   "type": "text",
+   "x": 62,
+   "y": 209,
+   "width": 344,
+   "height": 11,
+   "text": "{ram.used_bytes:GiB} GiB",
+   "color": "#FFFFFF",
+   "weight": 600,
+   "align": "right"
+  },
+  {
+   "type": "text",
+   "x": 14,
+   "y": 236,
+   "width": 392,
+   "height": 10,
+   "text": "{engine}   {resolution}   {gpu.driver}",
+   "color": "#C9D2DC",
+   "weight": 500,
+   "align": "left"
+  },
+  {
+   "type": "text",
+   "x": 14,
+   "y": 258,
+   "width": 392,
+   "height": 10,
+   "text": "Proton   {proton}",
+   "color": "#C9D2DC",
+   "weight": 500,
+   "align": "left"
+  }
+ ]
+}

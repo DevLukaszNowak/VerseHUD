@@ -1,0 +1,143 @@
+{
+  "schema": 1,
+  "size": [
+    1920,
+    1080
+  ],
+  "background": "transparent",
+  "elements": [
+    {
+      "type": "rect",
+      "id": "panel",
+      "x": 62,
+      "y": 786,
+      "width": 1796,
+      "height": 234,
+      "style": {
+        "color": "#0B1018",
+        "radius": 19
+      },
+      "opacity": 0.94
+    },
+    {
+      "type": "text",
+      "id": "title",
+      "x": 110,
+      "y": 812,
+      "width": 675,
+      "height": 94,
+      "text": "{title}",
+      "style": {
+        "font_size": 61,
+        "weight": 700,
+        "color": "#F2F6FA",
+        "align": "left"
+      }
+    },
+    {
+      "type": "text",
+      "id": "author",
+      "x": 110,
+      "y": 920,
+      "width": 675,
+      "height": 60,
+      "text": "{author}",
+      "style": {
+        "font_size": 34,
+        "weight": 500,
+        "color": "#AAB6C5",
+        "align": "left"
+      }
+    },
+    {
+      "type": "text",
+      "id": "avg_fps-label",
+      "x": 825,
+      "y": 813,
+      "width": 300,
+      "height": 65,
+      "text": "Average",
+      "style": {
+        "font_size": 34,
+        "weight": 500,
+        "color": "#AAB6C5",
+        "align": "center"
+      }
+    },
+    {
+      "type": "text",
+      "id": "avg_fps",
+      "x": 825,
+      "y": 887,
+      "width": 300,
+      "height": 104,
+      "text": "{avg_fps:.1}",
+      "style": {
+        "font_size": 73,
+        "weight": 700,
+        "color": "#1BAF7A",
+        "align": "center"
+      }
+    },
+    {
+      "type": "text",
+      "id": "p1_fps-label",
+      "x": 1156,
+      "y": 813,
+      "width": 300,
+      "height": 65,
+      "text": "P1",
+      "style": {
+        "font_size": 34,
+        "weight": 500,
+        "color": "#AAB6C5",
+        "align": "center"
+      }
+    },
+    {
+      "type": "text",
+      "id": "p1_fps",
+      "x": 1156,
+      "y": 887,
+      "width": 300,
+      "height": 104,
+      "text": "{p1_fps:.1}",
+      "style": {
+        "font_size": 73,
+        "weight": 700,
+        "color": "#1BAF7A",
+        "align": "center"
+      }
+    },
+    {
+      "type": "text",
+      "id": "low1_avg_fps-label",
+      "x": 1487,
+      "y": 813,
+      "width": 300,
+      "height": 65,
+      "text": "1% Low Average",
+      "style": {
+        "font_size": 34,
+        "weight": 500,
+        "color": "#AAB6C5",
+        "align": "center"
+      }
+    },
+    {
+      "type": "text",
+      "id": "low1_avg_fps",
+      "x": 1487,
+      "y": 887,
+      "width": 300,
+      "height": 104,
+      "text": "{low1_avg_fps:.1}",
+      "style": {
+        "font_size": 73,
+        "weight": 700,
+        "color": "#1BAF7A",
+        "align": "center"
+      }
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+ "name": {
+  "en": "Temperatures",
+  "pl": "Temperatury"
+ },
+ "about": {
+  "en": "Four temperatures with the last ten seconds, each one separate.",
+  "pl": "Cztery temperatury z ostatnimi dziesięcioma sekundami, każda osobno."
+ },
+ "metrics": [
+  {
+   "key": "gpu.temperature_c",
+   "nodes": [
+    "gpu-temperature-c"
+   ]
+  },
+  {
+   "key": "gpu.hotspot_c",
+   "nodes": [
+    "gpu-hotspot-c"
+   ]
+  },
+  {
+   "key": "gpu.memory_temperature_c",
+   "nodes": [
+    "gpu-memory-temperature-c"
+   ]
+  },
+  {
+   "key": "cpu.temperature_c",
+   "nodes": [
+    "cpu-temperature-c"
+   ]
+  }
+ ]
+}

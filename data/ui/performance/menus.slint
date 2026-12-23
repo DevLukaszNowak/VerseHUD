@@ -1,0 +1,68 @@
+// Right click menus of projects and runs, the same in both modes.
+import { Menu, Entry } from "@gameopt-ui/menu.slint";
+import { Theme, Icons } from "@gameopt-ui/base.slint";
+import { App, Analysis } from "state.slint";
+
+export component ProjectMenu inherits Rectangle {
+    property <string> path;
+    width: 0;
+    height: 0;
+    public function show(path: string, x: length, y: length) {
+        root.path = path;
+        menu.show(x, y);
+    }
+    menu := Menu {
+        entries: [
+            { id: "open", text: @tr("Open"), icon: Icons.folder-open },
+            { id: "rename", text: @tr("Rename…") },
+            { id: "duplicate", text: @tr("Duplicate"), icon: Icons.copy },
+            { id: "export", text: @tr("Share as .gopkg…"), icon: Icons.export },
+            { line: true },
+            { id: "delete", text: @tr("Delete…"), icon: Icons.trash },
+        ];
+        activated(id) => {
+            if (id == "open") {
+                App.open-project(root.path);
+            } else {
+                App.project(id, root.path);
+            }
+        }
+    }
+}
+
+export component RunMenu inherits Rectangle {
+    property <string> key;
+    property <bool> example;
+    width: 0;
+    height: 0;
+    public function show(key: string, example: bool, x: length, y: length) {
+        root.key = key;
+        root.example = example;
+        menu.show(x, y);
+    }
+    menu := Menu {
+        entries: [
+            { id: "main", text: @tr("Show as A") },
+            { id: "compare", text: @tr("Compare as B") },
+            { line: true },
+            { id: "rename", text: @tr("Rename…") },
+            { id: "frames-csv", text: @tr("Frames to CSV…") },
+            { id: "json", text: @tr("Results to JSON…") },
+            { line: true },
+            { id: "delete", text: root.example ? @tr("Hide the examples") : @tr("Delete…"), icon: Icons.trash },
+        ];
+        activated(id) => {
+            Analysis.manage(id, root.key);
+        }
+    }
+}
+
+// Reports a right click at window coordinates.
+export component RightClick inherits TouchArea {
+    callback asked(length, length);
+    pointer-event(e) => {
+        if (e.kind == PointerEventKind.down && e.button == PointerEventButton.right) {
+            root.asked(self.absolute-position.x + self.mouse-x, self.absolute-position.y + self.mouse-y);
+        }
+    }
+}

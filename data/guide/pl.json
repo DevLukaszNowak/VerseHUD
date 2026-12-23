@@ -1,0 +1,410 @@
+[
+  {
+    "id": "start",
+    "title": "Start w 5 minut",
+    "blocks": [
+      {
+        "kind": "text",
+        "text": "HUD to nakładka na obraz gry. Może pokazywać liczbę klatek na sekundę (FPS), temperaturę karty graficznej i inne odczyty. Na początek wystarczy gotowy układ."
+      },
+      {
+        "kind": "step",
+        "text": "Jeśli masz już otwarty układ, przejdź do następnego kroku. Aby utworzyć projekt, naciśnij Ctrl+N, nadaj mu nazwę, wybierz układ i kliknij „Utwórz”."
+      },
+      {
+        "kind": "step",
+        "text": "Otwórz HUD (Ctrl+2). W trybie Basic zaznacz w sekcji „Parametry” odczyty, które chcesz widzieć. W Studio przeciągnij je z biblioteki na obraz."
+      },
+      {
+        "kind": "step",
+        "text": "Przeciągnij HUD w miejsce, gdzie nie zasłoni mapy ani paska zdrowia. Zapisz projekt skrótem Ctrl+S."
+      },
+      {
+        "kind": "step",
+        "text": "Zanim włączysz „Pokaż w grze”, przeczytaj rozdział „HUD w grze”. Znajdziesz tam instrukcję dla Steama i ostrzeżenie o anti-cheacie."
+      },
+      {
+        "kind": "tip",
+        "text": "„Dane próbne” to przykładowe liczby. Wybierz „Ten komputer, na żywo”, żeby sprawdzić odczyty sprzętu. Kreska oznacza, że brakuje danych."
+      },
+      {
+        "kind": "action",
+        "text": "Otwórz HUD",
+        "target": "page-1"
+      }
+    ]
+  },
+  {
+    "id": "modes",
+    "title": "Basic i Studio",
+    "blocks": [
+      {
+        "kind": "text",
+        "text": "W Basic zacznij od sekcji „Układ”. Nowy układ zastąpi obecny. W razie pomyłki naciśnij Ctrl+Z. W sekcji „Wygląd” ustaw położenie, rozmiar, tło i barwę główną."
+      },
+      {
+        "kind": "text",
+        "text": "W Studio możesz zmieniać każdy element osobno. Po lewej masz bibliotekę i warstwy. Po prawej ustawisz właściwości, reguły i ruch wybranego elementu."
+      },
+      {
+        "kind": "keys",
+        "text": "Przełącz tryb. Otwarty projekt i niezapisane zmiany zostają.",
+        "key": "Ctrl+M"
+      },
+      {
+        "kind": "keys",
+        "text": "Przejdź do jednej z czterech zakładek. Są to kolejno Przegląd, HUD, Benchmark i Grafika.",
+        "key": "Ctrl+1 … Ctrl+4"
+      },
+      {
+        "kind": "keys",
+        "text": "Otwórz „Ustawienia”, żeby zmienić język, motyw lub wielkość tekstu.",
+        "key": "Ctrl+,"
+      },
+      {
+        "kind": "keys",
+        "text": "Otwórz listę „Klawiatura i mysz”.",
+        "key": "F1"
+      },
+      {
+        "kind": "tip",
+        "text": "Do poradnika wrócisz przez menu „Pomoc” w Studio albo menu projektu w lewym górnym rogu w Basic."
+      },
+      {
+        "kind": "action",
+        "text": "Ustawienia",
+        "target": "settings"
+      }
+    ]
+  },
+  {
+    "id": "hud",
+    "title": "Budowanie HUD-u",
+    "blocks": [
+      {
+        "kind": "step",
+        "text": "W Studio otwórz HUD. W bibliotece wybierz kategorię nad miniaturami. Przeciągnij na obraz cały panel lub pojedynczy odczyt, na przykład temperaturę GPU."
+      },
+      {
+        "kind": "step",
+        "text": "Zaznacz pojedynczy odczyt. W zakładce „Właściwości” znajdź pole „Wygląd”. Wybierz „Liczba”, „Pasek”, „Zegar kołowy” lub „Wykres”."
+      },
+      {
+        "kind": "step",
+        "text": "Przeciągnij element, aby go przesunąć. Strzałki przesuwają go o piksel, a z klawiszem Shift o 10 pikseli. Złap za róg, żeby zmienić rozmiar. Przytrzymaj Shift podczas zmiany rozmiaru panelu, żeby zmienić tylko jego ramkę."
+      },
+      {
+        "kind": "step",
+        "text": "Kliknij linijkę, żeby dodać prowadnicę. Klawisz G przełącza siatkę, a S przyciąganie. Przytrzymaj Alt podczas przeciągania, żeby na chwilę wyłączyć przyciąganie."
+      },
+      {
+        "kind": "step",
+        "text": "Jeśli jeden element zasłania drugi, wybierz go w sekcji „Warstwy”. Ctrl+] przesuwa go wyżej, a Ctrl+[ niżej. Zaznacz kilka elementów z klawiszem Shift i zgrupuj je skrótem Ctrl+G."
+      },
+      {
+        "kind": "step",
+        "text": "Zaznacz gotowy panel i wybierz „Rozdziel na elementy” (Ctrl+Shift+G). Teraz możesz przesuwać odczyty osobno. Powtórz polecenie na odczycie, żeby zmieniać jego części, na przykład napis i liczbę."
+      },
+      {
+        "kind": "step",
+        "text": "Aby użyć elementu w innym projekcie, kliknij go prawym przyciskiem i wybierz „Zapisz jako mój komponent”. Znajdziesz go w bibliotece w zakładce „Moje”. Komponenty z obrazem lub własną czcionką zostają w bieżącym projekcie."
+      },
+      {
+        "kind": "tip",
+        "text": "Powiększ widok kółkiem myszy z wciśniętym Ctrl. Przytrzymaj środkowy przycisk myszy, by przesunąć widok."
+      },
+      {
+        "kind": "action",
+        "text": "Otwórz HUD",
+        "target": "page-1"
+      }
+    ]
+  },
+  {
+    "id": "rules",
+    "title": "Barwy, reguły i ruch",
+    "blocks": [
+      {
+        "kind": "step",
+        "text": "W Studio zaznacz element z własną barwą. We „Właściwościach” kliknij próbkę barwy. Aby przenieść wygląd, naciśnij Ctrl+Alt+C, zaznacz inny element i naciśnij Ctrl+Alt+V."
+      },
+      {
+        "kind": "step",
+        "text": "Załóżmy, że chcesz wyróżnić spadek poniżej 60 FPS. W zakładce „Reguły” kliknij „Dodaj regułę”. W polu „Gdy” wybierz odczyt FPS, ustaw „poniżej” i wpisz 60."
+      },
+      {
+        "kind": "step",
+        "text": "W polu „To” wybierz „Zmień barwę” i wskaż kolor ostrzeżenia. Jeśli element nie ma własnej barwy, wybierz inny efekt, na przykład zmianę krycia."
+      },
+      {
+        "kind": "text",
+        "text": "Jeśli kolor często przeskakuje przy 60 FPS, zwiększ pierwszą wartość w wierszu „Histereza, czas”. Określa, jak daleko od progu musi wrócić odczyt, żeby efekt ustąpił. W drugim polu ustaw czas w milisekundach, przez jaki warunek ma się utrzymać."
+      },
+      {
+        "kind": "step",
+        "text": "W zakładce „Ruch” ustaw, jak element pojawia się i znika. Wypróbuj „Przenikanie”. Wybierz „Dane próbne” i uruchom podgląd pod obrazem. Spacją zatrzymasz odtwarzanie."
+      },
+      {
+        "kind": "action",
+        "text": "Otwórz HUD",
+        "target": "page-1"
+      }
+    ]
+  },
+  {
+    "id": "game",
+    "title": "HUD w grze",
+    "blocks": [
+      {
+        "kind": "text",
+        "text": "HUD jest przeznaczony dla gier na Vulkanie, w tym gier z Windowsa uruchamianych przez Protona. OpenGL nie jest obsługiwany. Steam z Flathuba nie był jeszcze sprawdzony."
+      },
+      {
+        "kind": "text",
+        "text": "Nie włączaj HUD-u w grach z anti-cheatem ani w rozgrywkach rankingowych online. Ryzykujesz utratę konta. Kłódka oznacza, że VerseHUD wykrył zabezpieczenie. Może jednak nie wykryć każdego."
+      },
+      {
+        "kind": "step",
+        "text": "Otwórz projekt HUD-u i kliknij „Pokaż w grze”. Sprawdź „HUD domyślny” u góry okna."
+      },
+      {
+        "kind": "step",
+        "text": "Znajdź grę na liście i włącz przełącznik obok jej nazwy. Aby użyć innego HUD-u tylko w tej grze, wybierz projekt w jej wierszu."
+      },
+      {
+        "kind": "step",
+        "text": "Jeśli widzisz „Po zamknięciu Steama”, w menu Steam wybierz „Zakończ”. Zostaw VerseHUD otwarty i poczekaj, aż napis zniknie."
+      },
+      {
+        "kind": "step",
+        "text": "Kliknij „Zagraj” albo uruchom grę ze Steama. Jeśli gra już działa, uruchom ją ponownie. HUD włącza się przy starcie gry."
+      },
+      {
+        "kind": "tip",
+        "text": "Po skonfigurowaniu gry możesz zamknąć VerseHUD. Zostaw go otwarty, jeśli chcesz używać skrótów. Po zmianie projektu naciśnij Ctrl+S, żeby gra dostała nową wersję."
+      },
+      {
+        "kind": "action",
+        "text": "Pokaż w grze",
+        "target": "capture"
+      }
+    ]
+  },
+  {
+    "id": "keys",
+    "title": "Skróty w grze",
+    "blocks": [
+      {
+        "kind": "step",
+        "text": "W oknie „Pokaż w grze” włącz „Skróty w grze”. Gdy pulpit poprosi o zgodę, zatwierdź skróty."
+      },
+      {
+        "kind": "step",
+        "text": "Zostaw VerseHUD otwarty. Możesz go zminimalizować. Uruchom grę z HUD-em."
+      },
+      {
+        "kind": "keys",
+        "text": "Pokaż lub ukryj HUD.",
+        "key": "hud"
+      },
+      {
+        "kind": "keys",
+        "text": "Zacznij lub zakończ nagrywanie pomiaru. Skrót pomija opóźnienie startu.",
+        "key": "record"
+      },
+      {
+        "kind": "tip",
+        "text": "Dopóki pulpit nie poda przypisanych klawiszy, widzisz domyślne skróty. W KDE możesz je zmienić w ustawieniach skrótów. Listę otworzysz też klawiszem F1 w głównym oknie VerseHUD."
+      },
+      {
+        "kind": "action",
+        "text": "Pokaż w grze",
+        "target": "capture"
+      }
+    ]
+  },
+  {
+    "id": "benchmark",
+    "title": "Benchmark",
+    "blocks": [
+      {
+        "kind": "text",
+        "text": "Benchmark rejestruje wydajność gry. Żeby sprawdzić wpływ jednego ustawienia, nagraj ten sam odcinek rozgrywki dwa razy. Między próbami zmień tylko to ustawienie."
+      },
+      {
+        "kind": "step",
+        "text": "Uruchom grę z HUD-em. Otwórz „Pokaż w grze”. W polu „Nagrywaj przez” ustaw czas od 0,1 do 240 minut. W polu „zacznij po” podaj od 0 do 600 sekund na powrót do gry."
+      },
+      {
+        "kind": "step",
+        "text": "Kliknij „Nagraj” i wróć do gry. Pomiar skończy się po wybranym czasie. Aby skończyć wcześniej, kliknij „Zatrzymaj nagrywanie”. W oknie „Pokaż w grze” wybierz „Pokaż wyniki”."
+      },
+      {
+        "kind": "text",
+        "text": "Średnia podaje liczbę klatek na sekundę w całym badanym fragmencie. Wysoka średnia może ukryć krótkie spadki płynności."
+      },
+      {
+        "kind": "text",
+        "text": "1% low to średnie FPS dla najwolniejszego 1% klatek. 0.1% low obejmuje najwolniejszą klatkę na tysiąc. Wyższe wyniki oznaczają płynniejsze działanie w trudnych chwilach. Do drugiego wyniku potrzeba co najmniej tysiąca klatek."
+      },
+      {
+        "kind": "text",
+        "text": "P95 i P99 opisują czas klatki w milisekundach. Jeśli P99 wynosi 20 ms, około 99% klatek zajęło do 20 ms. Dla P95 tak samo odczytasz wynik dla 95% klatek. Im mniej, tym lepiej."
+      },
+      {
+        "kind": "text",
+        "text": "„Zacięcia” zliczają klatki, które trwały znacznie dłużej niż sąsiednie. Sprawdź na wykresie, czy skoki wypadają w trakcie gry, czy na ekranie ładowania."
+      },
+      {
+        "kind": "step",
+        "text": "W zakładce „Przegląd” kliknij pierwszy przebieg (A). Przy drugim wybierz „Porównaj z A” w Basic lub kliknij kwadrat obok przebiegu w Studio. Drugi przebieg to B."
+      },
+      {
+        "kind": "step",
+        "text": "W zakładce Benchmark przeciągnij po wykresie, aby pominąć menu gry. Zaznacz co najmniej sekundę i kliknij „Zostaw tylko ten fragment”. W porównaniu użyj „Przytnij A do tego” lub „Przytnij B do tego”. Plik pozostaje cały. Przycięcie cofniesz poleceniem „Przywróć całe A” lub „Przywróć całe B”."
+      },
+      {
+        "kind": "step",
+        "text": "Aby usunąć nagranie, kliknij ikonę kosza przy jego nazwie na liście i potwierdź. W zakładce Benchmark klawisz Delete usuwa nagranie A. Plik trafi do folderu trash w danych VerseHUD."
+      },
+      {
+        "kind": "action",
+        "text": "Otwórz Benchmark",
+        "target": "page-2"
+      }
+    ]
+  },
+  {
+    "id": "graphics",
+    "title": "Grafika",
+    "blocks": [
+      {
+        "kind": "step",
+        "text": "Wybierz przebieg lub parę A i B w zakładce Benchmark. Zaznacz na wykresie fragment, który chcesz pokazać. Przejdź do zakładki „Grafika” (Ctrl+4)."
+      },
+      {
+        "kind": "step",
+        "text": "W Studio rozwiń „Napisy”. Wpisz tytuł, opis i autora. Możesz też dodać logo z pliku PNG lub JPG. W sekcji „Barwy” dobierz tło, kolor tekstu i osobne kolory dla A i B."
+      },
+      {
+        "kind": "step",
+        "text": "Wybierz proporcje i rozmiar obrazu. Kliknij element na podglądzie, żeby go przesunąć lub zmienić jego rozmiar. „Przywróć rozmieszczenie” cofnie ręczne ustawienie elementów."
+      },
+      {
+        "kind": "step",
+        "text": "Wybierz format obok przycisku „Zapisz obraz”, a potem kliknij ten przycisk i wskaż plik."
+      },
+      {
+        "kind": "keys",
+        "text": "Do publikacji z wyraźnym tekstem lub przezroczystym tłem.",
+        "key": "PNG"
+      },
+      {
+        "kind": "keys",
+        "text": "Do serwisów wymagających JPG. Użyj pełnego tła.",
+        "key": "JPG"
+      },
+      {
+        "kind": "keys",
+        "text": "Do udostępniania, gdy zależy Ci na małym pliku.",
+        "key": "WebP"
+      },
+      {
+        "kind": "keys",
+        "text": "Do edycji linii i napisów w programie takim jak Inkscape. Plik zawiera wykres i tabelę wyników, bez logo i własnego układu.",
+        "key": "SVG"
+      },
+      {
+        "kind": "tip",
+        "text": "Aby zmienić poszczególne elementy w VerseHUD, kliknij w Studio „Edytuj swobodnie w konstruktorze”. Powstanie osobny projekt grafiki. Do poprzedniego HUD-u wrócisz przyciskiem „Wróć do HUD-u” u góry po prawej."
+      },
+      {
+        "kind": "action",
+        "text": "Otwórz grafikę",
+        "target": "page-3"
+      }
+    ]
+  },
+  {
+    "id": "files",
+    "title": "Pliki, kopie i usuwanie",
+    "blocks": [
+      {
+        "kind": "text",
+        "text": "W wersji Flatpak projekty są w folderze projects, nagrania w runs, a własne komponenty w components. Wszystkie trzy foldery znajdziesz tutaj."
+      },
+      {
+        "kind": "text",
+        "text": "~/.var/app/io.github.DevLukaszNowak.VerseHUD/data/versehud/"
+      },
+      {
+        "kind": "step",
+        "text": "Zamknij grę i VerseHUD. Skopiuj cały folder versehud na inny dysk. Jeśli chcesz też zachować ustawienia i przycięcia nagrań, skopiuj folder config/versehud z tego samego katalogu aplikacji."
+      },
+      {
+        "kind": "step",
+        "text": "Aby przenieść jeden projekt, otwórz go i wybierz „Udostępnij jako .gopkg…” z menu „Plik” w Studio lub z menu projektu w Basic. Na drugim komputerze w Studio wybierz „Plik” i „Otwórz projekt .gopkg…”."
+      },
+      {
+        "kind": "step",
+        "text": "Przed usunięciem programu otwórz „Pokaż w grze”. Jeśli masz włączone gry, kliknij „Wyłącz we wszystkich grach”. Zamknij Steam i poczekaj, aż zmiany wejdą w życie. Usuń też ręcznie dodane polecenia VerseHUD w innych programach do gier."
+      },
+      {
+        "kind": "tip",
+        "text": "Gra z wpisem odwołującym się do usuniętego programu może się nie uruchomić. W razie potrzeby usuń wpis VerseHUD we właściwościach gry na Steamie w polu „Opcje uruchamiania”."
+      },
+      {
+        "kind": "step",
+        "text": "Zamknij VerseHUD. Aby odinstalować Flatpak zainstalowany na swoim koncie i zachować dane, wpisz w terminalu poniższe polecenie. Dodanie opcji --delete-data bezpowrotnie usunie także dane aplikacji."
+      },
+      {
+        "kind": "text",
+        "text": "flatpak uninstall --user io.github.DevLukaszNowak.VerseHUD"
+      },
+      {
+        "kind": "action",
+        "text": "Przegląd",
+        "target": "page-0"
+      }
+    ]
+  },
+  {
+    "id": "help",
+    "title": "Gdy coś nie działa",
+    "blocks": [
+      {
+        "kind": "text",
+        "text": "Nie widzisz HUD-u? Otwórz „Pokaż w grze” i sprawdź komunikat przy nazwie gry. Jeśli HUD jest ukryty, kliknij „Pokaż HUD”. Sprawdź też wybrany projekt. Zapisz go ponownie i uruchom grę od nowa."
+      },
+      {
+        "kind": "text",
+        "text": "Gra nie korzysta z Vulkana? Jeśli oferuje wybór, ustaw Vulkan i uruchom ją ponownie. Niektóre gry używają formatu obrazu, którego HUD jeszcze nie obsługuje."
+      },
+      {
+        "kind": "text",
+        "text": "Brakuje gry na liście? Wyczyść pole „Szukaj”. Sprawdź, czy dysk z biblioteką jest podłączony. Wersja Flatpak ma dostęp do bibliotek na dyskach zamontowanych w /mnt, /media i /run/media. Po podłączeniu dysku uruchom VerseHUD ponownie."
+      },
+      {
+        "kind": "text",
+        "text": "Steam działa mimo zamknięcia okna? Wybierz „Zakończ” w menu Steam. VerseHUD czeka z zapisem, aż Steam przestanie działać. Przed zmianą opcji odkłada kopię w folderze steam-backup."
+      },
+      {
+        "kind": "text",
+        "text": "Skróty nie reagują? Sprawdź zgodę pulpitu i klawisze podane w „Pokaż w grze”. Jeśli pulpit nie obsługuje skrótów, użyj przycisków w tym oknie podczas gry."
+      },
+      {
+        "kind": "text",
+        "text": "Brakuje wyników? W Studio wybierz „Plik” i „Dodaj przebiegi z plików…”, żeby wczytać nagranie .gobench lub plik .csv z MangoHud. Jeśli okno wyboru pliku się nie otwiera, sprawdź, czy masz zainstalowany portal pulpitu dla KDE lub GNOME."
+      },
+      {
+        "kind": "tip",
+        "text": "Zniknęły panele w Studio? F3 przełącza lewy panel, F4 prawy. F9 ukrywa lub przywraca oba."
+      },
+      {
+        "kind": "action",
+        "text": "Pokaż w grze",
+        "target": "capture"
+      }
+    ]
+  }
+]

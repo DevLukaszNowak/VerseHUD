@@ -1,0 +1,439 @@
+{
+ "format": "gop-composition",
+ "version": [
+  1,
+  0
+ ],
+ "use": "hud",
+ "canvas": {
+  "size": [
+   1920,
+   1080
+  ],
+  "scaling": "height"
+ },
+ "tokens": {
+  "accent": "#80B9F7",
+  "ink": "#10141CF2",
+  "text": "#F9FAFC",
+  "soft": "#C2CBD8",
+  "ok": "#A5D479",
+  "warn": "#FFB744",
+  "bad": "#FF7264"
+ },
+ "components": {
+  "measurement-row": {
+   "name": "Measurement row",
+   "revision": 1,
+   "size": [
+    360,
+    44
+   ],
+   "params": {
+    "label": {
+     "type": "text",
+     "default": "GPU"
+    },
+    "source": {
+     "type": "source",
+     "default": "gpu.load"
+    },
+    "unit": {
+     "type": "text",
+     "default": "%"
+    },
+    "top": {
+     "type": "number",
+     "default": 100
+    },
+    "tint": {
+     "type": "color",
+     "default": "$accent"
+    },
+    "scale": {
+     "type": "number",
+     "default": 1
+    },
+    "digits": {
+     "type": "number",
+     "default": 0
+    }
+   },
+   "nodes": [
+    {
+     "id": "background",
+     "name": "Panel background",
+     "type": "rect",
+     "size": [
+      360,
+      44
+     ],
+     "color": "$ink"
+    },
+    {
+     "id": "label",
+     "name": "Label",
+     "type": "text",
+     "size": [
+      100,
+      14
+     ],
+     "text": "@label",
+     "color": "$text",
+     "weight": 600,
+     "align": "left",
+     "fit": "shrink",
+     "anchor": "left",
+     "offset": [
+      14,
+      0
+     ]
+    },
+    {
+     "id": "track",
+     "name": "Scale",
+     "type": "rect",
+     "size": [
+      116,
+      6
+     ],
+     "color": "$soft",
+     "opacity": 0.22,
+     "anchor": "left",
+     "offset": [
+      120,
+      0
+     ]
+    },
+    {
+     "id": "meter",
+     "name": "Meter",
+     "type": "bar",
+     "size": [
+      116,
+      6
+     ],
+     "value": {
+      "key": "@source",
+      "scale": "@scale"
+     },
+     "max": "@top",
+     "color": "@tint",
+     "motion": {
+      "smooth_ms": 180
+     },
+     "anchor": "left",
+     "offset": [
+      120,
+      0
+     ]
+    },
+    {
+     "id": "value",
+     "name": "Value",
+     "type": "text",
+     "size": [
+      100,
+      16
+     ],
+     "color": "$text",
+     "align": "right",
+     "fit": "shrink",
+     "weight": 700,
+     "bind": {
+      "text": {
+       "key": "@source",
+       "scale": "@scale",
+       "decimals": "@digits",
+       "suffix": "@unit",
+       "missing": "–"
+      }
+     },
+     "anchor": "right",
+     "offset": [
+      -14,
+      0
+     ]
+    }
+   ]
+  },
+  "reading": {
+   "name": "Reading",
+   "revision": 1,
+   "size": [
+    250,
+    44
+   ],
+   "params": {
+    "label": {
+     "type": "text",
+     "default": "GPU"
+    },
+    "source": {
+     "type": "source",
+     "default": "gpu.load"
+    },
+    "unit": {
+     "type": "text",
+     "default": "%"
+    },
+    "top": {
+     "type": "number",
+     "default": 100
+    },
+    "tint": {
+     "type": "color",
+     "default": "$text"
+    },
+    "scale": {
+     "type": "number",
+     "default": 1
+    },
+    "digits": {
+     "type": "number",
+     "default": 0
+    }
+   },
+   "nodes": [
+    {
+     "id": "background",
+     "name": "Panel background",
+     "type": "rect",
+     "size": [
+      250,
+      44
+     ],
+     "color": "$ink"
+    },
+    {
+     "id": "label",
+     "name": "Label",
+     "type": "text",
+     "size": [
+      110,
+      14
+     ],
+     "text": "@label",
+     "color": "$text",
+     "weight": 600,
+     "align": "left",
+     "fit": "shrink",
+     "anchor": "left",
+     "offset": [
+      14,
+      0
+     ]
+    },
+    {
+     "id": "value",
+     "name": "Value",
+     "type": "text",
+     "size": [
+      108,
+      20
+     ],
+     "color": "@tint",
+     "align": "right",
+     "fit": "shrink",
+     "weight": 700,
+     "bind": {
+      "text": {
+       "key": "@source",
+       "scale": "@scale",
+       "decimals": "@digits",
+       "suffix": "@unit",
+       "missing": "–"
+      }
+     },
+     "anchor": "right",
+     "offset": [
+      -14,
+      0
+     ]
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "id": "fps",
+   "name": "Frames per second",
+   "type": "instance",
+   "component": "reading",
+   "offset": [
+    24,
+    24
+   ],
+   "params": {
+    "label": "FPS",
+    "source": "fps",
+    "unit": "",
+    "top": 240,
+    "tint": "$text",
+    "scale": 1,
+    "digits": 0
+   },
+   "anchor": "top-left"
+  },
+  {
+   "id": "low1-avg-fps",
+   "name": "1% low",
+   "type": "instance",
+   "component": "reading",
+   "offset": [
+    24,
+    74
+   ],
+   "params": {
+    "label": "1% LOW",
+    "source": "low1_avg_fps",
+    "unit": "",
+    "top": 240,
+    "tint": "$text",
+    "scale": 1,
+    "digits": 0
+   },
+   "anchor": "top-left"
+  },
+  {
+   "id": "gpu-load",
+   "name": "GPU load",
+   "type": "instance",
+   "component": "measurement-row",
+   "offset": [
+    -24,
+    24
+   ],
+   "params": {
+    "label": "GPU",
+    "source": "gpu.load",
+    "unit": "%",
+    "top": 100,
+    "tint": "$accent",
+    "scale": 1,
+    "digits": 0
+   },
+   "anchor": "top-right"
+  },
+  {
+   "id": "gpu-temperature-c",
+   "name": "GPU temperature",
+   "type": "instance",
+   "component": "measurement-row",
+   "offset": [
+    -24,
+    74
+   ],
+   "params": {
+    "label": "GPU TEMP",
+    "source": "gpu.temperature_c",
+    "unit": "°C",
+    "top": 110,
+    "tint": "$accent",
+    "scale": 1,
+    "digits": 0
+   },
+   "anchor": "top-right"
+  },
+  {
+   "id": "gpu-power-w",
+   "name": "GPU power",
+   "type": "instance",
+   "component": "measurement-row",
+   "offset": [
+    -24,
+    124
+   ],
+   "params": {
+    "label": "GPU POWER",
+    "source": "gpu.power_w",
+    "unit": " W",
+    "top": 300,
+    "tint": "$accent",
+    "scale": 1,
+    "digits": 0
+   },
+   "anchor": "top-right"
+  },
+  {
+   "id": "cpu-load",
+   "name": "CPU load",
+   "type": "instance",
+   "component": "measurement-row",
+   "offset": [
+    24,
+    -80
+   ],
+   "params": {
+    "label": "CPU",
+    "source": "cpu.load",
+    "unit": "%",
+    "top": 100,
+    "tint": "$accent",
+    "scale": 1,
+    "digits": 0
+   },
+   "anchor": "bottom-left"
+  },
+  {
+   "id": "cpu-temperature-c",
+   "name": "CPU temperature",
+   "type": "instance",
+   "component": "measurement-row",
+   "offset": [
+    24,
+    -30
+   ],
+   "params": {
+    "label": "CPU TEMP",
+    "source": "cpu.temperature_c",
+    "unit": "°C",
+    "top": 100,
+    "tint": "$accent",
+    "scale": 1,
+    "digits": 0
+   },
+   "anchor": "bottom-left"
+  },
+  {
+   "id": "gpu-vram-used-bytes",
+   "name": "GPU memory in use",
+   "type": "instance",
+   "component": "measurement-row",
+   "offset": [
+    -24,
+    -80
+   ],
+   "params": {
+    "label": "VRAM",
+    "source": "gpu.vram_used_bytes",
+    "unit": " GiB",
+    "top": 8,
+    "tint": "$accent",
+    "scale": 9.313225746154785e-10,
+    "digits": 1
+   },
+   "anchor": "bottom-right"
+  },
+  {
+   "id": "ram-used-bytes",
+   "name": "RAM in use",
+   "type": "instance",
+   "component": "measurement-row",
+   "offset": [
+    -24,
+    -30
+   ],
+   "params": {
+    "label": "RAM",
+    "source": "ram.used_bytes",
+    "unit": " GiB",
+    "top": 32,
+    "tint": "$accent",
+    "scale": 9.313225746154785e-10,
+    "digits": 1
+   },
+   "anchor": "bottom-right"
+  }
+ ]
+}

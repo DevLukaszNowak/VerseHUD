@@ -1,0 +1,156 @@
+{
+ "name": {
+  "en": "Benchmark",
+  "pl": "Benchmark"
+ },
+ "about": {
+  "en": "Record frame statistics and a frame time graph with the GPU and CPU names in view.",
+  "pl": "Podczas nagrywania testu śledź statystyki FPS i wykres czasu klatki obok nazw karty i procesora."
+ },
+ "metrics": [
+  {
+   "key": "recording",
+   "nodes": [
+    "rec"
+   ]
+  },
+  {
+   "key": "recording_s",
+   "nodes": [
+    "timer"
+   ]
+  },
+  {
+   "key": "app",
+   "nodes": [
+    "app"
+   ]
+  },
+  {
+   "key": "fps",
+   "nodes": [
+    "fps"
+   ]
+  },
+  {
+   "key": "avg_fps",
+   "nodes": [
+    "average"
+   ]
+  },
+  {
+   "key": "low1_avg_fps",
+   "nodes": [
+    "low-one"
+   ]
+  },
+  {
+   "key": "low01_avg_fps",
+   "nodes": [
+    "low-point-one"
+   ]
+  },
+  {
+   "key": "frames",
+   "nodes": [
+    "graph"
+   ]
+  },
+  {
+   "key": "frametime_ms",
+   "nodes": [
+    "time"
+   ]
+  },
+  {
+   "key": "spikes_10s",
+   "nodes": [
+    "spikes"
+   ]
+  },
+  {
+   "key": "gpu.name",
+   "nodes": [
+    "gpu-name"
+   ]
+  },
+  {
+   "key": "cpu.name",
+   "nodes": [
+    "cpu-name"
+   ]
+  },
+  {
+   "key": "resolution",
+   "nodes": [
+    "resolution"
+   ]
+  },
+  {
+   "key": "gpu.driver",
+   "nodes": [
+    "driver"
+   ]
+  },
+  {
+   "key": "engine",
+   "nodes": [
+    "engine"
+   ]
+  },
+  {
+   "key": "proton",
+   "nodes": [
+    "proton"
+   ]
+  },
+  {
+   "key": "gpu.load",
+   "nodes": [
+    "gpu"
+   ]
+  },
+  {
+   "key": "gpu.temperature_c",
+   "nodes": [
+    "gpu-temp"
+   ]
+  },
+  {
+   "key": "gpu.power_w",
+   "nodes": [
+    "power"
+   ]
+  },
+  {
+   "key": "gpu.vram_used_bytes",
+   "nodes": [
+    "vram"
+   ]
+  },
+  {
+   "key": "cpu.load",
+   "nodes": [
+    "cpu"
+   ]
+  },
+  {
+   "key": "cpu.temperature_c",
+   "nodes": [
+    "cpu-temp"
+   ]
+  },
+  {
+   "key": "ram.used_bytes",
+   "nodes": [
+    "ram"
+   ]
+  },
+  {
+   "key": "session_s",
+   "nodes": [
+    "session"
+   ]
+  }
+ ]
+}

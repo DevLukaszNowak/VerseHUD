@@ -1,0 +1,17 @@
+{
+  "file_format_version": "1.2.0",
+  "layer": {
+    "name": "VK_LAYER_GAMEOPT_perf_@ARCH@",
+    "type": "GLOBAL",
+    "library_path": "@LIBRARY@",
+    "library_arch": "@BITS@",
+    "api_version": "1.4.0",
+    "implementation_version": "1",
+    "description": "Game Optimization Vulkan frame capture",
+    "functions": {
+      "vkNegotiateLoaderLayerInterfaceVersion": "vkNegotiateLoaderLayerInterfaceVersion"
+    },
+    "enable_environment": {"GAMEOPT_PERF": "1"},
+    "disable_environment": {"DISABLE_GAMEOPT_PERF": "1"}
+  }
+}

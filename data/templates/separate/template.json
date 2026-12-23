@@ -1,0 +1,168 @@
+{
+ "name": {
+  "en": "All separate",
+  "pl": "Wszystko osobno"
+ },
+ "about": {
+  "en": "Every reading is a block of its own. Delete what you do not need and put the rest anywhere.",
+  "pl": "Każdy odczyt to osobny klocek. Usuń zbędne, a resztę ustaw gdzie chcesz."
+ },
+ "metrics": [
+  {
+   "key": "fps",
+   "nodes": [
+    "fps"
+   ]
+  },
+  {
+   "key": "frametime_ms",
+   "nodes": [
+    "frametime-ms"
+   ]
+  },
+  {
+   "key": "avg_fps",
+   "nodes": [
+    "avg-fps"
+   ]
+  },
+  {
+   "key": "low1_avg_fps",
+   "nodes": [
+    "low1-avg-fps"
+   ]
+  },
+  {
+   "key": "low01_avg_fps",
+   "nodes": [
+    "low01-avg-fps"
+   ]
+  },
+  {
+   "key": "spikes_10s",
+   "nodes": [
+    "spikes-10s"
+   ]
+  },
+  {
+   "key": "gpu.load",
+   "nodes": [
+    "gpu-load"
+   ]
+  },
+  {
+   "key": "gpu.temperature_c",
+   "nodes": [
+    "gpu-temperature-c"
+   ]
+  },
+  {
+   "key": "gpu.hotspot_c",
+   "nodes": [
+    "gpu-hotspot-c"
+   ]
+  },
+  {
+   "key": "gpu.memory_temperature_c",
+   "nodes": [
+    "gpu-memory-temperature-c"
+   ]
+  },
+  {
+   "key": "gpu.power_w",
+   "nodes": [
+    "gpu-power-w"
+   ]
+  },
+  {
+   "key": "gpu.mhz",
+   "nodes": [
+    "gpu-mhz"
+   ]
+  },
+  {
+   "key": "gpu.memory_mhz",
+   "nodes": [
+    "gpu-memory-mhz"
+   ]
+  },
+  {
+   "key": "gpu.fan_rpm",
+   "nodes": [
+    "gpu-fan-rpm"
+   ]
+  },
+  {
+   "key": "gpu.vram_used_bytes",
+   "nodes": [
+    "gpu-vram-used-bytes"
+   ]
+  },
+  {
+   "key": "gpu.vram_total_bytes",
+   "nodes": [
+    "gpu-vram-total-bytes"
+   ]
+  },
+  {
+   "key": "cpu.load",
+   "nodes": [
+    "cpu-load"
+   ]
+  },
+  {
+   "key": "cpu.temperature_c",
+   "nodes": [
+    "cpu-temperature-c"
+   ]
+  },
+  {
+   "key": "cpu.mhz",
+   "nodes": [
+    "cpu-mhz"
+   ]
+  },
+  {
+   "key": "ram.used_bytes",
+   "nodes": [
+    "ram-used-bytes"
+   ]
+  },
+  {
+   "key": "ram.total_bytes",
+   "nodes": [
+    "ram-total-bytes"
+   ]
+  },
+  {
+   "key": "swap.used_bytes",
+   "nodes": [
+    "swap-used-bytes"
+   ]
+  },
+  {
+   "key": "app",
+   "nodes": [
+    "app"
+   ]
+  },
+  {
+   "key": "engine",
+   "nodes": [
+    "engine"
+   ]
+  },
+  {
+   "key": "proton",
+   "nodes": [
+    "proton"
+   ]
+  },
+  {
+   "key": "resolution",
+   "nodes": [
+    "resolution"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,374 @@
+// Fields of the selected object. Each mode arranges its own forms from them.
+import { Theme, Icons, Small, Label } from "@gameopt-ui/base.slint";
+import { NumberField, TextField, Select, ColorField, Slider, Segments, IconButton, Button, Switch } from "@gameopt-ui/controls.slint";
+import { FormRow } from "@gameopt-ui/panes.slint";
+import { Hud, Field, Rule } from "state.slint";
+
+export component PositionFields inherits GridLayout {
+    in property <length> gap: 6px;
+    spacing: root.gap;
+    Row {
+        NumberField {
+            label: "X";
+            unit: "px";
+            value: Hud.item.x;
+            enabled: !Hud.item.locked;
+            edited(v, busy) => {
+                Hud.number("x", v, busy);
+            }
+        }
+        NumberField {
+            label: "Y";
+            unit: "px";
+            value: Hud.item.y;
+            enabled: !Hud.item.locked;
+            edited(v, busy) => {
+                Hud.number("y", v, busy);
+            }
+        }
+    }
+    Row {
+        NumberField {
+            label: @tr("W");
+            unit: "px";
+            value: Hud.item.w;
+            minimum: 1;
+            automatic: Hud.item.auto-w;
+            enabled: !Hud.item.locked;
+            edited(v, busy) => {
+                Hud.number("w", v, busy);
+            }
+        }
+        NumberField {
+            label: @tr("H");
+            unit: "px";
+            value: Hud.item.h;
+            minimum: 1;
+            automatic: Hud.item.auto-h;
+            enabled: !Hud.item.locked;
+            edited(v, busy) => {
+                Hud.number("h", v, busy);
+            }
+        }
+    }
+}
+
+export component AlignBar inherits HorizontalLayout {
+    in property <length> size: Theme.control;
+    spacing: 1px;
+    alignment: start;
+    for b in [
+        { id: "align-left", tip: @tr("Align left"), icon: Icons.align-left },
+        { id: "align-center", tip: @tr("Centre horizontally"), icon: Icons.align-center-horizontal },
+        { id: "align-right", tip: @tr("Align right"), icon: Icons.align-right },
+        { id: "align-top", tip: @tr("Align top"), icon: Icons.align-top },
+        { id: "align-middle", tip: @tr("Centre vertically"), icon: Icons.align-center-vertical },
+        { id: "align-bottom", tip: @tr("Align bottom"), icon: Icons.align-bottom },
+    ]: IconButton {
+        size: root.size;
+        icon: b.icon;
+        tip: b.tip;
+        enabled: Hud.count > 0 && !Hud.item.locked;
+        clicked => {
+            Hud.command(b.id);
+        }
+    }
+}
+
+// The corner or edge of the screen the position is counted from.
+export component AnchorPicker inherits Rectangle {
+    in property <length> cell: 14px;
+    in property <int> current: Hud.item.anchor;
+    callback picked(int);
+    picked(i) => {
+        Hud.pick-anchor(i);
+    }
+    width: 3 * root.cell + 8px;
+    height: 3 * root.cell + 8px;
+    background: Theme.field;
+    border-width: 1px;
+    border-color: Theme.line;
+    border-radius: Theme.radius;
+    accessible-role: groupbox;
+    accessible-label: @tr("Anchor");
+    for i in 9: Rectangle {
+        x: 4px + mod(i, 3) * root.cell;
+        y: 4px + floor(i / 3) * root.cell;
+        width: root.cell;
+        height: root.cell;
+        accessible-role: button;
+        accessible-label: @tr("Position {}", i + 1);
+        accessible-checked: i == root.current;
+        accessible-action-default => {
+            root.picked(i);
+        }
+        Rectangle {
+            width: i == root.current ? root.cell * 0.6 : hit.has-hover ? root.cell * 0.45 : root.cell * 0.3;
+            height: self.width;
+            border-radius: i == root.current ? 2px : self.width / 2;
+            background: i == root.current ? Theme.accent : hit.has-hover ? Theme.text-soft : Theme.line-strong;
+        }
+        hit := TouchArea {
+            clicked => {
+                root.picked(i);
+            }
+        }
+    }
+}
+
+component FieldValue inherits Rectangle {
+    in property <Field> data;
+    height: Theme.field-height;
+    vertical-stretch: 0;
+    if root.data.kind == "source": Select {
+        options: Hud.sources;
+        current: root.data.choice;
+        hint: root.data.label;
+        picked(i) => {
+            Hud.edit(root.data.key, "", i, false);
+        }
+    }
+    if root.data.kind == "choice": Select {
+        options: root.data.options;
+        current: root.data.choice;
+        hint: root.data.label;
+        picked(i) => {
+            Hud.edit(root.data.key, "", i, false);
+        }
+    }
+    if root.data.kind == "color": ColorField {
+        tint: root.data.tint;
+        code: root.data.text;
+        edited(code) => {
+            Hud.edit(root.data.key, code, 0, false);
+        }
+        chosen(c) => {
+            Hud.edit-color(root.data.key, c);
+        }
+    }
+    if root.data.kind == "text": TextField {
+        hint: root.data.unit;
+        text: root.data.text;
+        accepted(t) => {
+            Hud.edit(root.data.key, t, 0, false);
+        }
+    }
+    if root.data.kind == "number": NumberField {
+        value: root.data.number;
+        digits: root.data.digits;
+        step: root.data.digits > 1 ? 0.01 : root.data.digits == 1 ? 0.1 : 1;
+        unit: root.data.unit;
+        minimum: root.data.minimum;
+        maximum: root.data.maximum;
+        automatic: root.data.off;
+        edited(v, busy) => {
+            Hud.edit(root.data.key, "", v, busy);
+        }
+    }
+    if root.data.kind == "slider": HorizontalLayout {
+        spacing: 8px;
+        Slider {
+            horizontal-stretch: 1;
+            minimum: root.data.minimum;
+            maximum: root.data.maximum;
+            value: root.data.number;
+            edited(v, busy) => {
+                Hud.edit(root.data.key, "", round(v), busy);
+            }
+        }
+        NumberField {
+            width: 68px;
+            value: root.data.number;
+            unit: root.data.unit;
+            minimum: root.data.minimum;
+            maximum: root.data.maximum;
+            edited(v, busy) => {
+                Hud.edit(root.data.key, "", v, busy);
+            }
+        }
+    }
+    if root.data.kind == "toggle": Switch {
+        checked: root.data.on;
+        toggled(on) => {
+            Hud.edit(root.data.key, "", on ? 1 : 0, false);
+        }
+    }
+    if root.data.kind == "info": Label {
+        text: root.data.text;
+        soft: true;
+    }
+}
+
+export component FieldForm inherits VerticalLayout {
+    in property <[Field]> fields;
+    in property <length> gap: Theme.gap;
+    spacing: root.gap;
+    alignment: start;
+    for f in root.fields: FormRow {
+        text: f.label;
+        FieldValue {
+            data: f;
+        }
+    }
+}
+
+component RuleCard inherits VerticalLayout {
+    in property <Rule> data;
+    in property <int> index;
+    spacing: Theme.gap;
+    HorizontalLayout {
+        Small {
+            horizontal-stretch: 1;
+            text: @tr("Rule {}", root.index + 1);
+            font-weight: Theme.strong;
+        }
+        IconButton {
+            size: Theme.row - 4px;
+            icon-size: 14px;
+            icon: Icons.trash;
+            tip: @tr("Remove the rule");
+            clicked => {
+                Hud.rule(root.index, "remove", 0);
+            }
+        }
+    }
+    if root.data.complex != "": Small {
+        text: root.data.complex;
+        wrap: word-wrap;
+        overflow: clip;
+    }
+    if root.data.complex == "": FormRow {
+        text: @tr("When");
+        Select {
+            options: Hud.sources;
+            current: root.data.source;
+            hint: @tr("Source");
+            picked(i) => {
+                Hud.rule(root.index, "source", i);
+            }
+        }
+    }
+    if root.data.complex == "": FormRow {
+        text: "";
+        HorizontalLayout {
+            spacing: 4px;
+            Select {
+                horizontal-stretch: 1;
+                options: Hud.rule-ops;
+                current: root.data.op;
+                hint: @tr("Condition");
+                picked(i) => {
+                    Hud.rule(root.index, "op", i);
+                }
+            }
+            if root.data.op < 4: NumberField {
+                width: 76px;
+                value: root.data.value;
+                digits: root.data.value == round(root.data.value) ? 0 : 1;
+                edited(v, busy) => {
+                    Hud.rule(root.index, "value", v);
+                }
+            }
+        }
+    }
+    if root.data.complex == "" && root.data.op < 4: FormRow {
+        text: @tr("Return margin");
+        HorizontalLayout {
+            spacing: 4px;
+            NumberField {
+                horizontal-stretch: 1;
+                value: root.data.hysteresis;
+                minimum: 0;
+                digits: root.data.hysteresis == round(root.data.hysteresis) ? 0 : 1;
+                edited(v, busy) => {
+                    Hud.rule(root.index, "hysteresis", v);
+                }
+            }
+            NumberField {
+                horizontal-stretch: 1;
+                value: root.data.wait;
+                unit: "ms";
+                step: 100;
+                minimum: 0;
+                maximum: 60000;
+                edited(v, busy) => {
+                    Hud.rule(root.index, "wait", v);
+                }
+            }
+        }
+    }
+    if root.data.complex == "": FormRow {
+        text: @tr("Then");
+        Select {
+            options: Hud.rule-effects;
+            current: root.data.effect;
+            hint: @tr("Effect");
+            picked(i) => {
+                Hud.rule(root.index, "effect", i);
+            }
+        }
+    }
+    if root.data.complex == "" && root.data.effect == 0: FormRow {
+        text: "";
+        ColorField {
+            tint: root.data.tint;
+            code: root.data.code;
+            edited(code) => {
+                Hud.rule-code(root.index, code);
+            }
+            chosen(c) => {
+                Hud.rule-color(root.index, c);
+            }
+        }
+    }
+    if root.data.complex == "" && (root.data.effect == 3 || root.data.effect == 4): FormRow {
+        text: "";
+        NumberField {
+            value: root.data.amount;
+            unit: "%";
+            minimum: root.data.effect == 3 ? 0 : 10;
+            maximum: root.data.effect == 3 ? 100 : 300;
+            edited(v, busy) => {
+                Hud.rule(root.index, "amount", v);
+            }
+        }
+    }
+    if root.data.complex == "" && root.data.effect != 5: FormRow {
+        text: @tr("Transition");
+        NumberField {
+            value: root.data.fade;
+            unit: "ms";
+            step: 50;
+            minimum: 0;
+            maximum: 5000;
+            edited(v, busy) => {
+                Hud.rule(root.index, "fade", v);
+            }
+        }
+    }
+}
+
+export component RuleList inherits VerticalLayout {
+    spacing: 12px;
+    alignment: start;
+    for r[i] in Hud.rules: RuleCard {
+        data: r;
+        index: i;
+    }
+    HorizontalLayout {
+        alignment: start;
+        Button {
+            text: @tr("Add a rule");
+            icon: Icons.plus;
+            clicked => {
+                Hud.rule(-1, "add", 0);
+            }
+        }
+    }
+    if Hud.rules.length == 0: Small {
+        text: @tr("A rule changes the object when a value crosses a limit, e.g. turns it red above 85 °C.");
+        wrap: word-wrap;
+        overflow: clip;
+        color: Theme.text-faint;
+    }
+}

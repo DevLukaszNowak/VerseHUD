@@ -1,0 +1,442 @@
+// Analysis: one page read from top to bottom. Choice of runs, five results, chart, details.
+import { Theme, Icons, Screen, Label, Small, LineH, LineV, Value } from "@gameopt-ui/base.slint";
+import { IconButton, Button, Select, Switch, Segments } from "@gameopt-ui/controls.slint";
+import { Scroll } from "@gameopt-ui/panes.slint";
+import { Menu } from "@gameopt-ui/menu.slint";
+import { FrameChart, Overview, SpreadChart, SensorTrack } from "@performance/charts.slint";
+import { Analysis, Metric } from "@performance/state.slint";
+import { BottomBar, Command } from "parts.slint";
+
+component Pick inherits Rectangle {
+    in property <string> text;
+    in property <string> letter;
+    in property <color> tint;
+    in property <bool> filled: true;
+    in property <int> current: -1;
+    callback picked(string);
+    min-width: line.min-width;
+    horizontal-stretch: 0;
+    border-radius: Theme.radius;
+    background: hit.pressed ? Theme.pressed : hit.has-hover ? Theme.hover : transparent;
+    line := HorizontalLayout {
+        padding-left: 10px;
+        padding-right: 10px;
+        spacing: 9px;
+        VerticalLayout {
+            alignment: center;
+            Rectangle {
+                width: 3px;
+                height: 20px;
+                border-radius: 1.5px;
+                background: root.tint;
+            }
+        }
+        if root.letter != "": Text {
+            text: root.letter;
+            color: root.tint;
+            font-size: 17px;
+            font-weight: 700;
+            vertical-alignment: center;
+        }
+        Text {
+            text: root.text;
+            color: root.filled ? Theme.text : Theme.text-soft;
+            font-size: 17px;
+            font-weight: root.filled ? Theme.strong : Theme.normal;
+            vertical-alignment: center;
+        }
+        VerticalLayout {
+            alignment: center;
+            Image {
+                width: 12px;
+                height: 12px;
+                source: Icons.down;
+                colorize: Theme.text-soft;
+            }
+        }
+    }
+    hit := TouchArea {
+        clicked => {
+            list.show();
+        }
+    }
+    list := PopupWindow {
+        x: 0;
+        y: root.height + 4px;
+        width: 420px;
+        height: min(Screen.height - 180px, Analysis.runs.length * 44px + 16px);
+        Rectangle {
+            background: Theme.raised;
+            border-radius: Theme.radius-menu;
+            border-width: 1px;
+            border-color: Theme.line;
+            drop-shadow-blur: 20px;
+            drop-shadow-offset-y: 6px;
+            drop-shadow-color: Theme.shadow;
+            Flickable {
+                x: 8px;
+                y: 8px;
+                width: parent.width - 16px;
+                height: parent.height - 16px;
+                content-height: Analysis.runs.length * 44px;
+                for r[i] in Analysis.runs: Rectangle {
+                    x: 0;
+                    y: i * 44px;
+                    width: 100%;
+                    height: 44px;
+                    border-radius: Theme.radius-small;
+                    background: row.has-hover ? Theme.hover : transparent;
+                    HorizontalLayout {
+                        padding-left: 12px;
+                        padding-right: 12px;
+                        spacing: 12px;
+                        Label {
+                            text: r.name;
+                            strong: r.role > 0;
+                            horizontal-stretch: 1;
+                        }
+                        Label {
+                            text: r.average;
+                            soft: true;
+                        }
+                    }
+                    row := TouchArea {
+                        clicked => {
+                            root.picked(r.key);
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+component Result inherits VerticalLayout {
+    in property <Metric> data;
+    spacing: 3px;
+    alignment: start;
+    Small {
+        text: root.data.label;
+        color: Theme.text-faint;
+    }
+    HorizontalLayout {
+        alignment: start;
+        spacing: 5px;
+        Text {
+            text: root.data.value;
+            color: Theme.text;
+            font-size: 28px;
+            font-weight: 500;
+        }
+        Text {
+            text: root.data.unit;
+            color: Theme.text-soft;
+            font-size: Theme.size;
+            vertical-alignment: bottom;
+            height: 31px;
+        }
+    }
+    if Analysis.comparing: HorizontalLayout {
+        alignment: start;
+        spacing: 8px;
+        Small {
+            text: @tr("B ") + root.data.other;
+            color: Theme.s2;
+        }
+        Small {
+            text: @tr("A vs B ") + root.data.change;
+            color: root.data.verdict > 0 ? Theme.ok : root.data.verdict < 0 ? Theme.bad : Theme.text-faint;
+        }
+    }
+}
+
+export component AnalysisPage inherits Rectangle {
+    property <length> margin: max(32px, (Screen.width - 2100px) / 2);
+    property <length> chart: clamp(Screen.height - (Analysis.comparing ? 540px : 520px), 250px, 760px);
+    save := Menu {
+        plain: true;
+        entries: [
+            { id: "frames-csv", text: @tr("Frames to CSV…") },
+            { id: "summary-csv", text: @tr("Results to CSV…") },
+            { id: "json", text: @tr("Results to JSON…") },
+            { id: "json-frames", text: @tr("Results and frames to JSON…") },
+        ];
+        activated(id) => {
+            Analysis.export(id);
+        }
+    }
+    VerticalLayout {
+        x: 0;
+        y: 0;
+        width: root.width;
+        height: root.height;
+        visible: !Analysis.empty;
+        Scroll {
+            vertical-stretch: 1;
+            Rectangle {
+                height: 56px;
+                HorizontalLayout {
+                    x: root.margin - 10px;
+                    y: 10px;
+                    height: 40px;
+                    spacing: 6px;
+                    alignment: start;
+                    Pick {
+                        text: Analysis.main.name;
+                        letter: Analysis.comparing ? "A" : "";
+                        tint: Theme.s1;
+                        picked(key) => {
+                            Analysis.open(key);
+                        }
+                    }
+                    Pick {
+                        text: Analysis.comparing ? Analysis.other.name : @tr("Compare with…");
+                        letter: Analysis.comparing ? "B" : "";
+                        filled: Analysis.comparing;
+                        tint: Analysis.comparing ? Theme.s2 : Theme.line-strong;
+                        picked(key) => {
+                            Analysis.compare(key);
+                        }
+                    }
+                    if Analysis.comparing: VerticalLayout {
+                        alignment: center;
+                        IconButton {
+                            icon: Icons.x;
+                            tip: @tr("Stop comparing");
+                            clicked => {
+                                Analysis.compare(Analysis.other.key);
+                            }
+                        }
+                    }
+                }
+            }
+            HorizontalLayout {
+                padding-left: root.margin;
+                padding-right: root.margin;
+                padding-top: 6px;
+                height: Analysis.comparing ? 88px : 68px;
+                for m in Analysis.key-metrics: Result {
+                    data: m;
+                    horizontal-stretch: 1;
+                    preferred-width: 100px;
+                }
+            }
+            Rectangle {
+                height: root.chart + 28px;
+                Label {
+                    x: root.margin;
+                    y: 10px;
+                    text: Analysis.fps ? @tr("Frames per second") : @tr("Frame time, ms");
+                    strong: true;
+                }
+                HorizontalLayout {
+                    x: parent.width - root.margin - self.width;
+                    width: self.preferred-width;
+                    y: 0;
+                    Segments {
+                        options: [@tr("Frame time"), "FPS"];
+                        current: Analysis.fps ? 1 : 0;
+                        picked(i) => {
+                            Analysis.kind(i == 1);
+                        }
+                    }
+                }
+                FrameChart {
+                    x: root.margin - 44px;
+                    y: 36px;
+                    width: parent.width - 2 * root.margin + 45px;
+                    height: parent.height - 36px;
+                    background: transparent;
+                    axis: 44px;
+                }
+            }
+            Rectangle {
+                height: 56px;
+                Overview {
+                    x: root.margin;
+                    y: 8px;
+                    width: parent.width - 2 * root.margin;
+                    height: 36px;
+                    background: transparent;
+                }
+            }
+            // four groups of results side by side
+            HorizontalLayout {
+                padding-left: root.margin;
+                padding-right: root.margin;
+                padding-top: 20px;
+                spacing: 48px;
+                for g in [0, 1, 2, 3]: VerticalLayout {
+                    horizontal-stretch: 1;
+                    preferred-width: 200px;
+                    alignment: start;
+                    HorizontalLayout {
+                        height: 36px;
+                        spacing: 8px;
+                        Label {
+                            text: Analysis.metrics[g * 4].group + (g == 2 ? ", ms" : g == 1 ? ", FPS" : "");
+                            strong: true;
+                            horizontal-stretch: 1;
+                        }
+                        if Analysis.comparing: Label {
+                            text: "A";
+                            strong: true;
+                            color: Theme.s1;
+                            horizontal-alignment: right;
+                        }
+                        if Analysis.comparing: Label {
+                            width: 68px;
+                            text: "B";
+                            strong: true;
+                            color: Theme.s2;
+                            horizontal-alignment: right;
+                        }
+                    }
+                    for n in [0, 1, 2, 3]: VerticalLayout {
+                        LineH { }
+                        HorizontalLayout {
+                            height: 34px;
+                            spacing: 8px;
+                            property <Metric> m: Analysis.metrics[g * 4 + n];
+                            Label {
+                                text: m.label + (g == 3 && m.unit != "" ? ", " + m.unit : "");
+                                soft: true;
+                                horizontal-stretch: 1;
+                            }
+                            Label {
+                                text: m.value;
+                                strong: true;
+                                horizontal-alignment: right;
+                            }
+                            if Analysis.comparing: Label {
+                                width: 68px;
+                                text: m.other;
+                                color: Theme.s2;
+                                horizontal-alignment: right;
+                            }
+                        }
+                    }
+                }
+            }
+            HorizontalLayout {
+                padding-left: root.margin;
+                padding-right: root.margin;
+                padding-top: 36px;
+                padding-bottom: 40px;
+                spacing: 48px;
+                VerticalLayout {
+                    horizontal-stretch: 1;
+                    preferred-width: 200px;
+                    alignment: start;
+                    Label {
+                        height: 36px;
+                        text: @tr("Frame time distribution, ms (X axis is not linear)");
+                        strong: true;
+                    }
+                    SpreadChart {
+                        height: 220px;
+                        background: transparent;
+                    }
+                }
+                VerticalLayout {
+                    horizontal-stretch: 1;
+                    preferred-width: 200px;
+                    alignment: start;
+                    Label {
+                        height: 36px;
+                        text: @tr("Sensors");
+                        strong: true;
+                    }
+                    for s in Analysis.sensors: VerticalLayout {
+                        LineH { }
+                        HorizontalLayout {
+                            height: 52px;
+                            spacing: 16px;
+                            Label {
+                                width: 140px;
+                                text: s.name;
+                                soft: true;
+                            }
+                            SensorTrack {
+                                horizontal-stretch: 1;
+                                line: s.track;
+                                background: transparent;
+                            }
+                            Value {
+                                width: 90px;
+                                number: s.mean;
+                                unit: s.unit;
+                                weight: Theme.strong;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        BottomBar {
+            Label {
+                text: Analysis.marked ? @tr("Range ") + Analysis.mark-text : Analysis.range-text;
+            }
+            if Analysis.marked: Button {
+                text: Analysis.comparing ? @tr("Trim A to this") : @tr("Keep only this part");
+                primary: true;
+                clicked => {
+                    Analysis.trim(0);
+                }
+            }
+            if Analysis.marked && Analysis.comparing: Button {
+                text: @tr("Trim B to this");
+                clicked => {
+                    Analysis.trim(1);
+                }
+            }
+            if !Analysis.marked && !Analysis.empty && Analysis.main.trimmed: Button {
+                text: Analysis.comparing ? @tr("Restore the whole A") : @tr("Restore the whole recording");
+                clicked => {
+                    Analysis.untrim(0);
+                }
+            }
+            if !Analysis.marked && Analysis.comparing && Analysis.other.trimmed: Button {
+                text: @tr("Restore the whole B");
+                clicked => {
+                    Analysis.untrim(1);
+                }
+            }
+            if Analysis.marked: Button {
+                text: @tr("Zoom in");
+                clicked => {
+                    Analysis.zoom-mark();
+                }
+            }
+            if Analysis.marked || Analysis.end - Analysis.start < 0.999: Button {
+                text: @tr("Whole run");
+                flat: true;
+                clicked => {
+                    Analysis.whole-range();
+                }
+            }
+            Small {
+                horizontal-stretch: 1;
+                text: Analysis.note;
+                color: Theme.text-faint;
+                horizontal-alignment: center;
+            }
+            IconButton {
+                icon: Icons.export;
+                tip: @tr("Save results and frames…");
+                enabled: !Analysis.empty;
+                clicked => {
+                    save.show(self.absolute-position.x, self.absolute-position.y - 190px);
+                }
+            }
+            Switch {
+                text: (Analysis.comparing ? @tr("Stutters A") : @tr("Stutters")) + " (\{Analysis.spike-count})";
+                checked <=> Analysis.show-spikes;
+            }
+        }
+    }
+    if Analysis.empty: Label {
+        text: @tr("No runs yet. Add .gobench or MangoHud .csv files, or record a game.");
+        soft: true;
+    }
+}

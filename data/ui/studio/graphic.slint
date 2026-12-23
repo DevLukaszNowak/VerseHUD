@@ -1,0 +1,243 @@
+// Graphics: parts, the sheet, live previews of four proportions, settings.
+import { Theme, Icons, Screen, Label, Small, LineH, LineV } from "@gameopt-ui/base.slint";
+import { IconButton, Button, Select } from "@gameopt-ui/controls.slint";
+import { Scroll, Section, Splitter, FormRow } from "@gameopt-ui/panes.slint";
+import { Sheet } from "@performance/sheet.slint";
+import { Graphic, Analysis, Space, Part } from "@performance/state.slint";
+import { GraphicTexts, GraphicColors, GraphicChart, GraphicStats, GraphicTemplates } from "@performance/graphic-forms.slint";
+import { DockTabs } from "parts.slint";
+
+component PartRow inherits Rectangle {
+    in property <Part> data;
+    property <bool> chosen: Graphic.chosen == root.data.id;
+    height: Theme.row;
+    background: root.chosen ? Theme.selected : hit.has-hover ? Theme.hover : transparent;
+    hit := TouchArea {
+        clicked => {
+            Graphic.chosen = root.data.id;
+        }
+    }
+    HorizontalLayout {
+        padding-left: 10px;
+        padding-right: 6px;
+        spacing: 7px;
+        VerticalLayout {
+            alignment: center;
+            Image {
+                width: 14px;
+                height: 14px;
+                source: root.data.id == "title" ? Icons.text-t : root.data.id == "logo" ? Icons.image : root.data.id == "bars" ? Icons.chart-bar-horizontal : root.data.id == "chart" ? Icons.chart-line : root.data.id == "table" ? Icons.table : root.data.id == "hardware" ? Icons.cpu : Icons.text-aa;
+                colorize: root.data.on ? Theme.text-soft : Theme.text-off;
+            }
+        }
+        Label {
+            horizontal-stretch: 1;
+            text: root.data.name;
+            color: root.data.on ? (root.chosen ? Theme.selected-text : Theme.text) : Theme.text-off;
+        }
+        VerticalLayout {
+            alignment: center;
+            IconButton {
+                size: 22px;
+                icon-size: 14px;
+                quiet: true;
+                icon: root.data.on ? Icons.eye : Icons.eye-slash;
+                tip: root.data.on ? @tr("Hide") : @tr("Show");
+                clicked => {
+                    Graphic.toggle(root.data.id);
+                }
+            }
+        }
+    }
+}
+
+export component GraphicPage inherits HorizontalLayout {
+    property <length> small-left: Screen.width < 1400px ? min(Space.parts, 210px) : Space.parts;
+    property <length> small-right: Screen.width < 1400px ? min(Space.output, 310px) : Space.output;
+    property <length> strip: Screen.height > 820px ? Space.strip : min(Space.strip, 110px);
+    if Space.left: Rectangle {
+        width: root.small-left;
+        background: Theme.panel;
+        VerticalLayout {
+            alignment: start;
+            DockTabs {
+                tabs: [@tr("Parts of the graphic")];
+            }
+            LineH { }
+            for p in Graphic.parts: PartRow {
+                data: p;
+            }
+            HorizontalLayout {
+                padding: 10px;
+                Small {
+                    text: @tr("Drag a part on the picture to move it, the corner to resize it.");
+                    wrap: word-wrap;
+                    overflow: clip;
+                    color: Theme.text-faint;
+                }
+            }
+            Rectangle {
+                height: 10px;
+            }
+            LineH { }
+            DockTabs {
+                tabs: [@tr("Data")];
+            }
+            LineH { }
+            for r[i] in [Analysis.main, Analysis.other]: HorizontalLayout {
+                visible: !Analysis.empty && (i == 0 || Analysis.comparing);
+                height: 2 * Theme.size + 16px;
+                padding-left: 10px;
+                padding-right: 10px;
+                spacing: 9px;
+                VerticalLayout {
+                    alignment: center;
+                    Rectangle {
+                        width: 10px;
+                        height: 10px;
+                        background: Graphic.pair-inks[i];
+                        border-width: 1px;
+                        border-color: Theme.line-strong;
+                    }
+                }
+                Label {
+                    width: 10px;
+                    text: i == 0 ? "A" : "B";
+                    strong: true;
+                }
+                VerticalLayout {
+                    alignment: center;
+                    horizontal-stretch: 1;
+                    Label {
+                        text: r.short;
+                    }
+                    Small {
+                        text: (r.tag == "" ? "" : r.tag + ", ") + r.average + " FPS";
+                        color: Theme.text-faint;
+                    }
+                }
+            }
+        }
+    }
+    if Space.left: Splitter {
+        size <=> Space.parts;
+        maximum: 440px;
+    }
+    VerticalLayout {
+        horizontal-stretch: 1;
+        Sheet {
+            vertical-stretch: 1;
+            margin: 20px;
+        }
+        Splitter {
+            flat: true;
+            flip: true;
+            size <=> Space.strip;
+            minimum: 80px;
+            maximum: 300px;
+        }
+        Rectangle {
+            height: root.strip;
+            background: Theme.panel;
+            HorizontalLayout {
+                padding: 10px;
+                spacing: 6px;
+                alignment: center;
+                for f[i] in Graphic.formats: Rectangle {
+                    property <length> tall: root.strip - 56px;
+                    property <length> shown-h: f.ratio >= 1 ? min(self.tall, 200px / f.ratio) : self.tall;
+                    width: max(96px, self.shown-h * f.ratio + 16px);
+                    background: i == Graphic.shape ? Theme.selected : hit.has-hover ? Theme.hover : transparent;
+                    border-radius: Theme.radius;
+                    Rectangle {
+                        y: 6px + (parent.tall - parent.shown-h) / 2;
+                        width: parent.shown-h * f.ratio;
+                        height: parent.shown-h;
+                        background: Graphic.papers[Graphic.scheme];
+                        Image {
+                            width: 100%;
+                            height: 100%;
+                            source: f.picture;
+                        }
+                        Rectangle {
+                            border-width: 1px;
+                            border-color: i == Graphic.shape ? Theme.accent : Theme.line-strong;
+                        }
+                    }
+                    Text {
+                        y: parent.height - 27px;
+                        text: f.name + "  " + f.detail;
+                        font-size: Theme.size-small;
+                        color: i == Graphic.shape ? Theme.text : Theme.text-soft;
+                    }
+                    hit := TouchArea {
+                        clicked => {
+                            Graphic.shape = i;
+                            Graphic.changed();
+                        }
+                    }
+                }
+            }
+        }
+    }
+    if Space.right: Splitter {
+        size <=> Space.output;
+        flip: true;
+        minimum: 264px;
+        maximum: 520px;
+    }
+    if Space.right: Rectangle {
+        width: root.small-right;
+        background: Theme.panel;
+        VerticalLayout {
+            DockTabs {
+                tabs: [@tr("Properties")];
+            }
+            LineH { }
+            Scroll {
+                vertical-stretch: 1;
+                Section {
+                    title: @tr("Texts");
+                    GraphicTexts { }
+                }
+                Section {
+                    title: @tr("Colours");
+                    GraphicColors { }
+                }
+                Section {
+                    title: @tr("Chart");
+                    GraphicChart { }
+                }
+                Section {
+                    title: @tr("Statistics in the table");
+                    GraphicStats { }
+                }
+                Section {
+                    title: @tr("My templates");
+                    GraphicTemplates { }
+                }
+                Section {
+                    title: @tr("File");
+                    FormRow {
+                        text: @tr("Size");
+                        Select {
+                            options: Graphic.sizes;
+                            current: Graphic.size;
+                            picked(i) => {
+                                Graphic.size = i;
+                                Graphic.changed();
+                            }
+                        }
+                    }
+                    if Graphic.weight != "": FormRow {
+                        text: @tr("Saved");
+                        Label {
+                            text: Graphic.weight;
+                            height: Theme.field-height;
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

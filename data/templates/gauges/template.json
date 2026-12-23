@@ -1,0 +1,42 @@
+{
+ "name": {
+  "en": "Gauges",
+  "pl": "Zegary"
+ },
+ "about": {
+  "en": "FPS and load on circular gauges along the bottom edge.",
+  "pl": "FPS i obciążenie na okrągłych zegarach przy dolnej krawędzi."
+ },
+ "metrics": [
+  {
+   "key": "fps",
+   "nodes": [
+    "fps"
+   ]
+  },
+  {
+   "key": "gpu.load",
+   "nodes": [
+    "gpu-load"
+   ]
+  },
+  {
+   "key": "cpu.load",
+   "nodes": [
+    "cpu-load"
+   ]
+  },
+  {
+   "key": "gpu.vram_used_bytes",
+   "nodes": [
+    "gpu-vram-used-bytes"
+   ]
+  },
+  {
+   "key": "gpu.temperature_c",
+   "nodes": [
+    "gpu-temperature-c"
+   ]
+  }
+ ]
+}

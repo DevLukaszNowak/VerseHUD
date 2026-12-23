@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="172" height="48" viewBox="0 0 172 48" role="img" aria-label="Website">
+ <rect width="171" height="47" x=".5" y=".5" rx="5" fill="#222327" stroke="#575a64"/>
+ <path transform="translate(21 12)" fill="none" stroke="#f2b75c" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M2 12a10 10 0 1 1 20 0 10 10 0 1 1-20 0M2 12h20M12 2q-9 10 0 20 9-10 0-20"/>
+ <text x="102" y="30" text-anchor="middle" fill="#ededf0" font-family="Arial,sans-serif" font-weight="bold" font-size="17">Website</text>
+</svg>

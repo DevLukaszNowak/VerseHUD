@@ -1,0 +1,1538 @@
+{
+  "format": "gop-composition",
+  "version": [
+    1,
+    0
+  ],
+  "use": "hud",
+  "canvas": {
+    "size": [
+      1920,
+      1080
+    ],
+    "scaling": "height"
+  },
+  "tokens": {
+    "accent": "#FFB36B",
+    "ink": "#10141CF2",
+    "text": "#F9FAFC",
+    "soft": "#C2CBD8",
+    "ok": "#A5D479",
+    "warn": "#FFB744",
+    "bad": "#FF7264"
+  },
+  "nodes": [
+    {
+      "id": "main",
+      "name": "Compact strip",
+      "type": "container",
+      "direction": "row",
+      "nodes": [
+        {
+          "id": "fps",
+          "name": "Frames per second",
+          "type": "container",
+          "direction": "column",
+          "nodes": [
+            {
+              "id": "fps-label",
+              "name": "Label",
+              "type": "text",
+              "size": [
+                60,
+                10
+              ],
+              "text": "FPS",
+              "color": "$accent",
+              "weight": 600,
+              "align": "center",
+              "fit": "shrink"
+            },
+            {
+              "id": "fps-value",
+              "name": "Value",
+              "type": "text",
+              "size": [
+                60,
+                20
+              ],
+              "color": "$accent",
+              "weight": 700,
+              "align": "center",
+              "fit": "shrink",
+              "bind": {
+                "text": {
+                  "key": "fps",
+                  "missing": "–"
+                }
+              },
+              "rules": [
+                {
+                  "when": {
+                    "key": "fps",
+                    "op": "<",
+                    "value": 60,
+                    "hysteresis": 3,
+                    "for_ms": 300,
+                    "release_ms": 500
+                  },
+                  "set": {
+                    "color": "$warn"
+                  },
+                  "priority": 1
+                },
+                {
+                  "when": {
+                    "key": "fps",
+                    "op": "<",
+                    "value": 30,
+                    "hysteresis": 3,
+                    "for_ms": 300,
+                    "release_ms": 500
+                  },
+                  "set": {
+                    "color": "$bad"
+                  },
+                  "priority": 2
+                }
+              ]
+            }
+          ],
+          "gap": 7,
+          "align": "center",
+          "padding": [
+            0,
+            0
+          ],
+          "grow": 1
+        },
+        {
+          "id": "time",
+          "name": "Frame time",
+          "type": "container",
+          "direction": "column",
+          "nodes": [
+            {
+              "id": "time-label",
+              "name": "Label",
+              "type": "text",
+              "size": [
+                70,
+                10
+              ],
+              "text": "FRAME",
+              "color": "$soft",
+              "weight": 600,
+              "align": "center",
+              "fit": "shrink"
+            },
+            {
+              "id": "time-value",
+              "name": "Value",
+              "type": "text",
+              "size": [
+                70,
+                16
+              ],
+              "color": "$text",
+              "weight": 700,
+              "align": "center",
+              "fit": "shrink",
+              "bind": {
+                "text": {
+                  "key": "frametime_ms",
+                  "suffix": " ms",
+                  "decimals": 1,
+                  "missing": "–"
+                }
+              }
+            }
+          ],
+          "gap": 7,
+          "align": "center",
+          "padding": [
+            0,
+            0
+          ],
+          "grow": 1
+        },
+        {
+          "id": "low-one",
+          "name": "1% low frame rate",
+          "type": "container",
+          "direction": "column",
+          "nodes": [
+            {
+              "id": "low-one-label",
+              "name": "Label",
+              "type": "text",
+              "size": [
+                59,
+                10
+              ],
+              "text": "1% LOW",
+              "color": "$soft",
+              "weight": 600,
+              "align": "center",
+              "fit": "shrink"
+            },
+            {
+              "id": "low-one-value",
+              "name": "Value",
+              "type": "text",
+              "size": [
+                59,
+                16
+              ],
+              "color": "$text",
+              "weight": 700,
+              "align": "center",
+              "fit": "shrink",
+              "bind": {
+                "text": {
+                  "key": "low1_avg_fps",
+                  "missing": "–"
+                }
+              }
+            }
+          ],
+          "gap": 7,
+          "align": "center",
+          "padding": [
+            0,
+            0
+          ],
+          "grow": 1
+        },
+        {
+          "id": "average",
+          "name": "Average frame rate",
+          "type": "container",
+          "direction": "column",
+          "nodes": [
+            {
+              "id": "average-label",
+              "name": "Label",
+              "type": "text",
+              "size": [
+                58,
+                10
+              ],
+              "text": "AVG",
+              "color": "$soft",
+              "weight": 600,
+              "align": "center",
+              "fit": "shrink"
+            },
+            {
+              "id": "average-value",
+              "name": "Value",
+              "type": "text",
+              "size": [
+                58,
+                16
+              ],
+              "color": "$text",
+              "weight": 700,
+              "align": "center",
+              "fit": "shrink",
+              "bind": {
+                "text": {
+                  "key": "avg_fps",
+                  "missing": "–"
+                }
+              }
+            }
+          ],
+          "gap": 7,
+          "align": "center",
+          "padding": [
+            0,
+            0
+          ],
+          "grow": 1,
+          "visible": false
+        },
+        {
+          "id": "low-point-one",
+          "name": "0.1% low frame rate",
+          "type": "container",
+          "direction": "column",
+          "nodes": [
+            {
+              "id": "low-point-one-label",
+              "name": "Label",
+              "type": "text",
+              "size": [
+                66,
+                10
+              ],
+              "text": "0.1% LOW",
+              "color": "$soft",
+              "weight": 600,
+              "align": "center",
+              "fit": "shrink"
+            },
+            {
+              "id": "low-point-one-value",
+              "name": "Value",
+              "type": "text",
+              "size": [
+                66,
+                16
+              ],
+              "color": "$text",
+              "weight": 700,
+              "align": "center",
+              "fit": "shrink",
+              "bind": {
+                "text": {
+                  "key": "low01_avg_fps",
+                  "missing": "–"
+                }
+              }
+            }
+          ],
+          "gap": 7,
+          "align": "center",
+          "padding": [
+            0,
+            0
+          ],
+          "grow": 1,
+          "visible": false
+        },
+        {
+          "id": "gpu",
+          "name": "GPU load",
+          "type": "container",
+          "direction": "column",
+          "nodes": [
+            {
+              "id": "gpu-label",
+              "name": "Label",
+              "type": "text",
+              "size": [
+                52,
+                10
+              ],
+              "text": "GPU",
+              "color": "$soft",
+              "weight": 600,
+              "align": "center",
+              "fit": "shrink"
+            },
+            {
+              "id": "gpu-value",
+              "name": "Value",
+              "type": "text",
+              "size": [
+                52,
+                16
+              ],
+              "color": "$text",
+              "weight": 700,
+              "align": "center",
+              "fit": "shrink",
+              "bind": {
+                "text": {
+                  "key": "gpu.load",
+                  "suffix": "%",
+                  "missing": "–"
+                }
+              }
+            }
+          ],
+          "gap": 7,
+          "align": "center",
+          "padding": [
+            0,
+            0
+          ],
+          "grow": 1
+        },
+        {
+          "id": "gpu-temp",
+          "name": "GPU temperature",
+          "type": "container",
+          "direction": "column",
+          "nodes": [
+            {
+              "id": "gpu-temp-label",
+              "name": "Label",
+              "type": "text",
+              "size": [
+                66,
+                10
+              ],
+              "text": "GPU TEMP",
+              "color": "$soft",
+              "weight": 600,
+              "align": "center",
+              "fit": "shrink"
+            },
+            {
+              "id": "gpu-temp-value",
+              "name": "Value",
+              "type": "text",
+              "size": [
+                66,
+                16
+              ],
+              "color": "$text",
+              "weight": 700,
+              "align": "center",
+              "fit": "shrink",
+              "bind": {
+                "text": {
+                  "key": "gpu.temperature_c",
+                  "suffix": "°C",
+                  "missing": "–"
+                }
+              },
+              "rules": [
+                {
+                  "when": {
+                    "key": "gpu.temperature_c",
+                    "op": ">=",
+                    "value": 80,
+                    "hysteresis": 3,
+                    "for_ms": 300,
+                    "release_ms": 500
+                  },
+                  "set": {
+                    "color": "$warn"
+                  },
+                  "priority": 1
+                },
+                {
+                  "when": {
+                    "key": "gpu.temperature_c",
+                    "op": ">=",
+                    "value": 90,
+                    "hysteresis": 3,
+                    "for_ms": 300,
+                    "release_ms": 500
+                  },
+                  "set": {
+                    "color": "$bad"
+                  },
+                  "priority": 2
+                }
+              ]
+            }
+          ],
+          "gap": 7,
+          "align": "center",
+          "padding": [
+            0,
+            0
+          ],
+          "grow": 1
+        },
+        {
+          "id": "cpu",
+          "name": "CPU load",
+          "type": "container",
+          "direction": "column",
+          "nodes": [
+            {
+              "id": "cpu-label",
+              "name": "Label",
+              "type": "text",
+              "size": [
+                52,
+                10
+              ],
+              "text": "CPU",
+              "color": "$soft",
+              "weight": 600,
+              "align": "center",
+              "fit": "shrink"
+            },
+            {
+              "id": "cpu-value",
+              "name": "Value",
+              "type": "text",
+              "size": [
+                52,
+                16
+              ],
+              "color": "$text",
+              "weight": 700,
+              "align": "center",
+              "fit": "shrink",
+              "bind": {
+                "text": {
+                  "key": "cpu.load",
+                  "suffix": "%",
+                  "missing": "–"
+                }
+              }
+            }
+          ],
+          "gap": 7,
+          "align": "center",
+          "padding": [
+            0,
+            0
+          ],
+          "grow": 1
+        },
+        {
+          "id": "cpu-temp",
+          "name": "CPU temperature",
+          "type": "container",
+          "direction": "column",
+          "nodes": [
+            {
+              "id": "cpu-temp-label",
+              "name": "Label",
+              "type": "text",
+              "size": [
+                66,
+                10
+              ],
+              "text": "CPU TEMP",
+              "color": "$soft",
+              "weight": 600,
+              "align": "center",
+              "fit": "shrink"
+            },
+            {
+              "id": "cpu-temp-value",
+              "name": "Value",
+              "type": "text",
+              "size": [
+                66,
+                16
+              ],
+              "color": "$text",
+              "weight": 700,
+              "align": "center",
+              "fit": "shrink",
+              "bind": {
+                "text": {
+                  "key": "cpu.temperature_c",
+                  "suffix": "°C",
+                  "missing": "–"
+                }
+              },
+              "rules": [
+                {
+                  "when": {
+                    "key": "cpu.temperature_c",
+                    "op": ">=",
+                    "value": 85,
+                    "hysteresis": 3,
+                    "for_ms": 300,
+                    "release_ms": 500
+                  },
+                  "set": {
+                    "color": "$warn"
+                  },
+                  "priority": 1
+                },
+                {
+                  "when": {
+                    "key": "cpu.temperature_c",
+                    "op": ">=",
+                    "value": 95,
+                    "hysteresis": 3,
+                    "for_ms": 300,
+                    "release_ms": 500
+                  },
+                  "set": {
+                    "color": "$bad"
+                  },
+                  "priority": 2
+                }
+              ]
+            }
+          ],
+          "gap": 7,
+          "align": "center",
+          "padding": [
+            0,
+            0
+          ],
+          "grow": 1
+        },
+        {
+          "id": "vram",
+          "name": "Video memory used",
+          "type": "container",
+          "direction": "column",
+          "nodes": [
+            {
+              "id": "vram-label",
+              "name": "Label",
+              "type": "text",
+              "size": [
+                72,
+                10
+              ],
+              "text": "VRAM",
+              "color": "$soft",
+              "weight": 600,
+              "align": "center",
+              "fit": "shrink"
+            },
+            {
+              "id": "vram-value",
+              "name": "Value",
+              "type": "text",
+              "size": [
+                72,
+                16
+              ],
+              "color": "$text",
+              "weight": 700,
+              "align": "center",
+              "fit": "shrink",
+              "bind": {
+                "text": {
+                  "key": "gpu.vram_used_bytes",
+                  "suffix": " GiB",
+                  "decimals": 1,
+                  "scale": 9.313225746154785e-10,
+                  "missing": "–"
+                }
+              },
+              "rules": [
+                {
+                  "when": {
+                    "all": [
+                      {
+                        "key": "gpu.vram_total_bytes",
+                        "op": ">=",
+                        "value": 1664299827
+                      },
+                      {
+                        "key": "gpu.vram_total_bytes",
+                        "op": "<=",
+                        "value": 2254857830
+                      },
+                      {
+                        "key": "gpu.vram_used_bytes",
+                        "op": ">=",
+                        "value": 1889785610,
+                        "hysteresis": 64424509
+                      }
+                    ]
+                  },
+                  "set": {
+                    "color": "$warn"
+                  },
+                  "priority": 1
+                },
+                {
+                  "when": {
+                    "all": [
+                      {
+                        "key": "gpu.vram_total_bytes",
+                        "op": ">=",
+                        "value": 1664299827
+                      },
+                      {
+                        "key": "gpu.vram_total_bytes",
+                        "op": "<=",
+                        "value": 2254857830
+                      },
+                      {
+                        "key": "gpu.vram_used_bytes",
+                        "op": ">=",
+                        "value": 2061584302,
+                        "hysteresis": 64424509
+                      }
+                    ]
+                  },
+                  "set": {
+                    "color": "$bad"
+                  },
+                  "priority": 2
+                },
+                {
+                  "when": {
+                    "all": [
+                      {
+                        "key": "gpu.vram_total_bytes",
+                        "op": ">=",
+                        "value": 2738041651
+                      },
+                      {
+                        "key": "gpu.vram_total_bytes",
+                        "op": "<=",
+                        "value": 3328599654
+                      },
+                      {
+                        "key": "gpu.vram_used_bytes",
+                        "op": ">=",
+                        "value": 2834678415,
+                        "hysteresis": 96636764
+                      }
+                    ]
+                  },
+                  "set": {
+                    "color": "$warn"
+                  },
+                  "priority": 1
+                },
+                {
+                  "when": {
+                    "all": [
+                      {
+                        "key": "gpu.vram_total_bytes",
+                        "op": ">=",
+                        "value": 2738041651
+                      },
+                      {
+                        "key": "gpu.vram_total_bytes",
+                        "op": "<=",
+                        "value": 3328599654
+                      },
+                      {
+                        "key": "gpu.vram_used_bytes",
+                        "op": ">=",
+                        "value": 3092376453,
+                        "hysteresis": 96636764
+                      }
+                    ]
+                  },
+                  "set": {
+                    "color": "$bad"
+                  },
+                  "priority": 2
+                },
+                {
+                  "when": {
+                    "all": [
+                      {
+                        "key": "gpu.vram_total_bytes",
+                        "op": ">=",
+                        "value": 3811783475
+                      },
+                      {
+                        "key": "gpu.vram_total_bytes",
+                        "op": "<=",
+                        "value": 4402341478
+                      },
+                      {
+                        "key": "gpu.vram_used_bytes",
+                        "op": ">=",
+                        "value": 3779571220,
+                        "hysteresis": 128849019
+                      }
+                    ]
+                  },
+                  "set": {
+                    "color": "$warn"
+                  },
+                  "priority": 1
+                },
+                {
+                  "when": {
+                    "all": [
+                      {
+                        "key": "gpu.vram_total_bytes",
+                        "op": ">=",
+                        "value": 3811783475
+                      },
+                      {
+                        "key": "gpu.vram_total_bytes",
+                        "op": "<=",
+                        "value": 4402341478
+                      },
+                      {
+                        "key": "gpu.vram_used_bytes",
+                        "op": ">=",
+                        "value": 4123168604,
+                        "hysteresis": 128849019
+                      }
+                    ]
+                  },
+                  "set": {
+                    "color": "$bad"
+                  },
+                  "priority": 2
+                },
+                {
+                  "when": {
+                    "all": [
+                      {
+                        "key": "gpu.vram_total_bytes",
+                        "op": ">=",
+                        "value": 5959267123
+                      },
+                      {
+                        "key": "gpu.vram_total_bytes",
+                        "op": "<=",
+                        "value": 6549825126
+                      },
+                      {
+                        "key": "gpu.vram_used_bytes",
+                        "op": ">=",
+                        "value": 5669356831,
+                        "hysteresis": 193273528
+                      }
+                    ]
+                  },
+                  "set": {
+                    "color": "$warn"
+                  },
+                  "priority": 1
+                },
+                {
+                  "when": {
+                    "all": [
+                      {
+                        "key": "gpu.vram_total_bytes",
+                        "op": ">=",
+                        "value": 5959267123
+                      },
+                      {
+                        "key": "gpu.vram_total_bytes",
+                        "op": "<=",
+                        "value": 6549825126
+                      },
+                      {
+                        "key": "gpu.vram_used_bytes",
+                        "op": ">=",
+                        "value": 6184752906,
+                        "hysteresis": 193273528
+                      }
+                    ]
+                  },
+                  "set": {
+                    "color": "$bad"
+                  },
+                  "priority": 2
+                },
+                {
+                  "when": {
+                    "all": [
+                      {
+                        "key": "gpu.vram_total_bytes",
+                        "op": ">=",
+                        "value": 8106750771
+                      },
+                      {
+                        "key": "gpu.vram_total_bytes",
+                        "op": "<=",
+                        "value": 8697308774
+                      },
+                      {
+                        "key": "gpu.vram_used_bytes",
+                        "op": ">=",
+                        "value": 7559142441,
+                        "hysteresis": 257698038
+                      }
+                    ]
+                  },
+                  "set": {
+                    "color": "$warn"
+                  },
+                  "priority": 1
+                },
+                {
+                  "when": {
+                    "all": [
+                      {
+                        "key": "gpu.vram_total_bytes",
+                        "op": ">=",
+                        "value": 8106750771
+                      },
+                      {
+                        "key": "gpu.vram_total_bytes",
+                        "op": "<=",
+                        "value": 8697308774
+                      },
+                      {
+                        "key": "gpu.vram_used_bytes",
+                        "op": ">=",
+                        "value": 8246337208,
+                        "hysteresis": 257698038
+                      }
+                    ]
+                  },
+                  "set": {
+                    "color": "$bad"
+                  },
+                  "priority": 2
+                },
+                {
+                  "when": {
+                    "all": [
+                      {
+                        "key": "gpu.vram_total_bytes",
+                        "op": ">=",
+                        "value": 10254234419
+                      },
+                      {
+                        "key": "gpu.vram_total_bytes",
+                        "op": "<=",
+                        "value": 10844792422
+                      },
+                      {
+                        "key": "gpu.vram_used_bytes",
+                        "op": ">=",
+                        "value": 9448928051,
+                        "hysteresis": 322122547
+                      }
+                    ]
+                  },
+                  "set": {
+                    "color": "$warn"
+                  },
+                  "priority": 1
+                },
+                {
+                  "when": {
+                    "all": [
+                      {
+                        "key": "gpu.vram_total_bytes",
+                        "op": ">=",
+                        "value": 10254234419
+                      },
+                      {
+                        "key": "gpu.vram_total_bytes",
+                        "op": "<=",
+                        "value": 10844792422
+                      },
+                      {
+                        "key": "gpu.vram_used_bytes",
+                        "op": ">=",
+                        "value": 10307921510,
+                        "hysteresis": 322122547
+                      }
+                    ]
+                  },
+                  "set": {
+                    "color": "$bad"
+                  },
+                  "priority": 2
+                },
+                {
+                  "when": {
+                    "all": [
+                      {
+                        "key": "gpu.vram_total_bytes",
+                        "op": ">=",
+                        "value": 12401718067
+                      },
+                      {
+                        "key": "gpu.vram_total_bytes",
+                        "op": "<=",
+                        "value": 12992276070
+                      },
+                      {
+                        "key": "gpu.vram_used_bytes",
+                        "op": ">=",
+                        "value": 11338713661,
+                        "hysteresis": 386547057
+                      }
+                    ]
+                  },
+                  "set": {
+                    "color": "$warn"
+                  },
+                  "priority": 1
+                },
+                {
+                  "when": {
+                    "all": [
+                      {
+                        "key": "gpu.vram_total_bytes",
+                        "op": ">=",
+                        "value": 12401718067
+                      },
+                      {
+                        "key": "gpu.vram_total_bytes",
+                        "op": "<=",
+                        "value": 12992276070
+                      },
+                      {
+                        "key": "gpu.vram_used_bytes",
+                        "op": ">=",
+                        "value": 12369505812,
+                        "hysteresis": 386547057
+                      }
+                    ]
+                  },
+                  "set": {
+                    "color": "$bad"
+                  },
+                  "priority": 2
+                },
+                {
+                  "when": {
+                    "all": [
+                      {
+                        "key": "gpu.vram_total_bytes",
+                        "op": ">=",
+                        "value": 16696685363
+                      },
+                      {
+                        "key": "gpu.vram_total_bytes",
+                        "op": "<=",
+                        "value": 17287243366
+                      },
+                      {
+                        "key": "gpu.vram_used_bytes",
+                        "op": ">=",
+                        "value": 15118284882,
+                        "hysteresis": 515396076
+                      }
+                    ]
+                  },
+                  "set": {
+                    "color": "$warn"
+                  },
+                  "priority": 1
+                },
+                {
+                  "when": {
+                    "all": [
+                      {
+                        "key": "gpu.vram_total_bytes",
+                        "op": ">=",
+                        "value": 16696685363
+                      },
+                      {
+                        "key": "gpu.vram_total_bytes",
+                        "op": "<=",
+                        "value": 17287243366
+                      },
+                      {
+                        "key": "gpu.vram_used_bytes",
+                        "op": ">=",
+                        "value": 16492674417,
+                        "hysteresis": 515396076
+                      }
+                    ]
+                  },
+                  "set": {
+                    "color": "$bad"
+                  },
+                  "priority": 2
+                },
+                {
+                  "when": {
+                    "all": [
+                      {
+                        "key": "gpu.vram_total_bytes",
+                        "op": ">=",
+                        "value": 20991652659
+                      },
+                      {
+                        "key": "gpu.vram_total_bytes",
+                        "op": "<=",
+                        "value": 21582210662
+                      },
+                      {
+                        "key": "gpu.vram_used_bytes",
+                        "op": ">=",
+                        "value": 18897856102,
+                        "hysteresis": 644245094
+                      }
+                    ]
+                  },
+                  "set": {
+                    "color": "$warn"
+                  },
+                  "priority": 1
+                },
+                {
+                  "when": {
+                    "all": [
+                      {
+                        "key": "gpu.vram_total_bytes",
+                        "op": ">=",
+                        "value": 20991652659
+                      },
+                      {
+                        "key": "gpu.vram_total_bytes",
+                        "op": "<=",
+                        "value": 21582210662
+                      },
+                      {
+                        "key": "gpu.vram_used_bytes",
+                        "op": ">=",
+                        "value": 20615843021,
+                        "hysteresis": 644245094
+                      }
+                    ]
+                  },
+                  "set": {
+                    "color": "$bad"
+                  },
+                  "priority": 2
+                },
+                {
+                  "when": {
+                    "all": [
+                      {
+                        "key": "gpu.vram_total_bytes",
+                        "op": ">=",
+                        "value": 25286619955
+                      },
+                      {
+                        "key": "gpu.vram_total_bytes",
+                        "op": "<=",
+                        "value": 25877177958
+                      },
+                      {
+                        "key": "gpu.vram_used_bytes",
+                        "op": ">=",
+                        "value": 22677427323,
+                        "hysteresis": 773094113
+                      }
+                    ]
+                  },
+                  "set": {
+                    "color": "$warn"
+                  },
+                  "priority": 1
+                },
+                {
+                  "when": {
+                    "all": [
+                      {
+                        "key": "gpu.vram_total_bytes",
+                        "op": ">=",
+                        "value": 25286619955
+                      },
+                      {
+                        "key": "gpu.vram_total_bytes",
+                        "op": "<=",
+                        "value": 25877177958
+                      },
+                      {
+                        "key": "gpu.vram_used_bytes",
+                        "op": ">=",
+                        "value": 24739011625,
+                        "hysteresis": 773094113
+                      }
+                    ]
+                  },
+                  "set": {
+                    "color": "$bad"
+                  },
+                  "priority": 2
+                },
+                {
+                  "when": {
+                    "all": [
+                      {
+                        "key": "gpu.vram_total_bytes",
+                        "op": ">=",
+                        "value": 33876554547
+                      },
+                      {
+                        "key": "gpu.vram_total_bytes",
+                        "op": "<=",
+                        "value": 34467112550
+                      },
+                      {
+                        "key": "gpu.vram_used_bytes",
+                        "op": ">=",
+                        "value": 30236569764,
+                        "hysteresis": 1030792151
+                      }
+                    ]
+                  },
+                  "set": {
+                    "color": "$warn"
+                  },
+                  "priority": 1
+                },
+                {
+                  "when": {
+                    "all": [
+                      {
+                        "key": "gpu.vram_total_bytes",
+                        "op": ">=",
+                        "value": 33876554547
+                      },
+                      {
+                        "key": "gpu.vram_total_bytes",
+                        "op": "<=",
+                        "value": 34467112550
+                      },
+                      {
+                        "key": "gpu.vram_used_bytes",
+                        "op": ">=",
+                        "value": 32985348833,
+                        "hysteresis": 1030792151
+                      }
+                    ]
+                  },
+                  "set": {
+                    "color": "$bad"
+                  },
+                  "priority": 2
+                },
+                {
+                  "when": {
+                    "all": [
+                      {
+                        "key": "gpu.vram_total_bytes",
+                        "op": ">=",
+                        "value": 51056423731
+                      },
+                      {
+                        "key": "gpu.vram_total_bytes",
+                        "op": "<=",
+                        "value": 51646981734
+                      },
+                      {
+                        "key": "gpu.vram_used_bytes",
+                        "op": ">=",
+                        "value": 45354854646,
+                        "hysteresis": 1546188227
+                      }
+                    ]
+                  },
+                  "set": {
+                    "color": "$warn"
+                  },
+                  "priority": 1
+                },
+                {
+                  "when": {
+                    "all": [
+                      {
+                        "key": "gpu.vram_total_bytes",
+                        "op": ">=",
+                        "value": 51056423731
+                      },
+                      {
+                        "key": "gpu.vram_total_bytes",
+                        "op": "<=",
+                        "value": 51646981734
+                      },
+                      {
+                        "key": "gpu.vram_used_bytes",
+                        "op": ">=",
+                        "value": 49478023250,
+                        "hysteresis": 1546188227
+                      }
+                    ]
+                  },
+                  "set": {
+                    "color": "$bad"
+                  },
+                  "priority": 2
+                },
+                {
+                  "when": {
+                    "all": [
+                      {
+                        "key": "gpu.vram_total_bytes",
+                        "op": ">=",
+                        "value": 68236292915
+                      },
+                      {
+                        "key": "gpu.vram_total_bytes",
+                        "op": "<=",
+                        "value": 68826850918
+                      },
+                      {
+                        "key": "gpu.vram_used_bytes",
+                        "op": ">=",
+                        "value": 60473139528,
+                        "hysteresis": 2061584302
+                      }
+                    ]
+                  },
+                  "set": {
+                    "color": "$warn"
+                  },
+                  "priority": 1
+                },
+                {
+                  "when": {
+                    "all": [
+                      {
+                        "key": "gpu.vram_total_bytes",
+                        "op": ">=",
+                        "value": 68236292915
+                      },
+                      {
+                        "key": "gpu.vram_total_bytes",
+                        "op": "<=",
+                        "value": 68826850918
+                      },
+                      {
+                        "key": "gpu.vram_used_bytes",
+                        "op": ">=",
+                        "value": 65970697667,
+                        "hysteresis": 2061584302
+                      }
+                    ]
+                  },
+                  "set": {
+                    "color": "$bad"
+                  },
+                  "priority": 2
+                }
+              ]
+            }
+          ],
+          "gap": 7,
+          "align": "center",
+          "padding": [
+            0,
+            0
+          ],
+          "grow": 1,
+          "visible": false
+        },
+        {
+          "id": "ram",
+          "name": "System memory used",
+          "type": "container",
+          "direction": "column",
+          "nodes": [
+            {
+              "id": "ram-label",
+              "name": "Label",
+              "type": "text",
+              "size": [
+                72,
+                10
+              ],
+              "text": "RAM",
+              "color": "$soft",
+              "weight": 600,
+              "align": "center",
+              "fit": "shrink"
+            },
+            {
+              "id": "ram-value",
+              "name": "Value",
+              "type": "text",
+              "size": [
+                72,
+                16
+              ],
+              "color": "$text",
+              "weight": 700,
+              "align": "center",
+              "fit": "shrink",
+              "bind": {
+                "text": {
+                  "key": "ram.used_bytes",
+                  "suffix": " GiB",
+                  "decimals": 1,
+                  "scale": 9.313225746154785e-10,
+                  "missing": "–"
+                }
+              }
+            }
+          ],
+          "gap": 7,
+          "align": "center",
+          "padding": [
+            0,
+            0
+          ],
+          "grow": 1,
+          "visible": false
+        },
+        {
+          "id": "power",
+          "name": "GPU power draw",
+          "type": "container",
+          "direction": "column",
+          "nodes": [
+            {
+              "id": "power-label",
+              "name": "Label",
+              "type": "text",
+              "size": [
+                72,
+                10
+              ],
+              "text": "GPU POWER",
+              "color": "$soft",
+              "weight": 600,
+              "align": "center",
+              "fit": "shrink"
+            },
+            {
+              "id": "power-value",
+              "name": "Value",
+              "type": "text",
+              "size": [
+                72,
+                16
+              ],
+              "color": "$text",
+              "weight": 700,
+              "align": "center",
+              "fit": "shrink",
+              "bind": {
+                "text": {
+                  "key": "gpu.power_w",
+                  "suffix": " W",
+                  "missing": "–"
+                }
+              }
+            }
+          ],
+          "gap": 7,
+          "align": "center",
+          "padding": [
+            0,
+            0
+          ],
+          "grow": 1,
+          "visible": false
+        },
+        {
+          "id": "pad",
+          "name": "Controller battery",
+          "type": "container",
+          "direction": "column",
+          "nodes": [
+            {
+              "id": "pad-label",
+              "name": "Label",
+              "type": "text",
+              "size": [
+                48,
+                10
+              ],
+              "text": "PAD",
+              "color": "$soft",
+              "weight": 600,
+              "align": "center",
+              "fit": "shrink"
+            },
+            {
+              "id": "pad-value",
+              "name": "Value",
+              "type": "text",
+              "size": [
+                48,
+                16
+              ],
+              "color": "$text",
+              "weight": 700,
+              "align": "center",
+              "fit": "shrink",
+              "bind": {
+                "text": {
+                  "key": "controller.battery_percent",
+                  "suffix": "%",
+                  "missing": "–"
+                }
+              },
+              "rules": [
+                {
+                  "when": {
+                    "key": "controller.battery_percent",
+                    "op": "<",
+                    "value": 20,
+                    "hysteresis": 2,
+                    "for_ms": 300,
+                    "release_ms": 500
+                  },
+                  "set": {
+                    "color": "$warn"
+                  },
+                  "priority": 1
+                },
+                {
+                  "when": {
+                    "key": "controller.battery_percent",
+                    "op": "<",
+                    "value": 10,
+                    "hysteresis": 2,
+                    "for_ms": 300,
+                    "release_ms": 500
+                  },
+                  "set": {
+                    "color": "$bad"
+                  },
+                  "priority": 2
+                }
+              ]
+            }
+          ],
+          "gap": 7,
+          "align": "center",
+          "padding": [
+            0,
+            0
+          ],
+          "grow": 1,
+          "visible": false
+        },
+        {
+          "id": "clock",
+          "name": "Clock",
+          "type": "container",
+          "direction": "column",
+          "nodes": [
+            {
+              "id": "clock-label",
+              "name": "Label",
+              "type": "text",
+              "size": [
+                60,
+                10
+              ],
+              "text": "CLOCK",
+              "color": "$soft",
+              "weight": 600,
+              "align": "center",
+              "fit": "shrink"
+            },
+            {
+              "id": "clock-value",
+              "name": "Value",
+              "type": "text",
+              "size": [
+                60,
+                16
+              ],
+              "color": "$text",
+              "weight": 700,
+              "align": "center",
+              "fit": "shrink",
+              "bind": {
+                "text": {
+                  "key": "clock",
+                  "missing": "–"
+                }
+              }
+            }
+          ],
+          "gap": 7,
+          "align": "center",
+          "padding": [
+            0,
+            0
+          ],
+          "grow": 1,
+          "visible": false
+        }
+      ],
+      "align": "center",
+      "padding": [
+        8,
+        10
+      ],
+      "gap": 2,
+      "color": "$ink",
+      "anchor": "top",
+      "offset": [
+        0,
+        18
+      ],
+      "scale": 1
+    }
+  ]
+}

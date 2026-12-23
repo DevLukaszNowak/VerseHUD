@@ -1,0 +1,399 @@
+// Płótno edytora HUD: obraz gry, obraz HUD z silnika, zaznaczenie, uchwyty, siatka i prowadnice.
+// Kółko przewija, Ctrl i kółko powiększa, środkowy przycisk albo spacja przesuwa widok.
+import { Theme, Icons } from "@gameopt-ui/base.slint";
+import { Hud, Mark, Line } from "state.slint";
+
+component Handle inherits Rectangle {
+    in property <int> hx;
+    in property <int> hy;
+    in property <length> size: 8px;
+    in property <length> box-w;
+    in property <length> box-h;
+    property <length> gx;
+    property <length> gy;
+    x: (root.box-w - root.size) * (root.hx + 1) / 2 + root.hx * root.size / 2;
+    y: (root.box-h - root.size) * (root.hy + 1) / 2 + root.hy * root.size / 2;
+    width: root.size;
+    height: root.size;
+    background: Theme.handle;
+    border-width: 1px;
+    border-color: Theme.selection;
+    border-radius: Theme.handle-round ? root.size / 2 : 1px;
+    TouchArea {
+        x: -4px;
+        y: -4px;
+        width: root.size + 8px;
+        height: root.size + 8px;
+        mouse-cursor: root.hx * root.hy > 0 ? nwse-resize : root.hx * root.hy < 0 ? nesw-resize : root.hx == 0 ? ns-resize : ew-resize;
+        property <bool> ratio;
+        pointer-event(e) => {
+            self.ratio = e.modifiers.shift;
+            if (e.kind == PointerEventKind.down) {
+                root.gx = self.absolute-position.x + self.mouse-x;
+                root.gy = self.absolute-position.y + self.mouse-y;
+            }
+            if (e.kind == PointerEventKind.up || e.kind == PointerEventKind.cancel) {
+                Hud.release();
+            }
+        }
+        moved => {
+            Hud.stretch(root.hx, root.hy, (self.absolute-position.x + self.mouse-x - root.gx) / 1px / Hud.zoom, (self.absolute-position.y + self.mouse-y - root.gy) / 1px / Hud.zoom, self.ratio);
+        }
+    }
+}
+
+export component HudCanvas inherits Rectangle {
+    in property <bool> tool-hand; // narzędzie „przesuwanie widoku"
+    in property <length> margin: 24px;
+    out property <length> pan-x;
+    out property <length> pan-y;
+    in-out property <bool> fitted: true;
+    callback menu(length, length);
+    clip: true;
+    background: Theme.canvas;
+
+    property <float> k: Hud.zoom;
+    property <length> page-w: Hud.width * root.k * 1px;
+    property <length> page-h: Hud.height * root.k * 1px;
+    property <float> density: 1px / 1phx;
+
+    public function fit() {
+        root.fitted = true;
+        root.settle();
+    }
+    function settle() {
+        if (root.fitted && root.width > 80px && root.height > 80px) {
+            Hud.zoom = max(0.05, min((root.width - 2 * root.margin) / 1px / Hud.width, (root.height - 2 * root.margin) / 1px / Hud.height));
+            root.pan-x = round((root.width - Hud.width * Hud.zoom * 1px) / 2 / 1px) * 1px;
+            root.pan-y = round((root.height - Hud.height * Hud.zoom * 1px) / 2 / 1px) * 1px;
+        }
+        Hud.view(Hud.zoom * root.density);
+    }
+    public function zoom-to(value: float, x: length, y: length) {
+        root.fitted = false;
+        root.apply-zoom(clamp(value, 0.1, 8), x, y);
+    }
+    function apply-zoom(to: float, x: length, y: length) {
+        root.pan-x = round((x - (x - root.pan-x) * (to / Hud.zoom)) / 1px) * 1px;
+        root.pan-y = round((y - (y - root.pan-y) * (to / Hud.zoom)) / 1px) * 1px;
+        Hud.zoom = to;
+        Hud.view(to * root.density);
+    }
+    public function zoom-step(by: float) {
+        root.zoom-to(Hud.zoom * by, root.width / 2, root.height / 2);
+    }
+    public function zoom-exact(to: float) {
+        root.zoom-to(to, root.width / 2, root.height / 2);
+    }
+    // Upuszczenie elementu biblioteki; współrzędne liczone od rogu okna.
+    public function drop(id: string, x: length, y: length) {
+        if (x > root.absolute-position.x && y > root.absolute-position.y && x < root.absolute-position.x + root.width && y < root.absolute-position.y + root.height) {
+            Hud.insert(id, (x - root.absolute-position.x - root.pan-x) / 1px / root.k, (y - root.absolute-position.y - root.pan-y) / 1px / root.k);
+        }
+    }
+    public function drop-own(id: string, x: length, y: length) {
+        if (x > root.absolute-position.x && y > root.absolute-position.y && x < root.absolute-position.x + root.width && y < root.absolute-position.y + root.height) {
+            Hud.insert-own(id, (x - root.absolute-position.x - root.pan-x) / 1px / root.k, (y - root.absolute-position.y - root.pan-y) / 1px / root.k);
+        }
+    }
+    changed width => {
+        root.settle();
+    }
+    changed height => {
+        root.settle();
+    }
+    property <length> corner-x: root.absolute-position.x + root.pan-x;
+    property <length> corner-y: root.absolute-position.y + root.pan-y;
+    changed corner-x => {
+        Hud.page-x = root.corner-x / 1px;
+    }
+    changed corner-y => {
+        Hud.page-y = root.corner-y / 1px;
+    }
+    changed density => {
+        root.settle();
+    }
+    init => {
+        root.settle();
+    }
+
+    area := TouchArea {
+        property <bool> panning;
+        property <bool> framing;
+        property <bool> moving;
+        property <bool> plain;
+        property <length> from-x;
+        property <length> from-y;
+        mouse-cursor: self.panning ? grabbing : root.tool-hand ? grab : Hud.hover.w > 0 ? move : default;
+        pointer-event(e) => {
+            if (e.kind == PointerEventKind.down) {
+                keys.focus();
+                keys.moved = true;
+                self.panning = e.button == PointerEventButton.middle || (root.tool-hand && e.button == PointerEventButton.left) || (keys.space && e.button == PointerEventButton.left);
+                self.from-x = self.panning ? root.pan-x : self.mouse-x;
+                self.from-y = self.panning ? root.pan-y : self.mouse-y;
+                self.moving = false;
+                self.framing = false;
+                self.plain = false;
+                if (!self.panning && e.button != PointerEventButton.middle) {
+                    Hud.press((self.mouse-x - root.pan-x) / 1px / root.k, (self.mouse-y - root.pan-y) / 1px / root.k, e.modifiers.shift || e.modifiers.control);
+                    self.plain = e.button == PointerEventButton.left;
+                    self.framing = self.plain && Hud.hover.w <= 0;
+                }
+                if (e.button == PointerEventButton.right) {
+                    root.menu(self.absolute-position.x + self.mouse-x, self.absolute-position.y + self.mouse-y);
+                }
+            }
+            if (e.kind == PointerEventKind.move && !self.pressed) {
+                Hud.point((self.mouse-x - root.pan-x) / 1px / root.k, (self.mouse-y - root.pan-y) / 1px / root.k);
+            }
+            if (e.kind == PointerEventKind.move && self.panning) {
+                root.fitted = false;
+                root.pan-x = self.from-x + self.mouse-x - self.pressed-x;
+                root.pan-y = self.from-y + self.mouse-y - self.pressed-y;
+            }
+            if (e.kind == PointerEventKind.move && self.plain && self.pressed && !self.framing && (self.moving || abs((self.mouse-x - self.from-x) / 1px) + abs((self.mouse-y - self.from-y) / 1px) > 3)) {
+                self.moving = true;
+                Hud.drag((self.mouse-x - self.from-x) / 1px / root.k, (self.mouse-y - self.from-y) / 1px / root.k, e.modifiers.alt);
+            }
+            if (e.kind == PointerEventKind.up || e.kind == PointerEventKind.cancel) {
+                if (self.framing && abs((self.mouse-x - self.from-x) / 1px) + abs((self.mouse-y - self.from-y) / 1px) > 3) {
+                    Hud.marquee((min(self.from-x, self.mouse-x) - root.pan-x) / 1px / root.k, (min(self.from-y, self.mouse-y) - root.pan-y) / 1px / root.k, abs((self.mouse-x - self.from-x) / 1px) / root.k, abs((self.mouse-y - self.from-y) / 1px) / root.k, e.modifiers.shift);
+                }
+                self.panning = false;
+                self.framing = false;
+                self.plain = false;
+                Hud.release();
+            }
+        }
+        scroll-event(e) => {
+            if (e.modifiers.control) {
+                root.zoom-to(Hud.zoom * (e.delta-y > 0 ? 1.12 : 1 / 1.12), self.mouse-x, self.mouse-y);
+            } else {
+                root.fitted = false;
+                root.pan-x += e.modifiers.shift ? e.delta-y : e.delta-x;
+                root.pan-y += e.modifiers.shift ? 0px : e.delta-y;
+            }
+            accept
+        }
+    }
+
+    page := Rectangle {
+        x: root.pan-x;
+        y: root.pan-y;
+        width: root.page-w;
+        height: root.page-h;
+        background: #202326;
+        Image {
+            width: 100%;
+            height: 100%;
+            source: Hud.background;
+            image-fit: cover;
+        }
+        if Hud.grid: Rectangle {
+            property <float> step: Hud.grid-size * (Hud.grid-size * root.k >= 9 ? 1 : Hud.grid-size * root.k * 4 >= 9 ? 4 : 16);
+            for i in floor(Hud.width / self.step): Rectangle {
+                x: round((i + 1) * parent.step * root.k) * 1px;
+                width: 1px;
+                background: Theme.grid;
+            }
+            for i in floor(Hud.height / self.step): Rectangle {
+                y: round((i + 1) * parent.step * root.k) * 1px;
+                height: 1px;
+                background: Theme.grid;
+            }
+        }
+        Image {
+            x: Hud.picture-at.x * root.k * 1px;
+            y: Hud.picture-at.y * root.k * 1px;
+            width: Hud.picture-at.w * root.k * 1px;
+            height: Hud.picture-at.h * root.k * 1px;
+            source: Hud.picture;
+            image-fit: fill;
+        }
+        if Hud.lifted-at.w > 0: Image {
+            x: Hud.lifted-at.x * root.k * 1px;
+            y: Hud.lifted-at.y * root.k * 1px;
+            width: Hud.lifted-at.w * root.k * 1px;
+            height: Hud.lifted-at.h * root.k * 1px;
+            source: Hud.lifted;
+            image-fit: fill;
+        }
+        for g in Hud.guides: Rectangle {
+            x: g.vertical ? g.at * root.k * 1px : 0px;
+            y: g.vertical ? 0px : g.at * root.k * 1px;
+            width: g.vertical ? 1px : parent.width;
+            height: g.vertical ? parent.height : 1px;
+            background: Theme.guide;
+        }
+        if Hud.hover.w > 0 && !area.pressed: Rectangle {
+            x: Hud.hover.x * root.k * 1px;
+            y: Hud.hover.y * root.k * 1px;
+            width: Hud.hover.w * root.k * 1px;
+            height: Hud.hover.h * root.k * 1px;
+            border-width: 1px;
+            border-color: Theme.selection.with-alpha(0.7);
+        }
+        for m in Hud.marks: Rectangle {
+            visible: Hud.count > 1;
+            x: m.x * root.k * 1px;
+            y: m.y * root.k * 1px;
+            width: m.w * root.k * 1px;
+            height: m.h * root.k * 1px;
+            border-width: 1px;
+            border-color: Theme.selection.with-alpha(0.6);
+        }
+        for l in Hud.lines: Rectangle {
+            x: l.vertical ? round(l.at * root.k) * 1px : 0px;
+            y: l.vertical ? 0px : round(l.at * root.k) * 1px;
+            width: l.vertical ? 1px : parent.width;
+            height: l.vertical ? parent.height : 1px;
+            background: Theme.snap;
+        }
+        if Hud.count > 0: Rectangle {
+            x: round(Hud.frame.x * root.k) * 1px - 1px;
+            y: round(Hud.frame.y * root.k) * 1px - 1px;
+            width: round(Hud.frame.w * root.k) * 1px + 2px;
+            height: round(Hud.frame.h * root.k) * 1px + 2px;
+            border-width: Theme.selection-width;
+            border-color: Theme.selection;
+            if Hud.resizable && Hud.count == 1: Rectangle {
+                for h in [{ x: -1, y: -1 }, { x: 0, y: -1 }, { x: 1, y: -1 }, { x: -1, y: 0 }, { x: 1, y: 0 }, { x: -1, y: 1 }, { x: 0, y: 1 }, { x: 1, y: 1 }]: Handle {
+                    hx: h.x;
+                    hy: h.y;
+                    size: Theme.handle-size;
+                    box-w: parent.width;
+                    box-h: parent.height;
+                    visible: (h.x != 0 || parent.width > 40px) && (h.y != 0 || parent.height > 40px);
+                }
+            }
+            if area.moving && area.pressed: Rectangle {
+                y: parent.height + 8px;
+                x: 0;
+                width: place.preferred-width + 12px;
+                height: 20px;
+                border-radius: Theme.radius-small;
+                background: Theme.selection;
+                place := Text {
+                    text: "X \{round(Hud.frame.x)}   Y \{round(Hud.frame.y)}";
+                    color: Theme.selection-text;
+                    font-size: Theme.size-small;
+                }
+            }
+        }
+    }
+    if area.framing && area.pressed: Rectangle {
+        x: min(area.from-x, area.mouse-x);
+        y: min(area.from-y, area.mouse-y);
+        width: max(area.from-x, area.mouse-x) - self.x;
+        height: max(area.from-y, area.mouse-y) - self.y;
+        background: Theme.selection.with-alpha(0.12);
+        border-width: 1px;
+        border-color: Theme.selection;
+    }
+
+    public function take-focus() {
+        keys.focus();
+    }
+    keys := FocusScope {
+        width: 0;
+        height: 0;
+        property <bool> space;
+        property <bool> moved;
+        key-pressed(e) => {
+            if (e.text == " ") {
+                self.space = true;
+                self.moved = false;
+                return accept;
+            }
+            if (e.text == Key.LeftArrow) {
+                Hud.nudge(e.modifiers.shift ? -10 : -1, 0);
+                return accept;
+            }
+            if (e.text == Key.RightArrow) {
+                Hud.nudge(e.modifiers.shift ? 10 : 1, 0);
+                return accept;
+            }
+            if (e.text == Key.UpArrow) {
+                Hud.nudge(0, e.modifiers.shift ? -10 : -1);
+                return accept;
+            }
+            if (e.text == Key.DownArrow) {
+                Hud.nudge(0, e.modifiers.shift ? 10 : 1);
+                return accept;
+            }
+            if (e.text == Key.Delete || e.text == Key.Backspace) {
+                Hud.command("remove");
+                return accept;
+            }
+            if (e.text == Key.Escape) {
+                Hud.clear-selection();
+                return accept;
+            }
+            reject
+        }
+        key-released(e) => {
+            if (e.text == " ") {
+                self.space = false;
+                // a tap plays the preview, holding it pans the view
+                if (!self.moved) {
+                    Hud.play();
+                }
+                return accept;
+            }
+            reject
+        }
+    }
+}
+
+// Linijka nad płótnem albo obok niego. Kliknięcie dodaje prowadnicę.
+export component Ruler inherits Rectangle {
+    in property <bool> vertical;
+    in property <length> pan;
+    in property <float> length-px: 1920;
+    property <float> k: Hud.zoom;
+    property <float> step: root.k > 1.6 ? 50 : root.k > 0.7 ? 100 : root.k > 0.32 ? 200 : 400;
+    clip: true;
+    background: Theme.panel;
+    for i in floor(root.length-px / root.step) + 1: Rectangle {
+        property <length> at: root.pan + i * root.step * root.k * 1px;
+        x: root.vertical ? 0px : self.at;
+        y: root.vertical ? self.at : 0px;
+        width: root.vertical ? root.width : root.step * root.k * 1px;
+        height: root.vertical ? root.step * root.k * 1px : root.height;
+        Rectangle {
+            x: 0;
+            y: 0;
+            width: root.vertical ? root.width : 1px;
+            height: root.vertical ? 1px : root.height;
+            background: Theme.line-strong;
+        }
+        for n in 4: Rectangle {
+            x: root.vertical ? root.width - 5px : (n + 1) * parent.width / 5;
+            y: root.vertical ? (n + 1) * parent.height / 5 : root.height - 5px;
+            width: root.vertical ? 5px : 1px;
+            height: root.vertical ? 1px : 5px;
+            background: Theme.line-strong;
+        }
+        Text {
+            x: 4px;
+            y: 1px;
+            text: "\{i * root.step}";
+            font-size: 11px;
+            color: Theme.text-soft;
+        }
+    }
+    if Hud.count > 0: Rectangle {
+        x: root.vertical ? 0px : root.pan + Hud.frame.x * root.k * 1px;
+        y: root.vertical ? root.pan + Hud.frame.y * root.k * 1px : 0px;
+        width: root.vertical ? root.width : Hud.frame.w * root.k * 1px;
+        height: root.vertical ? Hud.frame.h * root.k * 1px : root.height;
+        background: Theme.selection.with-alpha(0.25);
+    }
+    TouchArea {
+        mouse-cursor: root.vertical ? ew-resize : ns-resize;
+        clicked => {
+            Hud.guide(root.vertical, ((root.vertical ? self.mouse-y : self.mouse-x) - root.pan) / 1px / root.k);
+        }
+    }
+}

@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.DevLukaszNowak.VerseHUD</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-only</project_license>
+  <name>VerseHUD</name>
+  <summary>Design game overlays and analyse benchmarks</summary>
+  <summary xml:lang="pl">Projektuj nakładki do gier i analizuj benchmarki</summary>
+  <developer id="io.github.devlukasznowak">
+    <name>DevŁukaszNowak</name>
+  </developer>
+  <description>
+    <p>VerseHUD is a constructor of game overlays. Every number, label, bar and graph is a separate block that you can move, resize, colour, group and turn into your own component. Rules change the look when a value crosses a limit.</p>
+    <p xml:lang="pl">VerseHUD to konstruktor nakładek do gier. Każda liczba, podpis, pasek i wykres jest osobnym klockiem, który można przesunąć, powiększyć, przebarwić, zgrupować i zamienić we własny komponent. Reguły zmieniają wygląd, gdy wartość przekroczy próg.</p>
+    <p>It also opens benchmark runs, including MangoHud logs, compares two of them, finds stutters and makes graphics with the results.</p>
+    <p xml:lang="pl">Otwiera też nagrania benchmarków, w tym logi MangoHud, porównuje dwa z nich, znajduje zacięcia i tworzy grafiki z wynikami.</p>
+    <ul>
+      <li>Basic mode for quick setup, Studio mode with layers, rules, guides and a timeline</li>
+      <li xml:lang="pl">Tryb Basic do szybkiego ustawienia, tryb Studio z warstwami, regułami, prowadnicami i osią czasu</li>
+      <li>Shows the overlay in Vulkan and Proton games started from Steam, with its own layout for every game</li>
+      <li xml:lang="pl">Pokazuje nakładkę w grach na Vulkanie i Protonie uruchamianych ze Steama, z osobnym układem dla każdej gry</li>
+      <li>Records benchmarks and saves charts as PNG, JPG, WebP or SVG</li>
+      <li xml:lang="pl">Nagrywa benchmarki i zapisuje wykresy jako PNG, JPG, WebP albo SVG</li>
+      <li>Ten ready made layouts and a block for every reading</li>
+      <li xml:lang="pl">Dziesięć gotowych układów i osobny klocek dla każdego odczytu</li>
+      <li>English and Polish</li>
+      <li xml:lang="pl">Po polsku i angielsku</li>
+    </ul>
+  </description>
+  <launchable type="desktop-id">io.github.DevLukaszNowak.VerseHUD.desktop</launchable>
+  <url type="homepage">https://github.com/DevLukaszNowak/VerseHUD</url>
+  <url type="bugtracker">https://github.com/DevLukaszNowak/VerseHUD/issues</url>
+  <categories>
+    <category>Utility</category>
+  </categories>
+  <supports>
+    <control>pointing</control>
+    <control>keyboard</control>
+  </supports>
+  <requires>
+    <display_length compare="ge">1024</display_length>
+  </requires>
+  <content_rating type="oars-1.1"/>
+  <releases>
+    <release version="1.0.0" date="2026-12-23">
+      <description>
+        <p>First release.</p>
+        <p xml:lang="pl">Pierwsze wydanie.</p>
+      </description>
+    </release>
+  </releases>
+</component>

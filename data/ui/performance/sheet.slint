@@ -1,0 +1,200 @@
+// Sheet of a graphic: checkerboard under a transparent background, the picture drawn by the engine
+// and frames of its parts, which can be moved and resized.
+import { Theme, Icons } from "@gameopt-ui/base.slint";
+import { Graphic, Part } from "state.slint";
+
+export component Checkerboard inherits Rectangle {
+    in property <bool> dark;
+    Image {
+        x: 0;
+        y: 0;
+        width: root.width;
+        height: root.height;
+        source: root.dark ? @image-url("../assets/szachownica-ciemna.png") : @image-url("../assets/szachownica.png");
+        horizontal-tiling: repeat;
+        vertical-tiling: repeat;
+        image-rendering: pixelated;
+    }
+}
+
+component PartFrame inherits Rectangle {
+    in property <Part> data;
+    in property <float> k;
+    property <bool> chosen: Graphic.chosen == root.data.id;
+    x: root.data.x * root.k * 1px;
+    y: root.data.y * root.k * 1px;
+    width: root.data.w * root.k * 1px;
+    height: root.data.h * root.k * 1px;
+    visible: root.data.on;
+    border-width: root.chosen ? 2px : area.has-hover ? 1px : 0px;
+    border-color: Theme.selection;
+    accessible-role: button;
+    accessible-label: root.data.name;
+    accessible-action-default => {
+        Graphic.chosen = root.data.id;
+    }
+    if root.chosen: Rectangle {
+        x: 0;
+        y: root.y > 22px ? -22px : 2px;
+        width: name.preferred-width + 12px;
+        height: 20px;
+        background: Theme.selection;
+        name := Text {
+            text: root.data.name;
+            font-size: Theme.size-small;
+            color: Theme.selection-text;
+        }
+    }
+    area := TouchArea {
+        enabled: root.data.on;
+        mouse-cursor: move;
+        pointer-event(e) => {
+            if (e.kind == PointerEventKind.down) {
+                Graphic.chosen = root.data.id;
+                keys.focus();
+                root.from-x = self.absolute-position.x + self.mouse-x;
+                root.from-y = self.absolute-position.y + self.mouse-y;
+            }
+            if (e.kind == PointerEventKind.up) {
+                Graphic.arrange(root.data.id, 0, 0, 0, 0, false);
+            }
+        }
+        moved => {
+            Graphic.arrange(root.data.id, (self.absolute-position.x + self.mouse-x - root.from-x) / 1px / root.k, (self.absolute-position.y + self.mouse-y - root.from-y) / 1px / root.k, 0, 0, true);
+        }
+    }
+    property <length> from-x;
+    property <length> from-y;
+    keys := FocusScope {
+        width: 0;
+        height: 0;
+        key-pressed(e) => {
+            if (e.text == Key.LeftArrow || e.text == Key.RightArrow || e.text == Key.UpArrow || e.text == Key.DownArrow) {
+                Graphic.arrange(root.data.id, (e.text == Key.LeftArrow ? -1 : e.text == Key.RightArrow ? 1 : 0) * (e.modifiers.shift ? 10 : 1), (e.text == Key.UpArrow ? -1 : e.text == Key.DownArrow ? 1 : 0) * (e.modifiers.shift ? 10 : 1), 0, 0, true);
+                Graphic.arrange(root.data.id, 0, 0, 0, 0, false);
+                return accept;
+            }
+            reject
+        }
+    }
+    if root.chosen: Rectangle {
+        x: parent.width - 6px;
+        y: parent.height - 6px;
+        width: 12px;
+        height: 12px;
+        background: Theme.handle;
+        border-width: 1px;
+        border-color: Theme.selection;
+        border-radius: Theme.handle-round ? 6px : 1px;
+        TouchArea {
+            x: -5px;
+            y: -5px;
+            width: 22px;
+            height: 22px;
+            mouse-cursor: nwse-resize;
+            pointer-event(e) => {
+                if (e.kind == PointerEventKind.down) {
+                    root.from-x = self.absolute-position.x + self.mouse-x;
+                    root.from-y = self.absolute-position.y + self.mouse-y;
+                }
+                if (e.kind == PointerEventKind.up) {
+                    Graphic.arrange(root.data.id, 0, 0, 0, 0, false);
+                }
+            }
+            moved => {
+                Graphic.arrange(root.data.id, 0, 0, (self.absolute-position.x + self.mouse-x - root.from-x) / 1px / root.k, (self.absolute-position.y + self.mouse-y - root.from-y) / 1px / root.k, true);
+            }
+        }
+    }
+}
+
+export component Sheet inherits Rectangle {
+    in property <length> margin: 32px;
+    out property <float> shown: Graphic.width == 0 ? 1 : page.width / 1px / Graphic.width;
+    background: Theme.canvas;
+    clip: true;
+    property <float> fit: max(0.02, min((root.width - 2 * root.margin) / 1px / Graphic.width, (root.height - 2 * root.margin) / 1px / Graphic.height));
+    property <float> scale: root.fit * (1px / 1phx);
+    changed scale => {
+        Graphic.view(root.scale);
+    }
+    init => {
+        Graphic.view(root.scale);
+    }
+    Rectangle {
+        x: page.x - 1px;
+        y: page.y - 1px;
+        width: page.width + 2px;
+        height: page.height + 2px;
+        border-width: 1px;
+        border-color: Theme.line-strong;
+    }
+    page := Rectangle {
+        x: round((root.width - self.width) / 2 / 1px) * 1px;
+        y: round((root.height - self.height) / 2 / 1px) * 1px;
+        width: round(Graphic.width * root.fit) * 1px;
+        height: round(Graphic.height * root.fit) * 1px;
+        if Graphic.clear: Checkerboard {
+            dark: Graphic.light-ink;
+        }
+        Image {
+            x: 0;
+            y: 0;
+            width: page.width;
+            height: page.height;
+            source: Graphic.preview;
+            image-fit: fill;
+        }
+        TouchArea {
+            clicked => {
+                Graphic.chosen = "";
+            }
+        }
+        for p in Graphic.parts: PartFrame {
+            data: p;
+            k: root.fit;
+        }
+    }
+}
+
+// Outline of the proportions.
+export component Ratio inherits Rectangle {
+    in property <int> shape;
+    in property <length> size: 20px;
+    in property <color> ink: Theme.text;
+    width: root.size;
+    height: root.size;
+    Rectangle {
+        width: root.shape == 0 ? root.size : root.shape == 1 ? root.size * 0.5625 : root.shape == 2 ? root.size * 0.8 : root.size;
+        height: root.shape == 0 ? root.size * 0.5625 : root.shape == 1 ? root.size : root.shape == 2 ? root.size * 0.8 : root.size * 0.43;
+        border-width: 1.5px;
+        border-color: root.ink;
+        border-radius: 1px;
+    }
+}
+
+// Colour of a run on the graphic, with its letter.
+export component PairKey inherits HorizontalLayout {
+    in property <int> slot;
+    in property <string> text;
+    in property <bool> lettered: true;
+    spacing: 8px;
+    VerticalLayout {
+        alignment: center;
+        Rectangle {
+            width: 10px;
+            height: 10px;
+            background: Graphic.pair-inks[root.slot];
+            border-width: 1px;
+            border-color: Theme.line-strong;
+        }
+    }
+    Text {
+        text: (root.lettered ? (root.slot == 0 ? "A  " : "B  ") : "") + root.text;
+        color: Theme.text;
+        font-size: Theme.size;
+        vertical-alignment: center;
+        wrap: word-wrap;
+        horizontal-stretch: 1;
+    }
+}

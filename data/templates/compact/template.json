@@ -1,0 +1,96 @@
+{
+ "name": {
+  "en": "Compact",
+  "pl": "Compact"
+ },
+ "about": {
+  "en": "Keep frame rate, frame time, load and temperatures in one strip above the game.",
+  "pl": "Śledź FPS, czas klatki, obciążenie i temperatury na jednym pasku u góry ekranu."
+ },
+ "metrics": [
+  {
+   "key": "fps",
+   "nodes": [
+    "fps"
+   ]
+  },
+  {
+   "key": "frametime_ms",
+   "nodes": [
+    "time"
+   ]
+  },
+  {
+   "key": "low1_avg_fps",
+   "nodes": [
+    "low-one"
+   ]
+  },
+  {
+   "key": "avg_fps",
+   "nodes": [
+    "average"
+   ]
+  },
+  {
+   "key": "low01_avg_fps",
+   "nodes": [
+    "low-point-one"
+   ]
+  },
+  {
+   "key": "gpu.load",
+   "nodes": [
+    "gpu"
+   ]
+  },
+  {
+   "key": "gpu.temperature_c",
+   "nodes": [
+    "gpu-temp"
+   ]
+  },
+  {
+   "key": "cpu.load",
+   "nodes": [
+    "cpu"
+   ]
+  },
+  {
+   "key": "cpu.temperature_c",
+   "nodes": [
+    "cpu-temp"
+   ]
+  },
+  {
+   "key": "gpu.vram_used_bytes",
+   "nodes": [
+    "vram"
+   ]
+  },
+  {
+   "key": "ram.used_bytes",
+   "nodes": [
+    "ram"
+   ]
+  },
+  {
+   "key": "gpu.power_w",
+   "nodes": [
+    "power"
+   ]
+  },
+  {
+   "key": "controller.battery_percent",
+   "nodes": [
+    "pad"
+   ]
+  },
+  {
+   "key": "clock",
+   "nodes": [
+    "clock"
+   ]
+  }
+ ]
+}

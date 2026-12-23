@@ -1,0 +1,1404 @@
+// Dialogs shared by both modes, and the first start.
+import { AboutSlint } from "std-widgets.slint";
+import { Theme, Icons, Screen, Label, Small, LineH, LineV } from "@gameopt-ui/base.slint";
+import { Button, Segments, Select, TextField, NumberField, Switch, Check, IconButton } from "@gameopt-ui/controls.slint";
+import { Scroll, FormRow } from "@gameopt-ui/panes.slint";
+import { Dialog } from "@gameopt-ui/dialog.slint";
+import { App, Hud, Template, Game } from "@performance/state.slint";
+
+component Buttons inherits HorizontalLayout {
+    spacing: 8px;
+    padding-top: 6px;
+    alignment: end;
+    @children
+}
+
+component Note inherits Text {
+    color: Theme.text-soft;
+    font-size: Theme.size;
+    wrap: word-wrap;
+}
+
+component ThemeCard inherits Rectangle {
+    in property <string> text;
+    in property <int> which; // 0 system
+    in property <color> paper;
+    in property <color> panel;
+    in property <color> ink;
+    in property <color> accent;
+    height: 92px;
+    border-radius: Theme.radius;
+    border-width: App.theme == root.which ? 2px : 1px;
+    border-color: App.theme == root.which ? Theme.accent : hit.has-hover ? Theme.line-strong : Theme.line;
+    background: Theme.panel;
+    accessible-role: radio-button;
+    accessible-label: root.text;
+    accessible-checked: App.theme == root.which;
+    accessible-action-default => {
+        App.theme = root.which;
+        App.changed-settings();
+    }
+    Rectangle {
+        x: 8px;
+        y: 8px;
+        width: parent.width - 16px;
+        height: 40px;
+        background: root.paper;
+        clip: true;
+        Rectangle {
+            x: 0;
+            width: 26%;
+            background: root.panel;
+        }
+        Rectangle {
+            x: parent.width * 0.32;
+            y: 10px;
+            width: 40%;
+            height: 4px;
+            background: root.ink;
+        }
+        Rectangle {
+            x: parent.width * 0.32;
+            y: 20px;
+            width: 28%;
+            height: 4px;
+            background: root.ink.with-alpha(0.5);
+        }
+        Rectangle {
+            x: parent.width * 0.32;
+            y: 31px;
+            width: 22%;
+            height: 8px;
+            background: root.accent;
+        }
+        if root.which == 0: Rectangle {
+            x: parent.width * 0.5;
+            width: 50%;
+            background: #20242B;
+            Rectangle {
+                x: parent.width * 0.2;
+                y: 10px;
+                width: 50%;
+                height: 4px;
+                background: #F1F4F9;
+            }
+            Rectangle {
+                x: parent.width * 0.2;
+                y: 31px;
+                width: 36%;
+                height: 8px;
+                background: #87BDFF;
+            }
+        }
+    }
+    Label {
+        x: 8px;
+        y: 49px;
+        width: parent.width - 16px;
+        height: 42px;
+        font-size: Theme.size-small;
+        wrap: word-wrap;
+        overflow: clip;
+        text: root.text;
+        strong: App.theme == root.which;
+    }
+    hit := TouchArea {
+        clicked => {
+            App.theme = root.which;
+            App.changed-settings();
+        }
+    }
+}
+
+export component ThemeCards inherits HorizontalLayout {
+    spacing: 10px;
+    ThemeCard {
+        text: @tr("Like the system");
+        paper: #EFF2F5;
+        panel: #FFFFFF;
+        ink: #17202B;
+        accent: #A81E56;
+    }
+    ThemeCard {
+        text: @tr("Light");
+        which: 1;
+        paper: #EFF2F5;
+        panel: #FFFFFF;
+        ink: #17202B;
+        accent: #A81E56;
+    }
+    ThemeCard {
+        text: @tr("Dark");
+        which: 2;
+        paper: #20242B;
+        panel: #272C34;
+        ink: #F1F4F9;
+        accent: #87BDFF;
+    }
+    ThemeCard {
+        text: @tr("Graphite");
+        which: 3;
+        paper: #17181B;
+        panel: #222327;
+        ink: #EDEDF0;
+        accent: #F2B75C;
+    }
+}
+
+component TintDots inherits HorizontalLayout {
+    spacing: 8px;
+    alignment: start;
+    for name[i] in [@tr("Of the theme"), @tr("Blue"), @tr("Raspberry"), @tr("Amber"), @tr("Violet")]: Rectangle {
+        width: 30px;
+        height: 30px;
+        accessible-role: radio-button;
+        accessible-label: name;
+        accessible-checked: App.tint == i;
+        border-radius: 15px;
+        border-width: App.tint == i ? 2px : 0px;
+        border-color: Theme.text;
+        Rectangle {
+            width: 20px;
+            height: 20px;
+            border-radius: 10px;
+            background: i == 1 ? #3D8BE0 : i == 2 ? #D23A78 : i == 3 ? #E0A23A : i == 4 ? #8E6BE0 : Theme.line-strong;
+        }
+        TouchArea {
+            clicked => {
+                App.tint = i;
+                App.changed-settings();
+            }
+        }
+        Tooltip {
+            Rectangle {
+                background: Theme.tip;
+                border-radius: Theme.radius-small;
+                HorizontalLayout {
+                    padding: 6px;
+                    Text {
+                        text: name;
+                        font-size: Theme.size-small;
+                        color: Theme.tip-text;
+                    }
+                }
+            }
+        }
+    }
+}
+
+// Schematic of a mode: where things are, no decoration.
+component ModeCard inherits Rectangle {
+    in property <bool> studio;
+    in property <string> text;
+    in property <string> about;
+    property <bool> on: App.studio == root.studio;
+    min-height: line.preferred-height;
+    border-radius: Theme.radius;
+    border-width: root.on ? 2px : 1px;
+    border-color: root.on ? Theme.accent : hit.has-hover ? Theme.line-strong : Theme.line;
+    background: Theme.panel;
+    accessible-role: radio-button;
+    accessible-label: root.text;
+    accessible-checked: root.on;
+    accessible-action-default => {
+        App.mode(root.studio);
+    }
+    line := HorizontalLayout {
+        padding: 12px;
+        spacing: 14px;
+        VerticalLayout {
+            alignment: center;
+            Rectangle {
+                width: 112px;
+                height: 70px;
+                background: Theme.window;
+                border-width: 1px;
+                border-color: Theme.line;
+                clip: true;
+                if root.studio: Rectangle {
+                    Rectangle {
+                        x: 0;
+                        width: 22px;
+                        background: Theme.line;
+                    }
+                    Rectangle {
+                        x: 84px;
+                        width: 28px;
+                        background: Theme.line;
+                    }
+                    Rectangle {
+                        x: 26px;
+                        y: 8px;
+                        width: 54px;
+                        height: 40px;
+                        background: Theme.text-faint;
+                    }
+                    Rectangle {
+                        x: 22px;
+                        y: 56px;
+                        width: 62px;
+                        height: 14px;
+                        background: Theme.line;
+                    }
+                }
+                if !root.studio: Rectangle {
+                    Rectangle {
+                        x: 14px;
+                        y: 6px;
+                        width: 84px;
+                        height: 48px;
+                        background: Theme.text-faint;
+                    }
+                    Rectangle {
+                        x: 0;
+                        y: 60px;
+                        width: 112px;
+                        height: 10px;
+                        background: Theme.line;
+                    }
+                }
+            }
+        }
+        VerticalLayout {
+            horizontal-stretch: 1;
+            alignment: center;
+            spacing: 3px;
+            Label {
+                text: root.text;
+                strong: true;
+            }
+            Text {
+                text: root.about;
+                font-size: Theme.size-small;
+                color: Theme.text-soft;
+                wrap: word-wrap;
+            }
+        }
+    }
+    hit := TouchArea {
+        clicked => {
+            App.mode(root.studio);
+        }
+    }
+}
+
+component ModeCards inherits HorizontalLayout {
+    spacing: 10px;
+    ModeCard {
+        horizontal-stretch: 1;
+        preferred-width: 100px;
+        text: "Basic";
+        about: @tr("Choose a layout and what it shows. Few controls.");
+    }
+    ModeCard {
+        horizontal-stretch: 1;
+        preferred-width: 100px;
+        studio: true;
+        text: "Studio";
+        about: @tr("Layers, properties, rules, guides and a timeline.");
+    }
+}
+
+component PlusMark inherits Image {
+    width: 28px;
+    height: 28px;
+    colorize: Theme.text-faint;
+}
+
+export component TemplateGrid inherits Rectangle {
+    in property <int> columns: 3;
+    in property <[Template]> items: App.templates;
+    in property <int> current: App.template;
+    callback picked(int);
+    property <length> cell: (root.width - (root.columns - 1) * 12px) / root.columns;
+    in property <length> description-height: Theme.size-small * 2.7;
+    property <length> tall: root.cell * 0.5625 + 30px + root.description-height;
+    min-height: ceil(root.items.length / root.columns) * (root.tall + 12px) - 12px;
+    for t[i] in root.items: Rectangle {
+        x: mod(i, root.columns) * (root.cell + 12px);
+        y: floor(i / root.columns) * (root.tall + 12px);
+        width: root.cell;
+        height: root.tall;
+        accessible-role: radio-button;
+        accessible-label: t.name;
+        accessible-checked: i == root.current;
+        accessible-action-default => {
+            root.picked(i);
+        }
+        Rectangle {
+            y: 0;
+            height: root.cell * 0.5625;
+            border-radius: Theme.radius;
+            clip: true;
+            background: Theme.canvas;
+            Image {
+                width: 100%;
+                height: 100%;
+                source: t.picture;
+                image-fit: cover;
+            }
+            if t.id == "": PlusMark {
+                source: Icons.plus;
+            }
+        }
+        Rectangle {
+            y: 0;
+            height: root.cell * 0.5625;
+            border-radius: Theme.radius;
+            border-width: i == root.current ? 3px : hit.has-hover ? 1px : 0px;
+            border-color: i == root.current ? Theme.accent : Theme.line-strong;
+        }
+        Label {
+            x: 0;
+            y: root.cell * 0.5625 + 5px;
+            width: parent.width;
+            height: 20px;
+            text: t.name;
+            strong: i == root.current;
+        }
+        Small {
+            x: 0;
+            y: root.cell * 0.5625 + 26px;
+            width: parent.width;
+            height: root.description-height;
+            wrap: word-wrap;
+            vertical-alignment: top;
+            text: t.about;
+            color: Theme.text-faint;
+        }
+        hit := TouchArea {
+            clicked => {
+                root.picked(i);
+            }
+        }
+    }
+}
+
+component Head inherits Text {
+    font-size: Theme.size;
+    font-weight: Theme.strong;
+    color: Theme.text;
+}
+
+export component Welcome inherits Rectangle {
+    background: Theme.window;
+    TouchArea { }
+    property <length> wide: min(1180px, root.width - 64px);
+    property <bool> two: root.width > 1100px;
+    VerticalLayout {
+        x: (root.width - root.wide) / 2;
+        width: root.wide;
+        y: 0;
+        height: root.height;
+        padding-top: 28px;
+        padding-bottom: 24px;
+        spacing: 18px;
+        HorizontalLayout {
+            height: 40px;
+            spacing: 12px;
+            VerticalLayout {
+                alignment: center;
+                Image {
+                    width: 32px;
+                    height: 32px;
+                    source: @image-url("../share/versehud.svg");
+                }
+            }
+            Text {
+                horizontal-stretch: 1;
+                text: "VerseHUD";
+                font-size: 24px;
+                font-weight: 600;
+                color: Theme.text;
+                vertical-alignment: center;
+            }
+            VerticalLayout {
+                alignment: center;
+                Segments {
+                    options: ["Polski", "English"];
+                    current: App.language;
+                    picked(i) => {
+                        App.language = i;
+                        App.changed-settings();
+                    }
+                }
+            }
+        }
+        LineH { }
+        HorizontalLayout {
+            vertical-stretch: 1;
+            spacing: 40px;
+            VerticalLayout {
+                width: root.two ? 460px : 400px;
+                alignment: start;
+                spacing: 12px;
+                Head {
+                    text: @tr("How much do you want to see?");
+                }
+                VerticalLayout {
+                    spacing: 10px;
+                    ModeCard {
+                        text: "Basic";
+                        about: @tr("Choose a layout and what it shows. Few controls.");
+                    }
+                    ModeCard {
+                        studio: true;
+                        text: "Studio";
+                        about: @tr("Layers, properties, rules, guides and a timeline.");
+                    }
+                }
+                Rectangle {
+                    height: 8px;
+                }
+                Head {
+                    text: @tr("Colours");
+                }
+                ThemeCards { }
+                Rectangle {
+                    height: 4px;
+                }
+                Small {
+                    text: @tr("Everything here can be changed later in the settings.");
+                    color: Theme.text-faint;
+                }
+            }
+            VerticalLayout {
+                horizontal-stretch: 1;
+                spacing: 12px;
+                Head {
+                    text: @tr("First project");
+                }
+                Scroll {
+                    vertical-stretch: 1;
+                    HorizontalLayout {
+                        padding-right: 12px;
+                        TemplateGrid {
+                            columns: root.two ? 3 : 2;
+                            description-height: Theme.size-small * 4.2;
+                            picked(i) => {
+                                App.template = i;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        LineH { }
+        HorizontalLayout {
+            spacing: 10px;
+            Small {
+                horizontal-stretch: 1;
+                wrap: word-wrap;
+                overflow: clip;
+                text: @tr("Pictures in the previews: SuperTuxKart. The numbers are samples.");
+                color: Theme.text-faint;
+            }
+            Button {
+                text: @tr("Read the guide");
+                clicked => {
+                    App.project("welcome-guide", "");
+                }
+            }
+            Button {
+                text: App.template == 0 ? @tr("Start with an empty project") : @tr("Start with this layout");
+                primary: true;
+                clicked => {
+                    App.finish-welcome();
+                }
+            }
+        }
+    }
+}
+
+component Settings inherits Dialog {
+    title: @tr("Settings");
+    wide: 640px;
+    closed => {
+        App.dialog = "";
+    }
+    FormRow {
+        text: @tr("Language");
+        HorizontalLayout {
+            alignment: start;
+            Segments {
+                options: ["Polski", "English"];
+                current: App.language;
+                picked(i) => {
+                    App.language = i;
+                    App.changed-settings();
+                }
+            }
+        }
+    }
+    FormRow {
+        text: @tr("Mode");
+        ModeCards { }
+    }
+    FormRow {
+        text: @tr("Theme");
+        ThemeCards { }
+    }
+    FormRow {
+        text: @tr("Main colour");
+        TintDots { }
+    }
+    FormRow {
+        text: @tr("Text size");
+        HorizontalLayout {
+            alignment: start;
+            Segments {
+                options: [@tr("Normal"), @tr("Larger"), @tr("Large")];
+                current: App.text-size;
+                picked(i) => {
+                    App.text-size = i;
+                    App.changed-settings();
+                }
+            }
+        }
+    }
+    LineH { }
+    Switch {
+        text: @tr("Show example runs on the list");
+        checked: App.examples;
+        toggled(on) => {
+            App.examples = on;
+            App.changed-settings();
+        }
+    }
+    Switch {
+        text: @tr("Show hints");
+        checked: App.hints;
+        toggled(on) => {
+            App.hints = on;
+            App.changed-settings();
+        }
+    }
+    LineH { }
+    FormRow {
+        text: @tr("Your files");
+        Small {
+            text: App.folder;
+            wrap: char-wrap;
+            overflow: clip;
+        }
+    }
+    Buttons {
+        Button {
+            text: @tr("Reset the panels");
+            clicked => {
+                App.reset-workspace();
+            }
+        }
+        Button {
+            text: @tr("Show the first start again");
+            clicked => {
+                App.dialog = "welcome";
+            }
+        }
+        Button {
+            text: @tr("Close");
+            primary: true;
+            clicked => {
+                App.dialog = "";
+            }
+        }
+    }
+}
+
+component NewProject inherits Dialog {
+    title: @tr("New project");
+    wide: 860px;
+    closed => {
+        App.dialog = "";
+    }
+    FormRow {
+        text: @tr("Name");
+        TextField {
+            text: App.new-name;
+            edited(t) => {
+                App.new-name = t;
+            }
+            accepted(t) => {
+                App.new-name = t;
+                App.create();
+            }
+        }
+    }
+    Scroll {
+        height: min(root.height - 260px, grid.min-height);
+        HorizontalLayout {
+            padding-right: 12px;
+            grid := TemplateGrid {
+                columns: 4;
+                picked(i) => {
+                    App.template = i;
+                }
+            }
+        }
+    }
+    Buttons {
+        Button {
+            text: @tr("Cancel");
+            clicked => {
+                App.dialog = "";
+            }
+        }
+        Button {
+            text: @tr("Create");
+            primary: true;
+            clicked => {
+                App.create();
+            }
+        }
+    }
+}
+
+component Rename inherits Dialog {
+    property <string> typed: App.target-name;
+    title: @tr("Rename");
+    wide: 420px;
+    closed => {
+        App.dialog = "";
+    }
+    TextField {
+        text: App.target-name;
+        edited(t) => {
+            root.typed = t;
+        }
+        accepted(t) => {
+            App.renamed(t);
+        }
+    }
+    Buttons {
+        Button {
+            text: @tr("Cancel");
+            clicked => {
+                App.dialog = "";
+            }
+        }
+        Button {
+            text: @tr("Rename");
+            primary: true;
+            enabled: root.typed != "";
+            clicked => {
+                App.renamed(root.typed);
+            }
+        }
+    }
+}
+
+component Leave inherits Dialog {
+    title: @tr("Save the changes in “{}”?", Hud.name);
+    wide: 480px;
+    closed => {
+        App.answer("cancel");
+    }
+    Note {
+        text: @tr("Changes that are not saved will be lost.");
+    }
+    Buttons {
+        Button {
+            text: @tr("Don't save");
+            clicked => {
+                App.answer("discard");
+            }
+        }
+        Button {
+            text: @tr("Cancel");
+            clicked => {
+                App.answer("cancel");
+            }
+        }
+        Button {
+            text: @tr("Save");
+            primary: true;
+            clicked => {
+                App.answer("save");
+            }
+        }
+    }
+}
+
+component Delete inherits Dialog {
+    title: @tr("Delete “{}”?", App.target-name);
+    wide: 480px;
+    closed => {
+        App.answer("cancel");
+    }
+    Note {
+        text: @tr("It goes to the “trash” folder next to your projects, so you can still get it back.");
+    }
+    Buttons {
+        Button {
+            text: @tr("Cancel");
+            clicked => {
+                App.answer("cancel");
+            }
+        }
+        Button {
+            text: @tr("Delete");
+            primary: true;
+            clicked => {
+                App.answer("delete");
+            }
+        }
+    }
+}
+
+component Recover inherits Dialog {
+    title: @tr("Restore unsaved changes?");
+    wide: 480px;
+    closable: false;
+    Note {
+        text: @tr("VerseHUD was closed before “{}” was saved. The last state was kept.", App.target-name);
+    }
+    Buttons {
+        Button {
+            text: @tr("Discard them");
+            clicked => {
+                App.answer("discard");
+            }
+        }
+        Button {
+            text: @tr("Restore");
+            primary: true;
+            clicked => {
+                App.answer("restore");
+            }
+        }
+    }
+}
+
+component KeyLine inherits HorizontalLayout {
+    in property <string> keys;
+    in property <string> text;
+    min-height: 26px;
+    spacing: 10px;
+    Label {
+        wrap: word-wrap;
+        overflow: clip;
+        width: 180px;
+        text: root.keys;
+        strong: true;
+    }
+    Label {
+        horizontal-stretch: 1;
+        text: root.text;
+        soft: true;
+        wrap: word-wrap;
+        overflow: clip;
+    }
+}
+
+component Guide inherits Dialog {
+    callback run(string);
+    title: @tr("Guide");
+    wide: 980px;
+    property <int> chapter: App.chapter;
+    changed chapter => {
+        reading.rewind();
+    }
+    closed => {
+        App.dialog = "";
+    }
+    LineH { }
+    HorizontalLayout {
+        preferred-height: root.height;
+        vertical-stretch: 1;
+        spacing: 18px;
+        Scroll {
+            width: 272px;
+            gap: 3px;
+            for title[i] in App.chapters: Rectangle {
+                height: max(Theme.control + 6px, name.preferred-height + 14px);
+                border-radius: Theme.radius;
+                background: i == App.chapter ? Theme.pressed : hit.has-hover ? Theme.hover : transparent;
+                accessible-role: button;
+                accessible-label: title;
+                accessible-action-default => {
+                    App.read-chapter(i);
+                }
+                Label {
+                    width: 34px;
+                    x: 0px;
+                    text: i + 1;
+                    soft: true;
+                    horizontal-alignment: center;
+                }
+                name := Label {
+                    x: 36px;
+                    width: parent.width - 48px;
+                    text: title;
+                    strong: i == App.chapter;
+                    color: self.strong ? Theme.accent-text : Theme.text;
+                    wrap: word-wrap;
+                    overflow: clip;
+                }
+                hit := TouchArea {
+                    clicked => {
+                        App.read-chapter(i);
+                    }
+                }
+            }
+        }
+        LineV { }
+        reading := Scroll {
+            horizontal-stretch: 1;
+            VerticalLayout {
+                padding-left: 4px;
+                padding-right: 16px;
+                padding-top: 6px;
+                padding-bottom: 8px;
+                spacing: 16px;
+                Text {
+                    text: App.chapters[App.chapter];
+                    color: Theme.text;
+                    font-weight: Theme.strong;
+                    font-size: Theme.size-title + 2px;
+                    wrap: word-wrap;
+                }
+                for b in App.guide-blocks: HorizontalLayout {
+                    spacing: 10px;
+                    if b.kind == "step": Text {
+                        width: 24px;
+                        text: "\{b.number}.";
+                        horizontal-alignment: right;
+                        color: Theme.accent-text;
+                        font-size: Theme.size + 1px;
+                        font-weight: Theme.strong;
+                    }
+                    if b.kind == "keys": Text {
+                        width: 164px;
+                        text: b.key == "hud" ? App.hud-key : b.key == "record" ? App.record-key : b.key;
+                        color: Theme.text;
+                        font-weight: Theme.strong;
+                        font-size: Theme.size + 1px;
+                        wrap: word-wrap;
+                    }
+                    if b.kind != "action": Text {
+                        horizontal-stretch: 1;
+                        text: b.text;
+                        font-size: Theme.size + 1px;
+                        color: b.kind == "tip" ? Theme.text-soft : Theme.text;
+                        wrap: word-wrap;
+                    }
+                    if b.kind == "action": Button {
+                        text: b.text;
+                        clicked => {
+                            root.run(b.target);
+                        }
+                    }
+                    if b.kind == "action": Rectangle { horizontal-stretch: 1; }
+                }
+            }
+        }
+    }
+    LineH { }
+    HorizontalLayout {
+        spacing: 10px;
+        Small {
+            horizontal-stretch: 1;
+            text: "\{App.chapter + 1} / \{App.chapters.length}";
+        }
+        Button {
+            text: @tr("Previous");
+            enabled: App.chapter > 0;
+            clicked => {
+                App.read-chapter(App.chapter - 1);
+            }
+        }
+        Button {
+            text: @tr("Next");
+            primary: true;
+            enabled: App.chapter + 1 < App.chapters.length;
+            clicked => {
+                App.read-chapter(App.chapter + 1);
+            }
+        }
+    }
+}
+
+component Shortcuts inherits Dialog {
+    title: @tr("Keyboard and mouse");
+    wide: 980px;
+    closed => {
+        App.dialog = "";
+    }
+    list := Scroll {
+        height: min(list.body-height, root.height - 168px);
+        gap: 8px;
+        Head {
+            text: @tr("In a game");
+        }
+        KeyLine {
+            keys: App.hud-key;
+            text: @tr("Show or hide the overlay");
+        }
+        KeyLine {
+            keys: App.record-key;
+            text: @tr("Start or stop recording");
+        }
+        Note {
+            text: @tr("Turn on “Shortcuts in a game” in “Show in a game” and keep VerseHUD open.");
+        }
+        LineH { }
+        Head {
+            text: @tr("In VerseHUD");
+        }
+        HorizontalLayout {
+            spacing: 24px;
+            padding-right: 12px;
+            VerticalLayout {
+                horizontal-stretch: 1;
+                preferred-width: 100px;
+                alignment: start;
+                for k in [
+                    { a: "Ctrl+1 … Ctrl+4", b: @tr("Overview, HUD, Benchmark, Graphics") },
+                    { a: "Ctrl+N, Ctrl+O", b: @tr("New project, list of projects") },
+                    { a: "Ctrl+S", b: @tr("Save") },
+                    { a: "Ctrl+E", b: @tr("Save the picture") },
+                    { a: "Ctrl+Z, Ctrl+Shift+Z", b: @tr("Undo, redo") },
+                    { a: "Ctrl+C, Ctrl+X, Ctrl+V", b: @tr("Copy, cut, paste") },
+                    { a: "Ctrl+Alt+C, Ctrl+Alt+V", b: @tr("Copy the look, paste the look") },
+                    { a: "Ctrl+D, Delete", b: @tr("Duplicate, delete") },
+                    { a: "Ctrl+A, Esc", b: @tr("Select all, clear the selection") },
+                    { a: "Ctrl+G, Ctrl+Shift+G", b: @tr("Group, split into elements") },
+                    { a: "Ctrl+], Ctrl+[", b: @tr("Move up, move down") },
+                ]: KeyLine {
+                    keys: k.a;
+                    text: k.b;
+                }
+            }
+            VerticalLayout {
+                horizontal-stretch: 1;
+                preferred-width: 100px;
+                alignment: start;
+                for k in [
+                    { a: @tr("Arrows, Shift"), b: @tr("Move by 1 or 10 pixels") },
+                    { a: @tr("Alt while dragging"), b: @tr("Without snapping") },
+                    { a: @tr("Shift on a corner"), b: @tr("Keep the proportions, for a panel: only its frame") },
+                    { a: @tr("Ctrl+wheel, middle button"), b: @tr("Zoom, pan") },
+                    { a: "V, H, G, S", b: @tr("Select, pan, grid, snapping") },
+                    { a: @tr("Space"), b: @tr("Play or stop the preview") },
+                    { a: "F3, F4, F9", b: @tr("Left panel, right panel, canvas only") },
+                    { a: "I, O, Z", b: @tr("Chart: start, end, zoom") },
+                    { a: "Home", b: @tr("Chart: whole run") },
+                    { a: "Ctrl+M", b: @tr("Switch between Basic and Studio") },
+                    { a: "Ctrl+,  F1", b: @tr("Settings, this list") },
+                ]: KeyLine {
+                    keys: k.a;
+                    text: k.b;
+                }
+            }
+        }
+    }
+}
+
+component About inherits Dialog {
+    title: "VerseHUD " + App.version;
+    wide: 520px;
+    closed => {
+        App.dialog = "";
+    }
+    Note {
+        text: @tr("Overlay constructor and benchmark analysis for games on Linux.");
+    }
+    Note {
+        text: "© 2026 DevŁukaszNowak, GNU GPL v3\ngithub.com/DevLukaszNowak/VerseHUD";
+    }
+    Small {
+        text: @tr("Fonts: IBM Plex Sans, Hanken Grotesk, Open Sans, Barlow (OFL). Icons: Phosphor (MIT). Example pictures: SuperTuxKart team (CC BY).");
+        wrap: word-wrap;
+        overflow: clip;
+    }
+    LineH { }
+    HorizontalLayout {
+        alignment: start;
+        AboutSlint { }
+    }
+    Buttons {
+        Button {
+            text: @tr("Close");
+            primary: true;
+            clicked => {
+                App.dialog = "";
+            }
+        }
+    }
+}
+
+component GameRow inherits Rectangle {
+    in property <Game> data;
+    height: Theme.control + 12px;
+    background: over.has-hover ? Theme.hover : transparent;
+    accessible-role: list-item;
+    accessible-label: root.data.name;
+    over := TouchArea { }
+    HorizontalLayout {
+        padding-left: 10px;
+        padding-right: 14px;
+        spacing: 12px;
+        VerticalLayout {
+            alignment: center;
+            if !root.data.blocked: Switch {
+                checked: root.data.on;
+                accessible-label: root.data.name;
+                toggled(on) => {
+                    App.game-switch(root.data.key, on);
+                }
+            }
+            if root.data.blocked: Image {
+                width: 48px;
+                height: 18px;
+                source: Icons.lock-simple;
+                colorize: Theme.text-faint;
+                image-fit: contain;
+            }
+        }
+        Label {
+            horizontal-stretch: 1;
+            text: root.data.name;
+            strong: root.data.on;
+            soft: root.data.blocked;
+        }
+        Small {
+            horizontal-stretch: 0;
+            text: root.data.note;
+            color: root.data.waiting ? Theme.warn : Theme.text-faint;
+        }
+        if root.data.on: VerticalLayout {
+            alignment: center;
+            Select {
+                width: 190px;
+                options: App.profiles;
+                current: root.data.profile;
+                picked(i) => {
+                    App.game-profile(root.data.key, i);
+                }
+            }
+        }
+        if root.data.on && !root.data.waiting: VerticalLayout {
+            alignment: center;
+            Button {
+                text: @tr("Play this game");
+                clicked => {
+                    App.game-play(root.data.key);
+                }
+            }
+        }
+    }
+}
+
+component Capture inherits Dialog {
+    property <bool> other: !App.steam-found;
+    title: @tr("Show in a game");
+    wide: 900px;
+    closed => {
+        App.dialog = "";
+    }
+    content := Scroll {
+        height: min(content.body-height, root.height - shortcuts.preferred-height - (Theme.studio ? 200px : 234px));
+        pad: 9px;
+        gap: Theme.studio ? 12px : 16px;
+        if App.helper-note != "": Note {
+            color: Theme.bad;
+            text: App.helper-note;
+        }
+        FormRow {
+            text: @tr("Usual overlay");
+            Select {
+                options: App.overlays;
+                current: App.overlay;
+                hint: @tr("Choose an overlay");
+                picked(i) => {
+                    App.pick-overlay(i);
+                }
+            }
+        }
+        if App.game-name != "": Rectangle {
+            border-width: 1px;
+            border-color: App.game-drawing ? Theme.accent : Theme.line;
+            border-radius: Theme.radius;
+            HorizontalLayout {
+                padding: 10px;
+                padding-left: 14px;
+                spacing: 8px;
+                VerticalLayout {
+                    horizontal-stretch: 1;
+                    alignment: center;
+                    spacing: 2px;
+                    Label {
+                        text: App.game-name;
+                        strong: true;
+                    }
+                    Small {
+                        text: App.game-state;
+                        wrap: word-wrap;
+                        overflow: clip;
+                    }
+                }
+                if App.game-drawing: VerticalLayout {
+                    alignment: center;
+                    Button {
+                        text: App.game-visible ? @tr("Hide the overlay") : @tr("Show the overlay");
+                        clicked => {
+                            App.game-order(App.game-visible ? "hud-off" : "hud-on");
+                        }
+                    }
+                }
+                if App.game-live: VerticalLayout {
+                    alignment: center;
+                    Button {
+                        text: App.game-recording ? @tr("Stop recording") : @tr("Record");
+                        clicked => {
+                            App.game-order(App.game-recording ? "stop" : "record");
+                        }
+                    }
+                }
+            }
+        }
+        if App.game-live && !App.game-recording: HorizontalLayout {
+            spacing: 10px;
+            alignment: start;
+            Label {
+                text: @tr("Record for");
+            }
+            NumberField {
+                width: 110px;
+                value: App.record-minutes;
+                unit: "min";
+                digits: 1;
+                step: 0.5;
+                minimum: 0.1;
+                maximum: 240;
+                edited(v, busy) => {
+                    App.record-minutes = v;
+                }
+            }
+            Label {
+                text: @tr("starting after");
+            }
+            NumberField {
+                width: 100px;
+                value: App.record-delay;
+                unit: "s";
+                maximum: 600;
+                minimum: 0;
+                edited(v, busy) => {
+                    App.record-delay = v;
+                }
+            }
+            Small {
+                text: @tr("Time to leave the menu of the game.");
+                wrap: word-wrap;
+                overflow: clip;
+                color: Theme.text-faint;
+            }
+        }
+        if App.game-result != "": HorizontalLayout {
+            spacing: 12px;
+            Label {
+                horizontal-stretch: 1;
+                text: App.game-result;
+                strong: true;
+            }
+            Button {
+                text: @tr("Show the results");
+                primary: true;
+                clicked => {
+                    App.show-result();
+                }
+            }
+        }
+        if App.steam-found: HorizontalLayout {
+            spacing: 12px;
+            Head {
+                horizontal-stretch: 1;
+                text: @tr("Your games from Steam");
+                vertical-alignment: center;
+            }
+            TextField {
+                width: 240px;
+                icon: Icons.magnifying-glass;
+                hint: @tr("Search");
+                edited(t) => {
+                    App.game-search(t);
+                }
+            }
+        }
+        if App.steam-found: Rectangle {
+            height: clamp(App.games.length * (Theme.control + 12px) + 2px, 70px, max(130px, root.height - 470px));
+            border-width: 1px;
+            border-color: Theme.line;
+            border-radius: Theme.radius;
+            if App.games.length == 0: Label {
+                horizontal-alignment: center;
+                soft: true;
+                text: App.games-found == 0 ? @tr("No installed games found.") : @tr("No game with this name.");
+            }
+            Scroll {
+                x: 1px;
+                y: 1px;
+                width: parent.width - 2px;
+                height: parent.height - 2px;
+                for g in App.games: GameRow {
+                    data: g;
+                }
+            }
+        }
+        if App.steam-waits > 0 && App.steam-on: Note {
+            color: Theme.warn;
+            text: @tr("Close Steam completely (menu Steam → Exit). The switches start to work by themselves a moment later, then you can open it again.");
+        }
+        if App.games-note != "": Small {
+            text: App.games-note;
+            wrap: word-wrap;
+            overflow: clip;
+        }
+        if !App.steam-found: Note {
+            text: @tr("Steam was not found on this computer. In another launcher put this in front of the command of the game:");
+        }
+        if root.other: HorizontalLayout {
+            spacing: 8px;
+            Rectangle {
+                horizontal-stretch: 1;
+                height: command.preferred-height + 14px;
+                background: Theme.field;
+                border-width: 1px;
+                border-color: Theme.line;
+                border-radius: Theme.radius;
+                command := TextInput {
+                    x: 8px;
+                    y: 7px;
+                    width: parent.width - 16px;
+                    text: App.launch;
+                    read-only: true;
+                    color: Theme.text;
+                    font-size: Theme.size-small;
+                    wrap: char-wrap;
+                    selection-background-color: Theme.accent;
+                    selection-foreground-color: Theme.on-accent;
+                }
+            }
+            VerticalLayout {
+                alignment: center;
+                Button {
+                    text: @tr("Copy");
+                    clicked => {
+                        command.select-all();
+                        command.copy();
+                        App.copy-launch();
+                    }
+                }
+            }
+        }
+        Small {
+            text: @tr("Works in games with Vulkan and in Windows games started with Proton. The overlay appears when the game starts, so a game that is already running has to be started again.") + (App.steam-boxed ? " " + @tr("Steam from Flathub has not been tested yet.") : "");
+            wrap: word-wrap;
+            overflow: clip;
+        }
+    }
+    shortcuts := HorizontalLayout {
+        spacing: 12px;
+        Switch {
+            text: @tr("Shortcuts in a game");
+            checked: App.shortcuts;
+            toggled(on) => {
+                App.switch-shortcuts(on);
+            }
+        }
+        Small {
+            horizontal-stretch: 1;
+            text: App.shortcuts-text;
+            wrap: word-wrap;
+            overflow: clip;
+        }
+    }
+    Buttons {
+        Button {
+            text: @tr("Guide");
+            flat: true;
+            clicked => {
+                App.project("guide", "game");
+            }
+        }
+        if App.games-on > 0: Button {
+            text: @tr("Turn off in all games");
+            flat: true;
+            clicked => {
+                App.all-games-off();
+            }
+        }
+        if App.steam-found: Button {
+            text: @tr("Another launcher…");
+            flat: true;
+            clicked => {
+                root.other = !root.other;
+            }
+        }
+        Button {
+            text: @tr("Close");
+            primary: true;
+            clicked => {
+                App.dialog = "";
+            }
+        }
+    }
+}
+
+export component Dialogs inherits Rectangle {
+    callback run(string);
+    if App.dialog == "guide": Guide {
+        run(id) => {
+            root.run(id);
+        }
+    }
+    if App.dialog == "settings": Settings { }
+    if App.dialog == "new": NewProject { }
+    if App.dialog == "rename": Rename { }
+    if App.dialog == "leave": Leave { }
+    if App.dialog == "delete": Delete { }
+    if App.dialog == "recover": Recover { }
+    if App.dialog == "keys": Shortcuts { }
+    if App.dialog == "about": About { }
+    if App.dialog == "capture": Capture { }
+    if App.dialog == "welcome": Welcome { }
+}
+
+// One line of help for the current screen. Closing it hides hints of that screen for good.
+export component HintBar inherits Rectangle {
+    property <bool> on: App.hints && App.hint != "";
+    height: root.on ? line.preferred-height : 0px;
+    visible: root.on;
+    vertical-stretch: 0;
+    background: Theme.accent.mix(Theme.panel, 0.12);
+    line := HorizontalLayout {
+        padding-left: Theme.pad + 2px;
+        padding-right: 6px;
+        padding-top: 4px;
+        padding-bottom: 4px;
+        spacing: 8px;
+        VerticalLayout {
+            alignment: center;
+            Image {
+                width: 16px;
+                height: 16px;
+                source: Icons.info;
+                colorize: Theme.accent-text;
+            }
+        }
+        Label {
+            horizontal-stretch: 1;
+            text: App.hint;
+        }
+        IconButton {
+            icon: Icons.x;
+            size: 26px;
+            icon-size: 14px;
+            tip: @tr("Hide this hint");
+            clicked => {
+                App.hide-hint();
+            }
+        }
+    }
+}

@@ -1,0 +1,9 @@
+{
+    "edition": "1.19",
+    "main": "main.slint",
+    "library-paths": {
+        "look": "look.slint",
+        "gameopt-ui": "gameopt-ui",
+        "performance": "performance"
+    }
+}

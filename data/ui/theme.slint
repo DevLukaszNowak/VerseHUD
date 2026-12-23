@@ -1,0 +1,109 @@
+// Look of VerseHUD. Colours depend on the theme and the accent, sizes on the mode.
+// Change a value, save, and `--live` reopens the window. Program logic is elsewhere.
+import "assets/fonts/IBMPlexSans.ttf";
+import "assets/fonts/HankenGrotesk.ttf";
+
+export global Theme {
+    in-out property <int> scheme: 2; // 0 light, 1 dark, 2 graphite
+    in-out property <int> tint; // 0 of the theme, 1 blue, 2 raspberry, 3 amber, 4 violet
+    in-out property <bool> studio: true;
+    in-out property <length> extra; // larger text
+    out property <bool> dark: root.scheme > 0;
+    out property <int> hue: root.tint > 0 ? root.tint - 1 : root.scheme == 0 ? 1 : root.scheme == 1 ? 0 : 2;
+
+    // --- colours: light, dark, graphite
+    out property <color> window: root.scheme == 0 ? #EFF2F5 : root.scheme == 1 ? #20242B : #17181B; // window
+    out property <color> panel: root.scheme == 0 ? #FAFBFC : root.scheme == 1 ? #272C34 : #222327; // panels and bars
+    out property <color> chart: root.scheme == 0 ? #FFFFFF : root.scheme == 1 ? #1C2128 : #1A1B1E; // charts and tables
+    out property <color> field: root.scheme == 0 ? #FFFFFF : root.scheme == 1 ? #1B2027 : #17181B; // text fields
+    out property <color> raised: root.scheme == 0 ? #FFFFFF : root.scheme == 1 ? #2C313A : #2A2B30; // menus and dialogs
+    out property <color> canvas: root.scheme == 0 ? #D3D9E1 : root.scheme == 1 ? #14181E : #0E0F11; // around the picture
+    out property <color> text: root.scheme == 0 ? #17202B : root.scheme == 1 ? #F1F4F9 : #EDEDF0; // main text
+    out property <color> text-soft: root.scheme == 0 ? #44515F : root.scheme == 1 ? #C3CDDA : #BFC1CA; // secondary text
+    out property <color> text-faint: root.scheme == 0 ? #5A6878 : root.scheme == 1 ? #9DAABB : #A0A7B5; // captions and units
+    out property <color> text-off: root.scheme == 0 ? #8A95A3 : root.scheme == 1 ? #75818F : #7C828F; // disabled
+    out property <color> line: root.scheme == 0 ? #D7DDE5 : root.scheme == 1 ? #3A424E : #34363C; // thin lines
+    out property <color> line-strong: root.scheme == 0 ? #9AA6B5 : root.scheme == 1 ? #5F6B7C : #575A64; // outlines
+    out property <color> hover: root.scheme == 0 ? #E6EBF1 : root.scheme == 1 ? #333C49 : #2F3136; // under the pointer
+    out property <color> pressed: root.scheme == 0 ? #D6DEE8 : root.scheme == 1 ? #3D495A : #3B3D44; // pressed
+    out property <color> s1: root.scheme == 0 ? #125BA7 : root.scheme == 1 ? #85BBFF : #80BEFA; // series A
+    out property <color> s2: root.scheme == 0 ? #B34F06 : root.scheme == 1 ? #FFB36B : #D59BFF; // series B
+    out property <color> s3: root.scheme == 0 ? #00705B : root.scheme == 1 ? #64D5BD : #76D1A8; // series 3
+    out property <color> s4: root.scheme == 0 ? #793FA0 : root.scheme == 1 ? #D3A4FC : #E9D27A; // series 4
+    out property <color> ok: root.scheme == 0 ? #1D7A3E : root.scheme == 1 ? #7ED492 : #76D1A8; // better
+    out property <color> warn: root.scheme == 0 ? #A65F00 : root.scheme == 1 ? #F2B45A : #F3A24C; // attention
+    out property <color> bad: root.scheme == 0 ? #A12936 : root.scheme == 1 ? #FF9C9C : #FF8F8F; // worse
+    out property <color> button: root.scheme == 0 ? #FFFFFF : root.scheme == 1 ? #323842 : #303238; // buttons
+    out property <color> section-fill: root.scheme == 0 ? #F0F3F6 : root.scheme == 1 ? #2C323B : #2A2B30; // section headers
+    out property <color> section-text: root.scheme == 0 ? #17202B : root.scheme == 1 ? #F1F4F9 : #D5D6DC; // section titles
+    out property <color> tip: root.scheme == 0 ? #27303B : root.scheme == 1 ? #F1F4F9 : #EDEDF0; // tooltips
+    out property <color> tip-text: root.scheme == 0 ? #FFFFFF : root.scheme == 1 ? #19232F : #17181B; // text of tooltips
+    out property <color> shadow: root.scheme == 0 ? #1B263430 : root.scheme == 1 ? #00000080 : #000000A0; // shadows
+    out property <color> grid-chart: root.scheme == 0 ? #E3E8EE : root.scheme == 1 ? #2F3640 : #2A2C31; // chart grid
+    out property <color> shade: root.scheme == 0 ? #EFF2F5C0 : root.scheme == 1 ? #14181EB0 : #0E0F11B0; // outside the visible range
+
+    // --- accents: blue, raspberry, amber, violet; light and dark variant
+    out property <color> accent: root.hue == 0 ? (root.dark ? #87BDFF : #145599) : root.hue == 1 ? (root.dark ? #F07CA6 : #A81E56) : root.hue == 2 ? (root.dark ? #F2B75C : #855000) : (root.dark ? #BFA4FF : #5B3FA8); // main colour
+    out property <color> on-accent: root.hue == 0 ? (root.dark ? #10233C : #FFFFFF) : root.hue == 1 ? (root.dark ? #32061A : #FFFFFF) : root.hue == 2 ? (root.dark ? #241907 : #FFFFFF) : (root.dark ? #1E0F3D : #FFFFFF); // text on the main colour
+    out property <color> focus: root.hue == 0 ? (root.dark ? #A1CDFF : #1F6FC4) : root.hue == 1 ? (root.dark ? #F6A3C1 : #A81E56) : root.hue == 2 ? (root.dark ? #FFC974 : #A06400) : (root.dark ? #D0BBFF : #6E50C4); // keyboard outline
+    out property <color> accent-text: root.accent;
+    out property <color> selected: root.scheme == 2 ? #41444D : root.accent.mix(root.panel, root.dark ? 0.26 : 0.13); // chosen row
+    out property <color> selected-text: root.scheme == 2 ? #FFFFFF : root.text;
+    out property <color> menu-hover: root.accent;
+    out property <color> menu-hover-text: root.on-accent;
+    out property <color> mark: root.accent.with-alpha(0.14); // chosen range
+    out property <[color]> swatches: [#FFFFFF,#B9C2CC,#12161B,#8BD17C,#F2A541,#F0524F,#7FB6E6,#C9B36A,#E9EEF3,#6B7683,#2A313A,#4FA36A,#D07C1C,#B8302E,#3E6F9C,#8FA7E8];
+
+    // --- editor canvas, on top of any game picture
+    out property <color> selection: root.hue == 0 ? #2F8BFF : root.hue == 1 ? #D2316F : root.hue == 2 ? #F2B75C : #9A6BFF;
+    out property <color> selection-text: root.hue == 2 ? #241907 : #FFFFFF;
+    out property <color> handle: white;
+    out property <bool> handle-round: !root.studio;
+    out property <length> handle-size: root.studio ? 8px : 10px;
+    out property <length> selection-width: root.studio ? 1px : 2px;
+    out property <color> snap: root.hue == 0 ? #FF4FA0 : #5AD1FF;
+    out property <color> guide: #2BB5D8;
+    out property <color> grid: #FFFFFF30;
+    out property <color> line-menu: root.studio ? root.line-strong : root.line;
+    out property <color> knob: root.dark ? #EDEDF0 : #FFFFFF;
+
+    // --- text
+    out property <string> font: root.studio ? "IBM Plex Sans" : "Hanken Grotesk";
+    out property <length> size: (root.studio ? 13px : 15px) + root.extra;
+    out property <length> size-small: (root.studio ? 12px : 13px) + root.extra;
+    out property <length> size-axis: 12px + root.extra;
+    out property <length> section-size: root.size;
+    out property <length> size-title: (root.studio ? 15px : 20px) + root.extra;
+    out property <length> size-large: (root.studio ? 18px : 34px) + root.extra;
+    out property <int> normal: 400;
+    out property <int> strong: 600;
+
+    // --- shape and spacing
+    out property <length> control: (root.studio ? 28px : 36px) + root.extra;
+    out property <length> field-height: (root.studio ? 26px : 36px) + root.extra;
+    out property <length> row: (root.studio ? 26px : 36px) + root.extra;
+    out property <length> section: (root.studio ? 28px : 40px) + root.extra;
+    out property <length> section-top: root.studio ? 8px : 4px;
+    out property <length> pad: root.studio ? 10px : 18px;
+    out property <length> gap: root.studio ? 6px : 10px;
+    out property <length> radius: root.studio ? 3px : 8px;
+    out property <length> radius-small: root.studio ? 2px : 4px;
+    out property <length> radius-menu: root.studio ? 4px : 12px;
+    out property <length> icon: root.studio ? 16px : 20px;
+    out property <length> label-width: (root.studio ? 92px : 116px) + 5 * root.extra;
+    out property <length> menu-width: root.studio ? 252px : 268px;
+    out property <length> menu-row: (root.studio ? 26px : 38px) + root.extra;
+    out property <length> menu-pad: root.studio ? 4px : 8px;
+    out property <length> menu-inset: root.studio ? 6px : 10px;
+    out property <bool> outlined: root.studio || !root.dark;
+    out property <bool> segments-boxed: root.studio;
+    out property <length> stroke: root.studio ? 1px : 1.5px;
+
+    // --- time of transitions
+    out property <duration> fast: root.studio ? 60ms : 120ms;
+    out property <duration> normal-time: root.studio ? 90ms : 180ms;
+
+    public pure function series(i: int) -> color {
+        return i == 0 ? root.s1 : i == 1 ? root.s2 : i == 2 ? root.s3 : root.s4;
+    }
+}

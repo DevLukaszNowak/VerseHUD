@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+<title>Frame time · <!--name--></title>
+<style>
+*{box-sizing:border-box}
+body{background:#0b1018;color:#f2f6fa;font:16px/1.5 system-ui,sans-serif;margin:0 auto;padding:clamp(16px,4vw,70px);max-width:1800px}
+header,nav,footer{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+h1{font-size:clamp(24px,3vw,42px);margin:0;overflow-wrap:anywhere}
+nav{gap:6px}
+button{color:inherit;background:#182231;border:1px solid #485b71;border-radius:5px;font:inherit;min-width:44px;padding:8px 13px;cursor:pointer}
+button:hover{background:#2a3545}
+:focus-visible{outline:2px solid #f2c260;outline-offset:3px}
+p,dt,footer{color:#aab6c5}
+dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:16px;border-block:1px solid #2a3545;padding:18px 0;margin:20px 0}
+dd{font-size:clamp(22px,2.4vw,36px);margin:0;font-variant-numeric:tabular-nums;font-weight:600}
+figure{position:relative;margin:0 0 16px}
+canvas{display:block;width:100%;height:clamp(260px,43vh,630px);touch-action:none;cursor:crosshair}
+#guide{position:absolute;inset:0;pointer-events:none}
+output{color:#f2f6fa;font-variant-numeric:tabular-nums}
+aside{color:#f2c260;font-weight:600;margin-top:24px}
+</style>
+<header><h1><!--name--></h1>
+<nav aria-label="Chart controls">
+<button id="back" aria-label="Pan left">←</button><button id="forward" aria-label="Pan right">→</button>
+<button id="out" aria-label="Zoom out">−</button><button id="in" aria-label="Zoom in">+</button>
+<button id="reset">Reset</button>
+</nav></header>
+<p id="help">Wheel or + / − to zoom. Drag or use ← / → to pan. Shift + drag or Shift + arrows to select. Use [ and ] to inspect frames. Esc resets.</p>
+<dl aria-live="polite">
+<div><dt>Average · FPS</dt><dd id="avg_fps"></dd></div>
+<div><dt>P1 · FPS</dt><dd id="p1_fps"></dd></div>
+<div><dt>1% Low Average · FPS</dt><dd id="low1_avg_fps"></dd></div>
+<div><dt>Stutters</dt><dd id="stutter_count"></dd></div>
+</dl>
+<figure><canvas id="chart" tabindex="0" aria-label="Frame time in milliseconds by elapsed seconds" aria-describedby="help"></canvas><canvas id="guide" aria-hidden="true"></canvas></figure>
+<footer><span id="range"></span><output id="cursor"></output></footer>
+<!--notice-->
+<script>
+'use strict';
+/*DATA*/
+const time=new Float64Array(count), ns=new Float64Array(count);
+let offset=0;
+function read(){
+  let value=0, factor=1, b;
+  do {
+    b=raw.charCodeAt(offset++);
+    value+=(b&127)*factor;
+    factor*=128;
+  } while(b&128);
+  return value;
+}
+for(let i=0;i<count;i++){
+  const code=read(), delta=Math.floor(code/2);
+  time[i]=(i?time[i-1]:0)+delta;
+  const duration=logged?read():i?delta:0;
+  ns[i]=code%2?0:duration;
+}
+function lowerBound(t){
+  let a=0,b=count;
+  while(a<b){
+    const mid=(a+b)>>>1;
+    if(time[mid]<t)a=mid+1;else b=mid;
+  }
+  return a;
+}
+function stutters(first,end){
+  const window=new Float64Array(30);
+  let total=0,pairs=false;
+  for(let i=first;i<end;i++){
+    if(!ns[i])continue;
+    if(i>first && ns[i-1])pairs=true;
+    if(ns[i]<=4e6)continue;
+    let n=0;
+    for(let j=i-1;j>=Math.max(i-15,first)&&ns[j];j--)window[n++]=ns[j];
+    for(let j=i+1;j<Math.min(i+16,end)&&ns[j];j++)window[n++]=ns[j];
+    if(!n)continue;
+    window.subarray(0,n).sort();
+    const median=(window[(n-1)>>1]+window[n>>1])/2;
+    if(ns[i]>=2.5*median && ns[i]-median>=4e6)total++;
+  }
+  return pairs?total:null;
+}
+function metrics(start,stop){
+  const first=lowerBound(start)+(logged?0:1), end=lowerBound(stop+1);
+  const values=new Float64Array(Math.max(0,end-first));
+  let n=0,sum=0;
+  for(let i=first;i<end;i++){
+    if(ns[i]){values[n++]=ns[i];sum+=ns[i]}
+  }
+  const result={avg_fps:n?1e9/(sum/n):null,p1_fps:null,low1_avg_fps:null,stutter_count:null};
+  if(n>=100){
+    values.subarray(0,n).sort();
+    const p=.99*(n-1), a=Math.floor(p);
+    result.p1_fps=1e9/(values[a]+(values[Math.ceil(p)]-values[a])*(p-a));
+    if(!sampled){
+      const k=Math.ceil(n/100);
+      let tail=0;
+      for(let i=n-k;i<n;i++)tail+=values[i];
+      result.low1_avg_fps=1e9*k/tail;
+    }
+  }
+  if(n>=31&&!sampled)result.stutter_count=stutters(first,end);
+  return result;
+}
+const el=id=>document.getElementById(id);
+const canvas=el('chart'),guide=el('guide'),ctx=canvas.getContext('2d'),overlay=guide.getContext('2d');
+const duration=Math.max(1,time[count-1]||0);
+const left=68,topY=18,clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
+let start=0,span=duration,selection=null,focusTime=duration/2,drag=null;
+let width,height,peak,ratio,anchor=null;
+const x=t=>left+width*(t-start)/span;
+const y=i=>topY+height*(1-ns[i]/peak);
+const sec=t=>(t/1e9).toFixed(span<1e8?6:3)+' s';
+function nice(raw){
+  const unit=10**Math.floor(Math.log10(raw));
+  return unit*[1,2,2.5,5,10].find(m=>m*unit>=raw*.999999);
+}
+function label(value,step){
+  let digits=0;
+  while(digits<9&&Math.abs(step*10**digits-Math.round(step*10**digits))>1e-6)digits++;
+  return value.toFixed(digits);
+}
+function summary(){
+  const [a,b]=selection||[0,duration];
+  const result=metrics(a,b);
+  for(const [key,value] of Object.entries(result)){
+    el(key).textContent=value===null?'–':value.toFixed(key==='stutter_count'?0:1);
+  }
+  el('range').textContent=(selection?'Selection':'Full session')+'  '+sec(a)+' – '+sec(b)+(sampled?' · sampled':'');
+}
+function cursor(){
+  overlay.clearRect(0,0,guide.clientWidth,guide.clientHeight);
+  if(selection){
+    overlay.fillStyle='rgba(74,125,224,.24)';
+    const a=clamp(x(selection[0]),left,left+width),b=clamp(x(selection[1]),left,left+width);
+    overlay.fillRect(a,topY,b-a,height);
+  }
+  let i=Math.min(count-1,lowerBound(focusTime));
+  if(i>0&&focusTime-time[i-1]<time[i]-focusTime)i--;
+  if(i<0){el('cursor').textContent='–';return}
+  el('cursor').textContent='Frame '+i+'   /   '+sec(time[i])+'   /   '+(ns[i]?(ns[i]/1e6).toFixed(3)+' ms':'–');
+  const at=x(time[i]);
+  if(at<left||at>left+width)return;
+  overlay.fillStyle='#aab6c5';
+  overlay.fillRect(at,topY,1,height);
+  if(ns[i]){
+    overlay.fillStyle='#f2c260';
+    overlay.beginPath();overlay.arc(at,y(i),4,0,Math.PI*2);overlay.fill();
+  }
+}
+function draw(){
+  const first=lowerBound(start),end=lowerBound(start+span+1);
+  peak=0;
+  for(let i=first;i<end;i++)peak=Math.max(peak,ns[i]);
+  const row=nice(Math.max(1,peak*1.05)/5);
+  peak=Math.ceil(Math.max(1,peak*1.05)/row)*row;
+  ctx.clearRect(0,0,canvas.clientWidth,canvas.clientHeight);
+  ctx.font='14px system-ui';ctx.textAlign='right';ctx.textBaseline='middle';
+  ctx.fillStyle='#aab6c5';ctx.strokeStyle='#2a3545';
+  for(let i=0;i*row<peak*1.001;i++){
+    const at=topY+height*(1-i*row/peak);
+    ctx.fillText(label(i*row/1e6,row/1e6)+' ms',left-9,at,left-12);
+    ctx.beginPath();ctx.moveTo(left,at);ctx.lineTo(left+width,at);ctx.stroke();
+  }
+  ctx.textAlign='center';
+  const step=nice(span/Math.max(1,Math.floor(width/112)));
+  for(let i=Math.ceil(start/step);i*step<=start+span;i++){
+    ctx.fillText(label(i*step/1e9,step/1e9)+' s',x(i*step),topY+height+23,96);
+  }
+  ctx.strokeStyle='#1baf7a';ctx.lineWidth=1.5;ctx.lineJoin='round';ctx.lineCap='round';
+  ctx.beginPath();
+  let pen=false;
+  for(let i=first;i<end;){
+    if(!ns[i]){pen=false;i++;continue}
+    const column=Math.floor(x(time[i])*ratio);
+    let lo=i,hi=i++;
+    while(i<end&&ns[i]&&Math.floor(x(time[i])*ratio)===column){
+      if(ns[i]<ns[lo])lo=i;
+      if(ns[i]>ns[hi])hi=i;
+      i++;
+    }
+    const a=Math.min(lo,hi),b=Math.max(lo,hi);
+    if(!pen)ctx.moveTo(x(time[a]),y(a));else ctx.lineTo(x(time[a]),y(a));
+    ctx.lineTo(x(time[b]),y(b));pen=true;
+  }
+  ctx.stroke();ctx.lineWidth=1;cursor();
+}
+function resize(){
+  ratio=window.devicePixelRatio||1;
+  for(const c of [canvas,guide]){
+    c.width=Math.round(c.clientWidth*ratio);c.height=Math.round(c.clientHeight*ratio);
+    c.getContext('2d').scale(ratio,ratio);
+  }
+  width=Math.max(1,canvas.clientWidth-left-54);height=canvas.clientHeight-topY-42;
+  draw();
+}
+function zoom(factor,center=focusTime){
+  const next=clamp(span*factor,Math.min(duration,1e5),duration);
+  start=clamp(center-next*(center-start)/span,0,duration-next);
+  span=next;focusTime=center;draw();
+}
+function pan(delta){
+  const next=clamp(start+delta,0,duration-span);
+  focusTime+=next-start;start=next;draw();
+}
+function reset(){
+  start=0;span=duration;selection=null;anchor=null;focusTime=duration/2;summary();draw();
+}
+function select(a,b){
+  selection=[Math.round(Math.min(a,b)),Math.round(Math.max(a,b))];cursor();
+}
+const position=e=>clamp((e.clientX-canvas.getBoundingClientRect().left-left)/width,0,1);
+canvas.addEventListener('wheel',e=>{
+  e.preventDefault();zoom(e.deltaY<0?.75:4/3,start+position(e)*span);
+},{passive:false});
+canvas.onpointerdown=e=>{
+  canvas.focus();canvas.setPointerCapture(e.pointerId);
+  focusTime=start+position(e)*span;
+  drag={select:e.shiftKey,origin:focusTime,at:position(e),start};anchor=null;cursor();
+};
+canvas.onpointermove=e=>{
+  if(drag&&!drag.select){pan(drag.start-start+(drag.at-position(e))*span);return}
+  focusTime=start+position(e)*span;
+  if(drag)select(drag.origin,focusTime);else cursor();
+};
+canvas.onlostpointercapture=()=>{if(drag?.select)summary();drag=null};
+canvas.onkeydown=e=>{
+  const dir=e.key==='ArrowLeft'?-1:1;
+  switch(e.key){
+    case '+':case '=':zoom(.75);break;
+    case '-':zoom(4/3);break;
+    case 'Escape':case 'Home':reset();break;
+    case '[':case ']':{
+      const i=clamp(lowerBound(focusTime)+(e.key==='['?-1:Number(time[lowerBound(focusTime)]===focusTime)),0,count-1);
+      focusTime=time[i]??0;
+      start=clamp(start,focusTime-span,focusTime);draw();break;
+    }
+    case 'ArrowLeft':case 'ArrowRight':
+      if(e.shiftKey){
+        anchor??=focusTime;
+        focusTime=clamp(focusTime+dir*span/20,start,start+span);
+        select(anchor,focusTime);summary();
+      }else{anchor=null;pan(dir*span*.1)}
+      break;
+    default:return;
+  }
+  e.preventDefault();
+};
+el('back').onclick=()=>pan(-span*.1);
+el('forward').onclick=()=>pan(span*.1);
+el('in').onclick=()=>zoom(.75);
+el('out').onclick=()=>zoom(4/3);
+el('reset').onclick=reset;
+window.onresize=resize;
+summary();resize();
+</script>
+</html>

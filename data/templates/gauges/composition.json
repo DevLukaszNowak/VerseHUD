@@ -1,0 +1,272 @@
+{
+ "format": "gop-composition",
+ "version": [
+  1,
+  0
+ ],
+ "use": "hud",
+ "canvas": {
+  "size": [
+   1920,
+   1080
+  ],
+  "scaling": "height"
+ },
+ "tokens": {
+  "accent": "#80B9F7",
+  "ink": "#10141CF2",
+  "text": "#F9FAFC",
+  "soft": "#C2CBD8",
+  "ok": "#A5D479",
+  "warn": "#FFB744",
+  "bad": "#FF7264"
+ },
+ "components": {
+  "gauge": {
+   "name": "Circular gauge",
+   "revision": 1,
+   "size": [
+    148,
+    148
+   ],
+   "params": {
+    "label": {
+     "type": "text",
+     "default": "GPU"
+    },
+    "source": {
+     "type": "source",
+     "default": "gpu.load"
+    },
+    "unit": {
+     "type": "text",
+     "default": "%"
+    },
+    "top": {
+     "type": "number",
+     "default": 100
+    },
+    "tint": {
+     "type": "color",
+     "default": "$accent"
+    },
+    "scale": {
+     "type": "number",
+     "default": 1
+    },
+    "digits": {
+     "type": "number",
+     "default": 0
+    }
+   },
+   "nodes": [
+    {
+     "id": "background",
+     "name": "Panel background",
+     "type": "ellipse",
+     "size": [
+      148,
+      148
+     ],
+     "color": "$ink"
+    },
+    {
+     "id": "track",
+     "name": "Scale",
+     "type": "gauge",
+     "size": [
+      124,
+      124
+     ],
+     "thickness": 8,
+     "start": 135,
+     "sweep": 270,
+     "cap": "butt",
+     "value": 100,
+     "color": "$soft",
+     "opacity": 0.22,
+     "anchor": "center",
+     "offset": [
+      0,
+      0
+     ]
+    },
+    {
+     "id": "reading",
+     "name": "Indicator",
+     "type": "gauge",
+     "size": [
+      124,
+      124
+     ],
+     "thickness": 8,
+     "start": 135,
+     "sweep": 270,
+     "cap": "butt",
+     "value": {
+      "key": "@source",
+      "scale": "@scale"
+     },
+     "max": "@top",
+     "color": "@tint",
+     "motion": {
+      "smooth_ms": 180
+     },
+     "anchor": "center",
+     "offset": [
+      0,
+      0
+     ]
+    },
+    {
+     "id": "value",
+     "name": "Value",
+     "type": "text",
+     "size": [
+      96,
+      25
+     ],
+     "color": "$text",
+     "align": "center",
+     "fit": "shrink",
+     "weight": 700,
+     "bind": {
+      "text": {
+       "key": "@source",
+       "scale": "@scale",
+       "decimals": "@digits",
+       "suffix": "@unit",
+       "missing": "–"
+      }
+     },
+     "anchor": "center",
+     "offset": [
+      0,
+      -4
+     ]
+    },
+    {
+     "id": "label",
+     "name": "Label",
+     "type": "text",
+     "size": [
+      82,
+      13
+     ],
+     "text": "@label",
+     "color": "$soft",
+     "weight": 600,
+     "align": "center",
+     "fit": "shrink",
+     "anchor": "bottom",
+     "offset": [
+      0,
+      -22
+     ]
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "id": "fps",
+   "name": "Frames per second",
+   "type": "instance",
+   "component": "gauge",
+   "offset": [
+    24,
+    -24
+   ],
+   "params": {
+    "label": "FPS",
+    "source": "fps",
+    "unit": "",
+    "top": 240,
+    "tint": "$accent",
+    "scale": 1,
+    "digits": 0
+   },
+   "anchor": "bottom-left"
+  },
+  {
+   "id": "gpu-load",
+   "name": "GPU load",
+   "type": "instance",
+   "component": "gauge",
+   "offset": [
+    184,
+    -24
+   ],
+   "params": {
+    "label": "GPU",
+    "source": "gpu.load",
+    "unit": "%",
+    "top": 100,
+    "tint": "$accent",
+    "scale": 1,
+    "digits": 0
+   },
+   "anchor": "bottom-left"
+  },
+  {
+   "id": "cpu-load",
+   "name": "CPU load",
+   "type": "instance",
+   "component": "gauge",
+   "offset": [
+    344,
+    -24
+   ],
+   "params": {
+    "label": "CPU",
+    "source": "cpu.load",
+    "unit": "%",
+    "top": 100,
+    "tint": "$accent",
+    "scale": 1,
+    "digits": 0
+   },
+   "anchor": "bottom-left"
+  },
+  {
+   "id": "gpu-vram-used-bytes",
+   "name": "GPU memory in use",
+   "type": "instance",
+   "component": "gauge",
+   "offset": [
+    504,
+    -24
+   ],
+   "params": {
+    "label": "VRAM",
+    "source": "gpu.vram_used_bytes",
+    "unit": " GiB",
+    "top": 8,
+    "tint": "$accent",
+    "scale": 9.313225746154785e-10,
+    "digits": 1
+   },
+   "anchor": "bottom-left"
+  },
+  {
+   "id": "gpu-temperature-c",
+   "name": "GPU temperature",
+   "type": "instance",
+   "component": "gauge",
+   "offset": [
+    664,
+    -24
+   ],
+   "params": {
+    "label": "GPU TEMP",
+    "source": "gpu.temperature_c",
+    "unit": "°C",
+    "top": 110,
+    "tint": "$accent",
+    "scale": 1,
+    "digits": 0
+   },
+   "anchor": "bottom-left"
+  }
+ ]
+}

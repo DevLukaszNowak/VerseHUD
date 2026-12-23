@@ -1,0 +1,156 @@
+// Panele: przeciągana krawędź, przewijana treść, zwijana sekcja, wiersz właściwości.
+import { Theme, Icons, Small } from "base.slint";
+
+// Krawędź między panelami. `size` to szerokość panelu, którą zmienia.
+export component Splitter inherits Rectangle {
+    in-out property <length> size;
+    in property <length> minimum: 180px;
+    in property <length> maximum: 560px;
+    in property <bool> flip; // panel leży po prawej albo pod spodem
+    in property <bool> flat; // krawędź pozioma
+    property <length> from;
+    property <length> grab;
+    min-width: 1px;
+    min-height: 1px;
+    max-width: root.flat ? 100000px : 1px;
+    max-height: root.flat ? 1px : 100000px;
+    horizontal-stretch: root.flat ? 1 : 0;
+    vertical-stretch: root.flat ? 0 : 1;
+    background: area.has-hover || area.pressed ? Theme.accent : Theme.line;
+    animate background { duration: Theme.fast; }
+    z: 5;
+    area := TouchArea {
+        x: root.flat ? 0 : -4px;
+        y: root.flat ? -4px : 0;
+        width: root.flat ? root.width : 9px;
+        height: root.flat ? 9px : root.height;
+        mouse-cursor: root.flat ? ns-resize : ew-resize;
+        pointer-event(e) => {
+            if (e.kind == PointerEventKind.down) {
+                root.from = root.size;
+                root.grab = root.flat ? self.absolute-position.y + self.mouse-y : self.absolute-position.x + self.mouse-x;
+            }
+        }
+        moved => {
+            root.size = clamp(root.from + (root.flip ? -1 : 1) * ((root.flat ? self.absolute-position.y + self.mouse-y : self.absolute-position.x + self.mouse-x) - root.grab), root.minimum, root.maximum);
+        }
+    }
+}
+
+// Przewijana kolumna z cienkim paskiem, widocznym tylko wtedy, gdy jest co przewijać.
+export component Scroll inherits Rectangle {
+    out property <length> body-height: body.preferred-height;
+    public function rewind() {
+        view.content-y = 0px;
+    }
+    in property <length> pad: 0;
+    in property <length> gap: 0;
+    clip: true;
+    view := Flickable {
+        width: root.width;
+        height: root.height;
+        content-height: max(root.height, body.preferred-height);
+        content-width: root.width;
+        interactive: false;
+        body := VerticalLayout {
+            width: root.width;
+            padding: root.pad;
+            spacing: root.gap;
+            alignment: start;
+            @children
+        }
+    }
+    bar := Rectangle {
+        property <float> ratio: root.height / max(1px, view.content-height);
+        visible: self.ratio < 0.999;
+        x: root.width - 8px;
+        width: 8px;
+        Rectangle {
+            x: grab.has-hover || grab.pressed ? 1px : 3px;
+            width: grab.has-hover || grab.pressed ? 6px : 4px;
+            y: -view.content-y * bar.ratio + 2px;
+            height: max(24px, root.height * bar.ratio - 4px);
+            border-radius: self.width / 2;
+            background: grab.has-hover || grab.pressed ? Theme.text-faint : Theme.line-strong;
+        }
+        grab := TouchArea {
+            property <length> from;
+            pointer-event(e) => {
+                if (e.kind == PointerEventKind.down) {
+                    self.from = view.content-y;
+                }
+            }
+            moved => {
+                view.content-y = clamp(self.from - (self.mouse-y - self.pressed-y) / bar.ratio, root.height - view.content-height, 0px);
+            }
+        }
+    }
+}
+
+export component Section inherits VerticalLayout {
+    in property <string> title;
+    in-out property <bool> open: true;
+    in property <bool> fixed; // bez zwijania
+    in property <length> pad: Theme.pad;
+    in property <length> gap: Theme.gap;
+    alignment: start;
+    Rectangle {
+        height: Theme.section;
+        background: !root.fixed && hit.has-hover ? Theme.hover : Theme.section-fill;
+        HorizontalLayout {
+            padding-left: root.fixed ? root.pad : root.pad - 4px;
+            padding-right: root.pad;
+            spacing: 4px;
+            if !root.fixed: VerticalLayout {
+                alignment: center;
+                Image {
+                    width: 12px;
+                    height: 12px;
+                    source: root.open ? Icons.down : Icons.right;
+                    colorize: Theme.text-soft;
+                }
+            }
+            Text {
+                text: root.title;
+                color: Theme.section-text;
+                font-size: Theme.section-size;
+                font-weight: Theme.strong;
+                vertical-alignment: center;
+                overflow: elide;
+                horizontal-stretch: 1;
+            }
+        }
+        hit := TouchArea {
+            enabled: !root.fixed;
+            clicked => {
+                root.open = !root.open;
+            }
+        }
+    }
+    Rectangle {
+        clip: true;
+        height: root.open ? body.preferred-height : 0px;
+        animate height { duration: Theme.normal-time; easing: ease-out; }
+        body := VerticalLayout {
+            y: 0;
+            padding-left: root.pad;
+            padding-right: root.pad;
+            padding-top: Theme.section-top;
+            padding-bottom: root.pad;
+            spacing: root.gap;
+            @children
+        }
+    }
+}
+
+// Opis po lewej, kontrolka po prawej.
+export component FormRow inherits HorizontalLayout {
+    in property <string> text;
+    in property <length> label-width: Theme.label-width;
+    spacing: 8px;
+    Small {
+        width: root.label-width;
+        text: root.text;
+    }
+    @children
+}

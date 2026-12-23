@@ -1,0 +1,363 @@
+// Overview: projects as large previews, below them a diary of runs with hours in the margin.
+import { Theme, Icons, Screen, Label, Small, LineH } from "@gameopt-ui/base.slint";
+import { Button, IconButton } from "@gameopt-ui/controls.slint";
+import { Scroll } from "@gameopt-ui/panes.slint";
+import { Spark } from "@performance/charts.slint";
+import { App, Analysis, Run } from "@performance/state.slint";
+import { ProjectMenu, RunMenu, RightClick } from "@performance/menus.slint";
+import { BottomBar } from "parts.slint";
+
+component Entry inherits Rectangle {
+    in property <Run> data;
+    in property <bool> new-day;
+    in property <length> margin;
+    callback opened();
+    callback asked(length, length);
+    height: root.new-day ? 100px : 56px;
+    if root.new-day: Text {
+        x: root.margin;
+        y: 14px;
+        text: root.data.day;
+        font-size: Theme.size;
+        font-weight: Theme.strong;
+        color: Theme.text;
+    }
+    row := Rectangle {
+        x: root.margin - 16px;
+        y: root.new-day ? 44px : 0px;
+        width: root.width - 2 * root.margin + 32px;
+        height: 56px;
+        border-radius: Theme.radius;
+        background: root.data.role == 1 ? Theme.hover : root.data.role == 2 ? Theme.selected : transparent;
+        border-width: hit.has-hover ? 1px : 0px;
+        border-color: Theme.line-strong;
+        Rectangle {
+            x: 0;
+            y: 18px;
+            width: 3px;
+            height: 20px;
+            border-radius: 1.5px;
+            background: root.data.role == 1 ? Theme.s1 : root.data.role == 2 ? Theme.s2 : transparent;
+        }
+        hit := RightClick {
+            asked(x, y) => {
+                root.asked(x, y);
+            }
+            clicked => {
+                Analysis.open(root.data.key);
+            }
+            double-clicked => {
+                root.opened();
+            }
+        }
+        HorizontalLayout {
+            padding-left: 16px;
+            padding-right: 16px;
+            spacing: 24px;
+            Label {
+                width: 14px;
+                text: root.data.role == 1 ? "A" : root.data.role == 2 ? "B" : "";
+                color: root.data.role == 1 ? Theme.s1 : Theme.s2;
+                strong: true;
+            }
+            Label {
+                width: 44px;
+                text: root.data.hour;
+                color: Theme.text-faint;
+            }
+            VerticalLayout {
+                alignment: center;
+                width: min(480px, root.width - 2 * root.margin - 560px);
+                Label {
+                    text: root.data.name;
+                    strong: root.data.role > 0;
+                }
+                Small {
+                    text: (root.data.example ? @tr("example") + ", " : "") + root.data.detail + ", " + root.data.duration;
+                    color: Theme.text-faint;
+                }
+            }
+            VerticalLayout {
+                alignment: center;
+                horizontal-stretch: 1;
+                Spark {
+                    height: 28px;
+                    line: root.data.spark;
+                    stroke: root.data.role == 2 ? Theme.s2 : Theme.s1;
+                }
+            }
+            Label {
+                width: 64px;
+                text: root.data.average;
+                horizontal-alignment: right;
+                strong: true;
+            }
+            Label {
+                width: 84px;
+                text: root.data.low;
+                horizontal-alignment: right;
+                soft: true;
+            }
+            Rectangle {
+                width: 100px;
+                visible: root.data.role != 1;
+                Text {
+                    x: parent.width - self.width;
+                    text: root.data.role == 2 ? @tr("Remove from pair") : @tr("Compare with A");
+                    font-size: Theme.size-small;
+                    color: pair.has-hover ? Theme.accent-text : Theme.text-faint;
+                }
+                pair := TouchArea {
+                    mouse-cursor: pointer;
+                    clicked => {
+                        Analysis.compare(root.data.key);
+                    }
+                }
+            }
+            VerticalLayout {
+                alignment: center;
+                IconButton {
+                    size: 26px;
+                    icon-size: 14px;
+                    quiet: true;
+                    icon: Icons.trash;
+                    tip: root.data.example ? @tr("Hide the examples") : @tr("Delete this run");
+                    clicked => {
+                        Analysis.manage("delete", root.data.key);
+                    }
+                }
+            }
+        }
+    }
+}
+
+export component OverviewPage inherits Rectangle {
+    callback go(int);
+    property <length> margin: max(40px, (Screen.width - 1480px) / 2);
+    project := ProjectMenu { }
+    run := RunMenu { }
+    VerticalLayout {
+        x: 0;
+        y: 0;
+        width: root.width;
+        height: root.height;
+        Scroll {
+            vertical-stretch: 1;
+            Rectangle {
+                height: 58px;
+                Text {
+                    x: root.margin;
+                    y: 18px;
+                    text: @tr("Projects");
+                    font-size: Theme.size-title;
+                    font-weight: Theme.strong;
+                    color: Theme.text;
+                }
+                HorizontalLayout {
+                    x: parent.width - root.margin - self.width;
+                    width: self.preferred-width;
+                    y: 12px;
+                    spacing: 4px;
+                    Button {
+                        text: @tr("Open .gopkg…");
+                        flat: true;
+                        clicked => {
+                            App.import-project();
+                        }
+                    }
+                    Button {
+                        text: @tr("New project");
+                        icon: Icons.plus;
+                        clicked => {
+                            App.project("new", "");
+                        }
+                    }
+                }
+            }
+            Rectangle {
+                property <int> columns: root.width > 1300px ? 5 : 4;
+                property <length> cell: (root.width - 2 * root.margin - (self.columns - 1) * 20px) / self.columns;
+                property <length> tall: self.cell * 0.5625 + 54px;
+                height: ceil(App.projects.length / self.columns) * (self.tall + 14px);
+                for p[i] in App.projects: Rectangle {
+                    x: root.margin + mod(i, parent.columns) * (parent.cell + 20px);
+                    y: floor(i / parent.columns) * (parent.tall + 14px);
+                    width: parent.cell;
+                    height: parent.tall;
+                    accessible-role: button;
+                    accessible-label: p.name;
+                    accessible-action-default => {
+                        App.open-project(p.path);
+                    }
+                    Rectangle {
+                        y: 0;
+                        height: self.width * 0.5625;
+                        clip: true;
+                        border-radius: Theme.radius;
+                        Image {
+                            source: p.picture;
+                            image-fit: cover;
+                            width: 100%;
+                            height: 100%;
+                        }
+                    }
+                    Rectangle {
+                        y: 0;
+                        height: self.width * 0.5625;
+                        border-radius: Theme.radius;
+                        border-width: hit.has-hover ? 2px : 0px;
+                        border-color: Theme.accent;
+                    }
+                    Label {
+                        x: 0;
+                        y: parent.width * 0.5625 + 7px;
+                        text: p.name;
+                        strong: App.current == p.path;
+                        name-width := Rectangle {
+                            y: parent.height + 1px;
+                            x: 0;
+                            height: 2px;
+                            background: App.current == p.path ? Theme.accent : transparent;
+                        }
+                    }
+                    Small {
+                        x: 0;
+                        y: parent.width * 0.5625 + 31px;
+                        text: (p.use == "graphic" ? @tr("graphic") + ", " : "") + p.changed;
+                        color: Theme.text-faint;
+                    }
+                    hit := RightClick {
+                        mouse-cursor: pointer;
+                        asked(x, y) => {
+                            project.show(p.path, x, y);
+                        }
+                        clicked => {
+                            App.open-project(p.path);
+                        }
+                    }
+                    IconButton {
+                        x: parent.width - 36px;
+                        y: parent.width * 0.5625 + 6px;
+                        size: 32px;
+                        quiet: true;
+                        icon: Icons.dots-three;
+                        tip: @tr("More");
+                        clicked => {
+                            project.show(p.path, self.absolute-position.x, self.absolute-position.y + 32px);
+                        }
+                    }
+                }
+            }
+            Rectangle {
+                height: 72px;
+                HorizontalLayout {
+                    x: root.margin + 110px;
+                    width: self.preferred-width;
+                    y: 26px;
+                    spacing: 4px;
+                    Button {
+                        text: @tr("Add runs…");
+                        flat: true;
+                        icon: Icons.plus;
+                        clicked => {
+                            Analysis.import();
+                        }
+                    }
+                    Button {
+                        text: @tr("Record in a game…");
+                        flat: true;
+                        icon: Icons.record;
+                        clicked => {
+                            App.project("capture", "");
+                        }
+                    }
+                }
+                Text {
+                    x: root.margin;
+                    y: 32px;
+                    text: @tr("Runs");
+                    font-size: Theme.size-title;
+                    font-weight: Theme.strong;
+                    color: Theme.text;
+                }
+                if !Analysis.empty: HorizontalLayout {
+                    x: parent.width - root.margin - 480px;
+                    y: 40px;
+                    width: 480px;
+                    height: 20px;
+                    spacing: 24px;
+                    Small {
+                        horizontal-stretch: 1;
+                        text: @tr("frame time (own scale)");
+                        color: Theme.text-faint;
+                        horizontal-alignment: right;
+                    }
+                    Small {
+                        width: 64px;
+                        text: @tr("avg FPS");
+                        horizontal-alignment: right;
+                        color: Theme.text-faint;
+                    }
+                    Small {
+                        width: 84px;
+                        text: @tr("1% low, FPS");
+                        horizontal-alignment: right;
+                        color: Theme.text-faint;
+                    }
+                    Rectangle {
+                        width: 100px;
+                    }
+                }
+            }
+            if Analysis.empty: Label {
+                height: 60px;
+                horizontal-alignment: center;
+                soft: true;
+                text: @tr("No runs yet. Add .gobench or MangoHud .csv files, or record a game.");
+            }
+            for r[i] in Analysis.runs: Entry {
+                data: r;
+                new-day: i == 0 || Analysis.runs[i - 1].day != r.day;
+                margin: root.margin;
+                opened => {
+                    Analysis.open(r.key);
+                    root.go(2);
+                }
+                asked(x, y) => {
+                    run.show(r.key, r.example, x, y);
+                }
+            }
+            Rectangle {
+                height: 32px;
+            }
+        }
+        BottomBar {
+            Rectangle {
+                width: 3px;
+                height: 20px;
+                y: 22px;
+                border-radius: 1.5px;
+                background: Analysis.empty ? transparent : Theme.s1;
+            }
+            Label {
+                text: Analysis.main.name;
+                strong: true;
+            }
+            if Analysis.comparing: Label {
+                text: @tr("and  ") + Analysis.other.name;
+                soft: true;
+            }
+            Rectangle {
+                horizontal-stretch: 1;
+            }
+            Button {
+                text: Analysis.comparing ? @tr("Compare") : @tr("Analyse");
+                primary: true;
+                enabled: !Analysis.empty;
+                clicked => {
+                    root.go(2);
+                }
+            }
+        }
+    }
+}

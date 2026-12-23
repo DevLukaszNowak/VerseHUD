@@ -1,0 +1,267 @@
+// Basic: one document in the whole window, four words at the top and a command bar at the bottom
+// that changes with the selection.
+import { Theme, Icons, Screen, Label, Small, LineH, LineV } from "@gameopt-ui/base.slint";
+import { IconButton, Button, Select } from "@gameopt-ui/controls.slint";
+import { Menu } from "@gameopt-ui/menu.slint";
+import { App, Hud, Analysis, Graphic } from "@performance/state.slint";
+import { HintBar } from "../dialogs.slint";
+import { OverviewPage } from "overview.slint";
+import { HudPage } from "hud.slint";
+import { AnalysisPage } from "analysis.slint";
+import { GraphicPage } from "graphic.slint";
+
+component Word inherits Rectangle {
+    in property <string> text;
+    in property <bool> on;
+    callback clicked();
+    min-width: name.preferred-width;
+    horizontal-stretch: 0;
+    accessible-role: tab;
+    accessible-label: root.text;
+    accessible-action-default => {
+        root.clicked();
+    }
+    name := Text {
+        text: root.text;
+        font-size: Theme.size;
+        font-weight: root.on ? Theme.strong : Theme.normal;
+        color: root.on || hit.has-hover ? Theme.text : Theme.text-faint;
+        animate color { duration: Theme.fast; }
+    }
+    hit := TouchArea {
+        mouse-cursor: pointer;
+        clicked => {
+            root.clicked();
+        }
+    }
+}
+
+export component BasicShell inherits Rectangle {
+    callback go(int);
+    callback run(string);
+    property <[string]> pages: [@tr("Overview"), "HUD", "Benchmark", @tr("Graphics")];
+
+        VerticalLayout {
+            x: 0;
+            y: 0;
+            width: root.width;
+            height: root.height;
+            Rectangle {
+                height: 56px;
+                HorizontalLayout {
+                    padding-left: 16px;
+                    padding-right: 16px;
+                    spacing: 28px;
+                    name-box := Rectangle {
+                        horizontal-stretch: 0;
+                        min-width: name-line.min-width;
+                        Rectangle {
+                            y: 10px;
+                            height: 36px;
+                            border-radius: Theme.radius;
+                            background: name-hit.pressed ? Theme.pressed : name-hit.has-hover ? Theme.hover : transparent;
+                        }
+                        name-line := HorizontalLayout {
+                            padding-left: 12px;
+                            padding-right: 10px;
+                            spacing: 8px;
+                            Text {
+                                text: Hud.name;
+                                font-size: 17px;
+                                font-weight: Theme.strong;
+                                color: Theme.text;
+                                vertical-alignment: center;
+                            }
+                            VerticalLayout {
+                                alignment: center;
+                                Rectangle {
+                                    width: 6px;
+                                    height: 6px;
+                                    border-radius: 3px;
+                                    background: Hud.dirty ? Theme.accent : transparent;
+                                }
+                            }
+                            VerticalLayout {
+                                alignment: center;
+                                Image {
+                                    width: 12px;
+                                    height: 12px;
+                                    source: Icons.down;
+                                    colorize: Theme.text-soft;
+                                }
+                            }
+                        }
+                        name-hit := TouchArea {
+                            clicked => {
+                                project.show(16px, 52px);
+                            }
+                        }
+                    }
+                    LineV {
+                        y: 18px;
+                        height: 20px;
+                    }
+                    for page[i] in root.pages: Word {
+                        text: page;
+                        on: App.page == i;
+                        clicked => {
+                            root.go(i);
+                        }
+                        Rectangle {
+                            y: 40px;
+                            height: 2px;
+                            visible: App.page == i;
+                            background: Theme.accent;
+                        }
+                    }
+                    Small {
+                        horizontal-stretch: 1;
+                        horizontal-alignment: right;
+                        text: App.notice;
+                        color: App.trouble ? Theme.bad : Theme.text-soft;
+                    }
+                    VerticalLayout {
+                        horizontal-stretch: 0;
+                        alignment: center;
+                        Button {
+                            text: "Studio";
+                            flat: true;
+                            clicked => {
+                                root.run("mode");
+                            }
+                        }
+                    }
+                    if App.page == 0: VerticalLayout {
+                        horizontal-stretch: 0;
+                        alignment: center;
+                        IconButton {
+                            icon: Icons.gear-six;
+                            tip: @tr("Settings");
+                            clicked => {
+                                root.run("settings");
+                            }
+                        }
+                    }
+                    if App.page == 1: HorizontalLayout {
+                        horizontal-stretch: 0;
+                        spacing: 2px;
+                        padding-top: 10px;
+                        padding-bottom: 10px;
+                        IconButton {
+                            icon: Icons.arrow-counter-clockwise;
+                            tip: @tr("Undo (Ctrl+Z)");
+                            enabled: Hud.undo != "";
+                            clicked => {
+                                Hud.command("undo");
+                            }
+                        }
+                        IconButton {
+                            icon: Icons.arrow-clockwise;
+                            tip: @tr("Redo (Ctrl+Shift+Z)");
+                            enabled: Hud.redo != "";
+                            clicked => {
+                                Hud.command("redo");
+                            }
+                        }
+                        Rectangle {
+                            width: 10px;
+                        }
+                        if Hud.graphic: Button {
+                            text: @tr("Back to the HUD");
+                            icon: Icons.layout;
+                            primary: true;
+                            clicked => {
+                                App.back-to-hud();
+                            }
+                        }
+                        if !Hud.graphic: Button {
+                            text: @tr("Show in a game");
+                            icon: Icons.game-controller;
+                            clicked => {
+                                root.run("capture");
+                            }
+                        }
+                        Rectangle {
+                            width: 6px;
+                        }
+                        Button {
+                            text: @tr("Save");
+                            primary: true;
+                            enabled: Hud.dirty;
+                            clicked => {
+                                Hud.save();
+                            }
+                        }
+                    }
+                    if App.page == 2: VerticalLayout {
+                        horizontal-stretch: 0;
+                        alignment: center;
+                        Button {
+                            text: @tr("To graphics");
+                            primary: true;
+                            enabled: !Analysis.empty;
+                            clicked => {
+                                root.go(3);
+                            }
+                        }
+                    }
+                    if App.page == 3: HorizontalLayout {
+                        horizontal-stretch: 0;
+                        spacing: 8px;
+                        padding-top: 10px;
+                        padding-bottom: 10px;
+                        Select {
+                            width: 96px;
+                            options: Graphic.files;
+                            current: Graphic.file;
+                            picked(i) => {
+                                Graphic.file = i;
+                            }
+                        }
+                        Button {
+                            text: @tr("Save the picture");
+                            primary: true;
+                            enabled: !Analysis.empty;
+                            clicked => {
+                                Graphic.export("png");
+                            }
+                        }
+                    }
+                }
+            }
+            HintBar { }
+            Rectangle {
+                vertical-stretch: 1;
+                if App.page == 0: OverviewPage {
+                    go(page) => {
+                        root.go(page);
+                    }
+                }
+                if App.page == 1: HudPage { }
+                if App.page == 2: AnalysisPage { }
+                if App.page == 3: GraphicPage { }
+            }
+        }
+    project := Menu {
+        plain: true;
+        entries: [
+            { id: "new", text: @tr("New project…"), key: "Ctrl+N" },
+            { id: "page-0", text: @tr("Projects and runs"), key: "Ctrl+O" },
+            { id: "save", text: @tr("Save"), key: "Ctrl+S", off: !Hud.dirty },
+            { id: "project-export", text: @tr("Share as .gopkg…") },
+            { line: true },
+            { id: "capture", text: @tr("Show in a game…") },
+            { line: true },
+            { id: "mode", text: @tr("Switch to Studio"), key: "Ctrl+M" },
+            { id: "settings", text: @tr("Settings"), key: "Ctrl+," },
+            { id: "guide", text: @tr("Guide") },
+            { id: "keys", text: @tr("Keyboard and mouse"), key: "F1" },
+            { id: "about", text: @tr("About VerseHUD") },
+            { line: true },
+            { id: "quit", text: @tr("Quit"), key: "Ctrl+Q" },
+        ];
+        activated(id) => {
+            root.run(id);
+        }
+    }
+}
