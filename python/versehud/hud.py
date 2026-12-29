@@ -1,6 +1,7 @@
 """HUD editor: turns gestures and field edits into engine commands and shows the result."""
 import datetime
 import json
+import os
 import shutil
 from pathlib import Path
 
@@ -113,7 +114,7 @@ class HudEditor:
         whole = projects.translate(whole)
         words = projects.words()
         single = [sources.block(key, words.get(caption, caption)) for key, caption in sources.SINGLE.items()]
-        whole["nodes"] = [*single, *whole["nodes"]]
+        whole["nodes"] = [*single, sources.cores(min(os.cpu_count() or 8, 64)), *whole["nodes"]]
         folder = DATA / ".library"
         folder.mkdir(parents=True, exist_ok=True)
         (folder / "composition.json").write_text(json.dumps(whole), encoding="utf-8")
@@ -202,7 +203,7 @@ class HudEditor:
         if key == "sample":
             info = self.engine("script", path=str(SHARE / "samples/sensors.json"))
         else:
-            self.engine("session", key=key, path=str(path))
+            self.engine("session", key=key, path=str(path), reload=True)
             info = self.engine("feed", ids=[key])
         self.g.length = max(1, info["length_ms"])
         self.on_seek(min(6200, info["length_ms"] * 0.4))

@@ -40,11 +40,32 @@ The [website](https://devlukasznowak.github.io/VerseHUD/) describes every featur
 
 The runs in these pictures are samples of `vkcube` with software rendering.
 
+## New in 1.1.0
+
+- NVIDIA cards (proprietary driver): load, video memory, temperature, power and its limit, clocks, fan speed and what holds the card back
+- Intel cards (i915 and xe): load and video memory of the game (not of the whole card) and the clock; temperature, power and fan only if the driver reports them
+- AMD cards: power limit, voltage, what holds the card back and video memory used by the game
+- CPU core panel and busiest core, game RAM and disk use, RAM temperature, network, laptop battery, active add-ons and 32-bit or 64-bit game
+- The new readings are saved in benchmark recordings
+
+A reading your system does not provide shows a dash. CPU power is often one of them, because many distributions let only root read it. See [CHANGELOG.md](CHANGELOG.md) for the full list.
+
+[GameOpti 2.7.0](https://github.com/DevLukaszNowak/Game-Optimization-Linux) records with the VerseHUD engine, and `.gobench` files open in both programs.
+
 ## Status
 
-Version 1.0 is the first release. So far it has been tested on one computer: Arch Linux, KDE Plasma on Wayland and a Radeon RX 6600 XT, with a DirectX 12 game running through Proton.
+**AMD.** Version 1.1.0 has been run on a computer with a Radeon RX 6600 XT, Arch Linux and KDE Plasma on Wayland. The AMD readings added in this version have not been checked one by one on that card, only in automated tests.
 
-It is made for Vulkan games and for Windows games started with Proton. OpenGL is not supported yet, and Steam from Flathub has not been tested.
+**NVIDIA and Intel, simulated only.** Automated tests feed the program copies of system files and a stand-in for the NVIDIA library. Nobody has run it on a real NVIDIA or Intel card yet, so expect that some readings may be missing or wrong.
+
+If you have one of these cards, or a different AMD one, please [open an issue](https://github.com/DevLukaszNowak/VerseHUD/issues) and include:
+
+- the graphics card
+- the driver and its version
+- your distribution
+- which readings show a dash
+
+VerseHUD is made for Vulkan games and for Windows games started with Proton. OpenGL is not supported, there is no FPS limiter (Gamescope can do that), and Steam from Flathub has not been tested on a real installation.
 
 **Do not use it in games with anti-cheat.** You could lose your account. VerseHUD blocks the games it recognises, but it cannot recognise all of them.
 
@@ -54,7 +75,7 @@ Download the `.flatpak` file from [Releases](https://github.com/DevLukaszNowak/V
 
 ```sh
 flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
-flatpak install --user ./VerseHUD-1.0.0-x86_64.flatpak
+flatpak install --user ./VerseHUD-1.1.0-x86_64.flatpak
 ```
 
 ## Build from source

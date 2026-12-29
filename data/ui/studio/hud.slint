@@ -97,9 +97,9 @@ component Shelf inherits Rectangle {
     in property <length> cell;
     in property <bool> own;
     callback dropped(string, length, length);
-    height: ceil(root.blocks.length / 2) * (68px + Theme.size-small * 1.5) + 8px;
+    height: ceil(root.blocks.length / 2) * (68px + Theme.size-small * 3) + 8px;
     for b[i] in root.blocks: Rectangle {
-        property <length> tall: 66px + Theme.size-small * 1.5;
+        property <length> tall: 66px + Theme.size-small * 3;
         x: 6px + mod(i, 2) * (root.cell + 2px);
         y: 4px + floor(i / 2) * (self.tall + 2px);
         width: root.cell;
@@ -135,7 +135,10 @@ component Shelf inherits Rectangle {
             x: 4px;
             y: 65px;
             width: parent.width - 8px;
+            height: Theme.size-small * 3;
             text: b.name;
+            wrap: word-wrap;
+            vertical-alignment: top;
         }
         hit := BlockTouch {
             data: b;

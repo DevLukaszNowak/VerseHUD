@@ -20,6 +20,9 @@ struct Event {
     numbers: BTreeMap<String, Option<f64>>,
     texts: BTreeMap<String, String>,
     recording: Option<bool>,
+    /// Every sensor there is: what it leaves out has no reading any more.
+    #[serde(skip)]
+    whole: bool,
 }
 #[derive(Deserialize)]
 struct Pace {
@@ -35,6 +38,8 @@ pub struct Feed {
     frames: Vec<(u64, u64)>,
     next: [usize; 2],
     measured: bool,
+    sampled: bool,
+    sensed: Vec<String>,
     pub live: Live,
     pub values: Values,
     pub length_ms: u64,
@@ -76,15 +81,24 @@ impl Feed {
                     .as_object()
                     .into_iter()
                     .flatten()
+                    .filter(|(_, v)| !v.is_string())
                     .map(|(k, v)| (k.clone(), v.as_f64()))
                     .collect(),
+                texts: sample["values"]
+                    .as_object()
+                    .into_iter()
+                    .flatten()
+                    .filter_map(|(k, v)| Some((k.clone(), v.as_str()?.to_owned())))
+                    .collect(),
+                whole: true,
                 ..Event::default()
             }
         }));
-        let times: Vec<_> = s.frames.iter().map(|f| f.present_ns).collect();
-        let first = times.first().copied().unwrap_or(0);
-        let frames = times.windows(2).map(|w| (w[1] - first, w[1] - w[0]));
-        Self::new(events, frames.collect(), true)
+        let frames = s.intervals(0..=u64::MAX).map(|d| (d.time_ns, d.ns));
+        Self {
+            sampled: s.meta["frame_kind"] == "sampled",
+            ..Self::new(events, frames.collect(), true)
+        }
     }
 
     fn new(mut events: Vec<Event>, frames: Vec<(u64, u64)>, measured: bool) -> Self {
@@ -96,6 +110,8 @@ impl Feed {
             frames,
             next: [0; 2],
             measured,
+            sampled: false,
+            sensed: vec![],
             live: Live::new(60.),
             values: Values::default(),
         }
@@ -122,6 +138,7 @@ impl Feed {
             numbers,
             texts,
             recording: None,
+            whole: true,
         });
         self.length_ms = t_ms;
     }
@@ -129,6 +146,7 @@ impl Feed {
     pub fn rewind(&mut self) {
         self.next = [0; 2];
         self.live.clear();
+        self.sensed.clear();
         self.values = Values::default();
     }
 
@@ -138,6 +156,14 @@ impl Feed {
             let at = e.t_ms * 1_000_000;
             if at > now {
                 break;
+            }
+            if e.whole {
+                for k in self.sensed.drain(..) {
+                    self.values.numbers.remove(&k);
+                    self.values.texts.remove(&k);
+                }
+                self.sensed
+                    .extend(e.numbers.keys().chain(e.texts.keys()).cloned());
             }
             for (k, v) in &e.numbers {
                 match v {
@@ -155,19 +181,7 @@ impl Feed {
             self.next[1] += 1;
         }
         if self.measured {
-            let second = self.live.recent_ms(now, 1_000_000_000);
-            for (key, v) in [
-                ("frametime_ms", second),
-                ("fps", second.map(|v| 1000. / v)),
-                ("avg_fps", self.live.average_fps()),
-                ("low1_avg_fps", self.live.low_average_fps(100)),
-                ("low01_avg_fps", self.live.low_average_fps(1000)),
-                ("spikes_10s", self.live.spikes(now, 10_000_000_000)),
-            ] {
-                if let Some(v) = v {
-                    self.values.numbers.insert(key.into(), v);
-                }
-            }
+            self.live.fill(now, self.sampled, &mut self.values.numbers);
             changed(now, &self.values);
         }
     }

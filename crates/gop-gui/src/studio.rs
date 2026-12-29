@@ -126,15 +126,15 @@ fn shown(raw: &Value, part: Option<&(Vec<String>, bool)>) -> Result<Document> {
 
 /// The frames, readings and events of a part of a run.
 fn cut(s: &Session, range: std::ops::RangeInclusive<u64>) -> Session {
-    let first = s.frames.first().map_or(0, |f| f.present_ns);
     let mut part = Session {
         meta: s.meta.clone(),
         end: s.end.clone(),
         truncated: s.truncated,
+        start_ns: *range.start(),
         ..Session::default()
     };
     for (i, f) in s.frames.iter().enumerate() {
-        if range.contains(&f.present_ns.saturating_sub(first)) {
+        if range.contains(&f.present_ns) {
             part.frames.push(*f);
             part.logged_ns.extend(s.logged_ns.get(i));
         }
@@ -148,9 +148,9 @@ fn cut(s: &Session, range: std::ops::RangeInclusive<u64>) -> Session {
 /// A run that begins and ends where the user has set it. The file does not change.
 fn trim(s: &Session, from: u64, to: u64) -> Session {
     let mut part = cut(s, from..=to);
-    let first = part.frames.first().map_or(0, |f| f.present_ns);
+    part.start_ns = 0;
     for f in &mut part.frames {
-        f.present_ns -= first
+        f.present_ns -= from
     }
     for v in part.sensors.iter_mut().chain(&mut part.events) {
         if let Some(t) = v["t_ns"].as_u64() {
@@ -514,14 +514,13 @@ impl Studio {
                     .ok_or("unknown session")?;
                 let range =
                     c["start"].as_u64().unwrap_or(0)..=c["end"].as_u64().unwrap_or(u64::MAX);
-                let part = cut(s, range);
-                let pairs = part.frames.windows(2);
-                return Ok(pairs
-                    .map(|p| {
-                        let ns = p[1].present_ns - p[0].present_ns;
-                        json!((ns as f64 / 1e4).round() / 100.)
-                    })
-                    .collect());
+                let start = *range.start();
+                let ms = |ns: u64| (ns as f64 / 1e4).round() / 100.;
+                let (at, long): (Vec<_>, Vec<_>) = s
+                    .intervals(range)
+                    .map(|d| (ms(d.time_ns - start), ms(d.ns)))
+                    .unzip();
+                return Ok(json!({"at": at, "ms": long}));
             }
             "outline" => {
                 let s = self
@@ -593,6 +592,7 @@ impl Studio {
                     c["start"].as_u64().unwrap_or(0)..=c["end"].as_u64().unwrap_or(u64::MAX);
                 let mut v = s.stats(range, Thresholds::default());
                 v["meta"] = s.meta.clone();
+                v["start_ms"] = json!(s.frames.first().map_or(0., |f| f.present_ns as f64 / 1e6));
                 return Ok(v);
             }
             "animate" => {
@@ -1115,10 +1115,17 @@ impl Studio {
             return self.now;
         };
         let now = start.elapsed();
+        let mut words = vec![];
         let mut numbers: BTreeMap<_, _> = sensors
             .sample()
             .into_iter()
-            .map(|(k, v)| (k, v.as_f64()))
+            .filter_map(|(k, v)| match v.as_str() {
+                Some(word) => {
+                    words.push((k, word.to_owned()));
+                    None
+                }
+                None => Some((k, v.as_f64())),
+            })
             .collect();
         // a sensor that went away must not keep its last value
         numbers.extend(
@@ -1141,8 +1148,11 @@ impl Studio {
                     .replace(" CPU", ""),
             )
         });
-        self.feed
-            .push(now.as_millis() as u64, numbers, texts.into_iter().collect());
+        self.feed.push(
+            now.as_millis() as u64,
+            numbers,
+            texts.into_iter().chain(words).collect(),
+        );
         now.as_nanos() as u64
     }
 

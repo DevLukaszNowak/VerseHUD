@@ -71,7 +71,7 @@ class Program:
         self.analysis.listeners.append(self.graphic.sync)
         self.hud.saved = self.hud_saved
         self.graphic.as_project = self.graphic_project
-        for name in ("open_project", "project", "import_project", "create", "renamed", "answer", "changed_settings", "mode", "finish_welcome", "hide_hint", "reset_workspace", "copy_launch", "back_to_hud", "quit", "page_opened"):
+        for name in ("open_project", "project", "import_project", "create", "renamed", "answer", "changed_settings", "mode", "finish_welcome", "hide_hint", "reset_workspace", "copy_launch", "open_link", "back_to_hud", "quit", "page_opened"):
             setattr(app, name, getattr(self, "on_" + name))
         self.guide = Guide(self.ui)
         self.games = Games(self.ui, self.notify, s, self.library)
@@ -479,6 +479,12 @@ class Program:
         self.app.dialog = "capture"
         self.games.open(self.hud.key if here else None)
 
+    def on_open_link(self, url):
+        try:
+            subprocess.Popen(["xdg-open", url])
+        except OSError:
+            self.notify(url, True)
+
     def on_copy_launch(self):
         self.notify(tr("Copied"))
 
@@ -486,8 +492,7 @@ class Program:
 
     def look_around(self):
         """New runs written by the helper, and a copy of unsaved work."""
-        if self.app.dialog in ("guide", "keys"):
-            self.games.refresh_shortcuts()
+        self.games.refresh_shortcuts()
         if self.hud.gesture is None:
             self.games.look_around()
             self.analysis.load()

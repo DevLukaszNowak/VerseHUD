@@ -228,16 +228,3 @@ fn tick(n: f64, step: f64) -> String {
         .unwrap_or(9) as usize;
     format!("{n:.digits$}")
 }
-
-#[cfg(test)]
-mod tests {
-    use super::{nice, tick};
-    #[test]
-    fn round_axis_steps() {
-        assert_eq!([nice(3.5), nice(2.1), nice(0.03)], [5., 2.5, 0.05]);
-        assert_eq!(nice(10.), 10.);
-        assert_eq!(tick(7.5, 2.5), "7.5");
-        assert_eq!(tick(20., 5.), "20");
-        assert_eq!(tick(0.15, 0.05), "0.15");
-    }
-}

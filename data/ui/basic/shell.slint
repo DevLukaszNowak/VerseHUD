@@ -120,6 +120,14 @@ export component BasicShell inherits Rectangle {
                         text: App.notice;
                         color: App.trouble ? Theme.bad : Theme.text-soft;
                     }
+                    if App.notice == "": VerticalLayout {
+                        horizontal-stretch: 0;
+                        alignment: center;
+                        for shortcut in App.active-shortcuts: Small {
+                            horizontal-alignment: right;
+                            text: shortcut;
+                        }
+                    }
                     VerticalLayout {
                         horizontal-stretch: 0;
                         alignment: center;

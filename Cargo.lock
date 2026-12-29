@@ -259,7 +259,7 @@ dependencies = [
 
 [[package]]
 name = "gop-capture"
-version = "1.0.0"
+version = "1.1.0"
 dependencies = [
  "gop-compose",
  "gop-core",
@@ -272,7 +272,7 @@ dependencies = [
 
 [[package]]
 name = "gop-compose"
-version = "1.0.0"
+version = "1.1.0"
 dependencies = [
  "serde",
  "serde_json",
@@ -280,7 +280,7 @@ dependencies = [
 
 [[package]]
 name = "gop-core"
-version = "1.0.0"
+version = "1.1.0"
 dependencies = [
  "crc32fast",
  "libc",
@@ -289,7 +289,7 @@ dependencies = [
 
 [[package]]
 name = "gop-edit"
-version = "1.0.0"
+version = "1.1.0"
 dependencies = [
  "gop-compose",
  "serde_json",
@@ -297,7 +297,7 @@ dependencies = [
 
 [[package]]
 name = "gop-ffi"
-version = "1.0.0"
+version = "1.1.0"
 dependencies = [
  "gop-compose",
  "gop-core",
@@ -310,7 +310,7 @@ dependencies = [
 
 [[package]]
 name = "gop-gui"
-version = "1.0.0"
+version = "1.1.0"
 dependencies = [
  "gop-compose",
  "gop-core",
@@ -324,7 +324,7 @@ dependencies = [
 
 [[package]]
 name = "gop-hud"
-version = "1.0.0"
+version = "1.1.0"
 dependencies = [
  "fontdue",
  "gop-compose",
@@ -336,7 +336,7 @@ dependencies = [
 
 [[package]]
 name = "gop-layer"
-version = "1.0.0"
+version = "1.1.0"
 dependencies = [
  "ash",
  "gop-ring",
@@ -344,7 +344,7 @@ dependencies = [
 
 [[package]]
 name = "gop-project"
-version = "1.0.0"
+version = "1.1.0"
 dependencies = [
  "crc32fast",
  "flate2",
@@ -356,7 +356,7 @@ dependencies = [
 
 [[package]]
 name = "gop-render"
-version = "1.0.0"
+version = "1.1.0"
 dependencies = [
  "base64",
  "gop-core",
@@ -367,7 +367,7 @@ dependencies = [
 
 [[package]]
 name = "gop-ring"
-version = "1.0.0"
+version = "1.1.0"
 dependencies = [
  "libc",
 ]

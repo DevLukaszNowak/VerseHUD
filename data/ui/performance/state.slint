@@ -204,6 +204,9 @@ export global App {
     callback read-chapter(int);
     in property <string> hud-key;
     in property <string> record-key;
+    // the shortcuts the desktop has really given, empty without them
+    in property <[string]> active-shortcuts;
+    callback open-link(string);
     in-out property <int> page;
     in-out property <bool> studio: true;
     in-out property <string> dialog; // welcome, settings, about, keys, guide, new, rename, leave, delete, capture, recover

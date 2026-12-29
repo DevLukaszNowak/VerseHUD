@@ -107,7 +107,7 @@ def _word(words: dict[str, Any], key: str) -> str:
     return str(words[alias]) if alias and alias in words else _WORDS[key]
 
 
-def _series_path(ms_values: list[float], unit: str, total_axis_ms: float,
+def _series_path(ms_values: list[float], times: list[float], unit: str, total_axis_ms: float,
                  left: float, top: float, width: float, height: float,
                  y_top: float) -> tuple[str, str, int]:
     count = len(ms_values)
@@ -115,15 +115,13 @@ def _series_path(ms_values: list[float], unit: str, total_axis_ms: float,
     keep_all = count <= max_bins * 2
     points: list[tuple[float, float]] = []
     marks: list[float] = []
-    elapsed = 0.0
 
     def shown(ms: float) -> float:
         return ms if unit == "ms" else 1000.0 / ms
 
     if keep_all:
         marked = -1
-        for ms in ms_values:
-            elapsed += ms
+        for ms, elapsed in zip(ms_values, times):
             value = shown(ms)
             x = left + width * elapsed / total_axis_ms
             points.append((x, value))
@@ -145,8 +143,7 @@ def _series_path(ms_values: list[float], unit: str, total_axis_ms: float,
             chosen = [lo] if lo[0] == hi[0] else sorted((lo, hi), key=lambda item: item[0])
             points.extend((item[1], item[2]) for item in chosen)
 
-        for index, ms in enumerate(ms_values):
-            elapsed += ms
+        for index, (ms, elapsed) in enumerate(zip(ms_values, times)):
             value = shown(ms)
             x = left + width * elapsed / total_axis_ms
             column = min(max_bins - 1, int((elapsed / total_axis_ms) * max_bins))
@@ -197,7 +194,7 @@ def chart(runs, *, title, subtitle="", unit="ms", size=(1920, 1080),
         raw_ms = run.get("ms")
         if not isinstance(raw_ms, list) or not raw_ms:
             raise ValueError("each run needs a non-empty ms list")
-        values = []
+        values, times = [], []
         duration = 0.0
         for raw in raw_ms:
             value = float(raw)
@@ -205,11 +202,18 @@ def chart(runs, *, title, subtitle="", unit="ms", size=(1920, 1080),
                 raise ValueError("frame times must be finite and positive for FPS")
             values.append(value)
             duration += value
+            times.append(duration)
             shown_values.append(value if unit == "ms" else 1000.0 / value)
+        # sampled runs have pauses between frames, so the sum of frame times is not their length
+        if "at" in run:
+            times = [float(t) for t in run["at"]]
+            if len(times) != len(values) or not all(map(math.isfinite, times)) or times != sorted(times):
+                raise ValueError("at needs a rising time for every frame")
+            duration = max(duration, times[-1])
         stats = run.get("stats", [])
         if not isinstance(stats, list) or any(not isinstance(item, (tuple, list)) or len(item) != 2 for item in stats):
             raise ValueError("stats must be a list of (label, value) pairs")
-        clean_runs.append({"name": str(run.get("name", "")), "ms": values, "stats": stats})
+        clean_runs.append({"name": str(run.get("name", "")), "ms": values, "at": times, "stats": stats})
         max_duration = max(max_duration, duration)
 
     ordered = sorted(shown_values)
@@ -340,7 +344,7 @@ def chart(runs, *, title, subtitle="", unit="ms", size=(1920, 1080),
     for index, run in enumerate(clean_runs):
         group_id = "run-a" if index == 0 else "run-b"
         cls = "series-a" if index == 0 else "series-b"
-        path, marks, point_count = _series_path(run["ms"], unit, total_axis_ms, left, plot_top, plot_width, plot_height, y_top)
+        path, marks, point_count = _series_path(run["ms"], run["at"], unit, total_axis_ms, left, plot_top, plot_width, plot_height, y_top)
         out.append(f'<g id="{group_id}" data-points="{point_count}">')
         out.append(f'<path class="{cls}" clip-path="url(#plot-clip)" d="{path}"/>')
         if marks:

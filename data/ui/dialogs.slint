@@ -1006,6 +1006,43 @@ component About inherits Dialog {
     Note {
         text: "© 2026 DevŁukaszNowak, GNU GPL v3\ngithub.com/DevLukaszNowak/VerseHUD";
     }
+    HorizontalLayout {
+        alignment: start;
+        Rectangle {
+            width: gameopt.preferred-width;
+            height: gameopt.preferred-height;
+            accessible-role: button;
+            accessible-label: gameopt.text;
+            accessible-action-default => {
+                App.open-link("https://github.com/DevLukaszNowak/Game-Optimization-Linux");
+            }
+            gameopt := Small {
+                text: @tr("GameOpti: settings and benchmarks for your games");
+                color: Theme.accent-text;
+            }
+            link := FocusScope {
+                key-pressed(e) => {
+                    if (e.text == Key.Return || e.text == " ") {
+                        App.open-link("https://github.com/DevLukaszNowak/Game-Optimization-Linux");
+                        return accept;
+                    }
+                    reject
+                }
+                TouchArea {
+                    mouse-cursor: pointer;
+                    clicked => {
+                        App.open-link("https://github.com/DevLukaszNowak/Game-Optimization-Linux");
+                    }
+                }
+            }
+            Rectangle {
+                y: parent.height - 1px;
+                height: 1px;
+                background: Theme.accent-text;
+                visible: link.has-focus;
+            }
+        }
+    }
     Small {
         text: @tr("Fonts: IBM Plex Sans, Hanken Grotesk, Open Sans, Barlow (OFL). Icons: Phosphor (MIT). Example pictures: SuperTuxKart team (CC BY).");
         wrap: word-wrap;
@@ -1014,7 +1051,11 @@ component About inherits Dialog {
     LineH { }
     HorizontalLayout {
         alignment: start;
-        AboutSlint { }
+        Rectangle {
+            background: Theme.dark ? #E9EBEF : transparent;
+            border-radius: 8px;
+            AboutSlint { }
+        }
     }
     Buttons {
         Button {

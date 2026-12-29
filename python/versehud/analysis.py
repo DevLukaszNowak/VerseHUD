@@ -32,9 +32,12 @@ METRICS = [
 ]
 KEY = ["avg_fps", "low1_avg_fps", "low01_avg_fps", "frametime_p99_ms", "stutter_count"]
 SENSORS = [
+    ("cpu.power_w", "CPU, power", "W", 1, None), ("gpu.fan_percent", "GPU, fan speed", "%", 1, 100),
     ("cpu.load", "CPU, load", "%", 1, 100), ("cpu.temperature_c", "CPU, temperature", "°C", 1, 100), ("cpu.mhz", "CPU, clock", "MHz", 1, None),
     ("gpu.load", "GPU, load", "%", 1, 100), ("gpu.temperature_c", "GPU, temperature", "°C", 1, 110), ("gpu.power_w", "GPU, power", "W", 1, None),
     ("gpu.mhz", "GPU, clock", "MHz", 1, None), ("ram.used_bytes", "RAM, in use", "GiB", 2**30, None), ("process.rss_bytes", "RAM, the game", "MiB", 2**20, None),
+    ("cpu.busiest_core_load", "CPU, busiest core", "%", 1, 100), ("gpu.vram_used_bytes", "GPU, memory in use", "GiB", 2**30, None), ("process.vram_bytes", "GPU, memory of the game", "GiB", 2**30, None),
+    ("process.read_bytes_s", "Disk, game reads", "MB/s", 1e6, None), ("network.down_bytes_s", "Network, download", "MB/s", 1e6, None),
 ]
 MONTHS = {"pl": "sty lut mar kwi maj cze lip sie wrz paź lis gru".split(), "en": "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split()}
 # where the percentile chart samples, denser towards the slow end
@@ -48,7 +51,7 @@ class Analysis:
         self.runs, self.main, self.other = [], None, None
         self.columns, self.rows, self.view, self.mark = 1000, 400, [0.0, 1.0], None
         self.top = 10
-        self.known, self.listeners = {}, []
+        self.known, self.listeners, self.strays = {}, [], []
         for name in ("open", "compare", "resized", "zoom", "pan", "look", "mark", "clear_mark", "zoom_mark", "whole_range", "hover", "go", "export", "import", "manage", "kind", "trim", "untrim"):
             setattr(self.g, name, getattr(self, "on_" + name))
 
@@ -67,11 +70,13 @@ class Analysis:
             fresh[name, stamp] = old if old else self.read(Path(name))
         self.known = fresh
         self.runs = sorted((r for r in fresh.values() if r), key=lambda r: r["at"], reverse=True)
-        keys = [r["key"] for r in self.runs]
-        if self.main is None or self.main["key"] not in keys:
-            self.main = self.runs[0] if self.runs else None
+        now = {r["key"]: r for r in self.runs}
+        main = now.get(self.main["key"]) if self.main else None
+        if main is None or main["ms"] != self.main["ms"]:
             self.view, self.mark = [0.0, 1.0], None
-        if self.other and (self.other["key"] not in keys or self.other is self.main):
+        self.main = main or (self.runs[0] if self.runs else None)
+        self.other = now.get(self.other["key"]) if self.other else None
+        if self.other is self.main:
             self.other = None
         self.show()
         for tell in self.listeners:
@@ -82,9 +87,23 @@ class Analysis:
         """One run, or an empty record when the file is damaged or still being written."""
         key = str(path)
         try:
-            trim = [int(v * 1e6) for v in self.settings["trims"].get(key, [])] or None
+            stamp = path.stat().st_mtime_ns
+            try:
+                saved = self.settings["trims"].get(key)
+                if saved and len(saved) == 2:
+                    # 1.0.0 counted from the first frame, not from the start of the recording
+                    self.engine("session", key=key, path=key, reload=True, trim=None)
+                    first = self.engine("stats", key=key)["start_ms"]
+                    saved = self.settings["trims"][key] = [saved[0] + first, saved[1] + first, 1]
+                trim = [int(v * 1e6) for v in saved[:2]] if saved else None
+            except (TypeError, ValueError, OverflowError):
+                trim = None
             self.engine("session", key=key, path=key, reload=True, trim=trim)
             stats = self.engine("stats", key=key)
+            if trim and not stats["metrics"].get("avg_fps"):
+                trim = None
+                self.engine("session", key=key, path=key, reload=True, trim=None)
+                stats = self.engine("stats", key=key)
             meta, m = stats["meta"] or {}, stats["metrics"]
             if not m.get("avg_fps"):
                 return {}
@@ -96,11 +115,11 @@ class Analysis:
             except (TypeError, ValueError):
                 at = path.stat().st_mtime
             return {
-                "key": key, "path": path, "trim": trim, "stats": stats, "meta": meta, "ms": stats["duration_ms"], "metrics": m, "at": at, "example": SHARE in path.parents, "size": size if isinstance(size, list) else None,
+                "key": key, "path": path, "trim": trim, "stamp": stamp, "stats": stats, "meta": meta, "ms": max(stats["duration_ms"], stats["span_ms"]), "metrics": m, "at": at, "example": SHARE in path.parents, "size": size if isinstance(size, list) else None,
                 "title": meta.get("name") or path.stem, "api": app.get("engine") or app.get("api") or ("MangoHud" if path.suffix == ".csv" else ""), "software": (meta.get("system") or {}).get("software_rendering"),
                 "spark": self.engine("outline", key=key, columns=200, top=nice_top((m.get("frametime_p999_ms") or 10) * 1.4)[0]),
             } | {"name": self.title(key, meta.get("name") or path.stem, path)}
-        except (EngineError, OSError, KeyError, TypeError):
+        except (EngineError, OSError, KeyError, TypeError, ValueError, OverflowError):
             return {}
 
     def title(self, key, name, path):
@@ -131,7 +150,7 @@ class Analysis:
         detail = ", ".join(v for v in (f"{r['size'][0]} × {r['size'][1]}" if r["size"] else "", r["api"]) if v) or "–"
         return self.ui.Run(key=r["key"], name=r["name"], short=short, tag=tag.rstrip(")"), detail=detail, date=f"{day}, {hour}", duration=clock(r["ms"], 0), frames=number(r["stats"]["frame_count"]),
                            average=number(m["avg_fps"], 0), low=number(m.get("low1_avg_fps"), 0), low01=number(m.get("low01_avg_fps"), 0), p99=number(m.get("frametime_p99_ms"), 2), spikes=number(m.get("stutter_count")),
-                           day=day, hour=hour, spark=r["spark"], role=role, example=r["example"], trimmed=r["key"] in self.settings["trims"])
+                           day=day, hour=hour, spark=r["spark"], role=role, example=r["example"], trimmed=bool(r["trim"]))
 
     def list_runs(self):
         self.g.runs = slint.ListModel([self.card(r, 1 if r is self.main else 2 if r is self.other else 0) for r in self.runs])
@@ -206,8 +225,11 @@ class Analysis:
         if b - a < 1000:
             self.notify(tr("The run is shorter than a second here. Choose a longer range."), True)
             return
-        old = self.settings["trims"].get(run["key"], [0, 0])[0]
-        self.settings["trims"][run["key"]] = [old + a, old + b]
+        if not self.engine("stats", key=run["key"], start=int(a * 1e6), end=int(b * 1e6))["metrics"].get("avg_fps"):
+            self.notify(tr("There are no frames in this range."), True)
+            return
+        old = run["trim"][0] / 1e6 if run["trim"] else 0
+        self.settings["trims"][run["key"]] = [old + a, old + b, 1]
         self.again(run["key"])
         self.notify(tr("Only this part counts now. “{}” is {} long.", run["name"], clock(b - a, 0)))
 
@@ -357,7 +379,7 @@ class Analysis:
         return self.ui.Series(name=run["name"], picture=picture, slot=slot, **more)
 
     def on_go(self, i):
-        s = self.main["stats"]["stutters"][i]
+        s = (self.main["stats"]["stutters"] + self.strays)[i]
         at = s["time_ns"] / 1e6 / self.length
         half = max(250 / self.length, 0.01)
         self.limit(at - half, at + half)
@@ -465,6 +487,7 @@ class Analysis:
         g.key_metrics = slint.ListModel([metrics[[m[0] for m in METRICS].index(k)] for k in KEY])
         stutters = rows[0].get("stutters", [])
         g.spike_count = len(stutters)
+        self.strays = []
         order = sorted(range(len(stutters)), key=lambda i: -stutters[i]["frametime_ms"])[:12]
         g.spike_list = slint.ListModel([self.spike(self.index(stutters[i]), stutters[i], 0, 1) for i in order])
         self.shown = (a, b, rows)
@@ -472,7 +495,13 @@ class Analysis:
         self.show_sensors(a, b)
 
     def index(self, s):
-        return next(i for i, o in enumerate(self.main["stats"]["stutters"]) if o["frame"] == s["frame"]) if self.main["stats"]["stutters"] else 0
+        """Position on the list for `on_go`. A part of a run has stutters the whole run does not count."""
+        whole = self.main["stats"]["stutters"] + self.strays
+        for i, o in enumerate(whole):
+            if o["frame"] == s["frame"]:
+                return i
+        self.strays.append(s)
+        return len(whole)
 
     def metric(self, row, mine, theirs):
         key, name, unit, digits, better, group = row
@@ -490,7 +519,7 @@ class Analysis:
         g, lines, tops = self.g, [], []
         for run, slot in self.pair():
             values = self.engine("distribution", key=run["key"], start=a, end=b, at=QUANTILES)
-            if values:
+            if values and values[-1] is not None:
                 lines.append((values, slot, run))
                 tops.append(values[-1])
         top, steps = nice_top(max(tops, default=1) * 1.05)
@@ -510,8 +539,8 @@ class Analysis:
             values = [v for _, v in points]
             low, high = min(values), max(values)
             floor = 0 if top else low - max((high - low) * 0.3, high * 0.02)
-            ceil = top or high + max((high - low) * 0.3, high * 0.02)
-            t0, t1 = points[0][0], points[-1][0]
+            ceil = max(top or high + max((high - low) * 0.3, high * 0.02), floor + 1e-9)
+            t0, t1 = points[0][0], max(points[-1][0], points[0][0] + 1)
             path = "M" + "L".join(f"{(t - t0) / (t1 - t0) * 1000:.0f} {1000 - (v - floor) / (ceil - floor) * 1000:.0f}" for t, v in points)
             digits = 1 if unit in ("GiB",) else 0
             scales = (scale, floor, ceil)

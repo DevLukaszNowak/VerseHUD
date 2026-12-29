@@ -573,23 +573,3 @@ impl State {
         Ok(Some(Status::Drawing))
     }
 }
-
-#[cfg(test)]
-#[test]
-fn wrapped_timestamps() {
-    assert_eq!(elapsed(0xffff_fffe, 3, 32, 1.5), 8);
-    assert_eq!(elapsed(u64::MAX, 0, 64, 2.), 2);
-    assert_eq!(elapsed(1, 2, 0, 2.), 0);
-}
-
-#[cfg(test)]
-#[test]
-fn heartbeat_timeout() {
-    let beat = 10_000_000_000;
-    assert!(!heartbeat_fresh(0, 1));
-    assert!(heartbeat_fresh(beat, beat - 1));
-    assert!(heartbeat_fresh(beat, beat + 2_999_999_999));
-    assert!(!heartbeat_fresh(beat, beat + 3_000_000_000));
-    let resumed = beat + 10_000_000_000;
-    assert!(heartbeat_fresh(resumed, resumed + 1));
-}

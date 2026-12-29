@@ -32,14 +32,16 @@ impl Session {
             .iter()
             .enumerate()
             .filter_map(move |(frame, f)| {
-                if !range.contains(&f.present_ns) || f.flags & 1 != 0 {
+                // bit 0: records are missing before the frame, bit 1: the present failed
+                if !range.contains(&f.present_ns) || f.flags & 3 != 0 {
                     return None;
                 }
                 let ns = if let Some(&logged) = self.logged_ns.get(frame) {
                     logged
                 } else {
-                    let previous = self.frames.get(frame.checked_sub(1)?)?.present_ns;
-                    if !range.contains(&previous) {
+                    let last = self.frames.get(frame.checked_sub(1)?)?;
+                    let previous = last.present_ns;
+                    if !range.contains(&previous) || last.flags & 2 != 0 {
                         return None;
                     }
                     f.present_ns.checked_sub(previous)?
@@ -57,7 +59,12 @@ impl Session {
         stats["schema"] = json!(1);
         stats["meta"] = self.meta.clone();
         stats["truncated"] = json!(self.truncated);
-        stats["frame_count"] = json!(self.frames.len());
+        stats["frame_count"] = json!(self.frames.iter().filter(|f| f.flags & 2 == 0).count());
+        stats["span_ms"] = json!(self.frames.last().map_or(0., |f| f
+            .present_ns
+            .saturating_sub(self.start_ns)
+            as f64
+            / 1e6));
         stats["range_ns"] = json!([range.start(), range.end()]);
         stats
     }

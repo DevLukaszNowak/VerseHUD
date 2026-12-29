@@ -34,7 +34,7 @@ def blend(a, b, k):
 
 class GraphicStudio:
     def __init__(self, ui, notify, analysis, settings):
-        self.trims = {}
+        self.loaded = {}
         self.ui, self.g, self.notify, self.analysis, self.settings = ui, ui.Graphic, notify, analysis, settings
         self.engine, self.small = Studio(), Studio()
         self.scale = 0.5
@@ -75,15 +75,16 @@ class GraphicStudio:
             return
         for studio in (self.engine, self.small):
             for r in self.runs:
-                studio("session", key=r["key"], path=str(r["path"]), trim=r["trim"], reload=self.trims.get(r["key"]) != r["trim"])
-        self.trims.update({r["key"]: r["trim"] for r in self.runs})
+                studio("session", key=r["key"], path=str(r["path"]), trim=r["trim"], reload=self.loaded.get(r["key"]) != (r["trim"], r["stamp"]))
+        self.loaded.update({r["key"]: (r["trim"], r["stamp"]) for r in self.runs})
         self.range = a.span(a.mark) if a.mark else None
         whole = (0, int(a.length * 1e6))
         self.start, self.end = self.range or whole
         rows = a.shown[2]
         self.metrics = [rows[i]["metrics"] if i in rows else {} for i in range(len(self.runs))]
         self.g.range = f"{clock(self.start / 1e6)} – {clock(self.end / 1e6)}" if self.range else ""
-        first = self.runs[0]
+        # the first run may have ended before the chosen range
+        first = self.lead = next((r for r, m in zip(self.runs, self.metrics) if m.get("avg_fps")), self.runs[0])
         title = first["name"].split(",")[0]
         parts = [f"{first['size'][0]} × {first['size'][1]}" if first["size"] else "", first["api"], tr("range {}", self.g.range) if self.range else clock(first["ms"], 0)]
         self.fill("title", title)
@@ -174,7 +175,7 @@ class GraphicStudio:
         return {"document": doc, "files": files, "plots": plots}, boxes
 
     def hardware(self):
-        system = self.runs[0]["meta"].get("system") or {}
+        system = self.lead["meta"].get("system") or {}
         cpu = (system.get("cpu") or "").replace("(R)", "").replace("(TM)", "").split(" @")[0].removesuffix(" CPU")
         return ", ".join(v for v in (cpu, (system.get("gpu") or "").split(" (")[0], system.get("os")) if v)
 
@@ -214,7 +215,8 @@ class GraphicStudio:
         x, y, w, h = box
         ink, soft, first, second, faint, paper = colors
         runs = self.runs
-        k = min(k, h / 190, w / 420)
+        k = min(k, h / 200, w / 420)
+        y, h = y + 8 * k, h - 8 * k
         top = max((m.get("avg_fps") or 0) for m in self.metrics) or 1
         text("bars-title", tr("Frames per second (higher is better)"), 17 * k, x, y, w, color=soft)
         y += 48 * k
@@ -239,26 +241,31 @@ class GraphicStudio:
     def put_chart(self, nodes, text, rect, box, k, colors, plots):
         x, y, w, h = box
         ink, soft, first, second, faint, paper = colors
-        k = min(k, h / 170, w / 300)
+        k = min(k, h / 185, w / 300)
+        y, h = y + 8 * k, h - 8 * k
         g, a = self.g, self.analysis
         fps = g.chart_fps
         both = g.chart_both and len(self.runs) > 1
         shown = [(1, self.runs[1])] if both else []
         shown.append((0, self.runs[0]))
+        full = [(i, run) for i, run in enumerate(self.runs) if self.metrics[i].get("avg_fps")]
+        shown = [s for s in shown if s in full] or full[:1]
         name = tr("Frames per second") if fps else tr("Frame time")
-        caption = name if both else f"{name}, {self.runs[0]['name']}"
+        caption = name if len(shown) > 1 else f"{name}, {(shown[0][1] if shown else self.lead)['name']}"
         text("chart-title", caption + (f", {g.range}" if self.range else ""), 17 * k, x, y, w, color=soft)
-        y, h = y + 44 * k, h - 44 * k - 34 * k
-        pair = [self.metrics[i] for i, _ in shown if self.metrics[i]]
+        if not shown:
+            return
+        y, h = y + 54 * k, h - 54 * k - 34 * k
+        pair = [self.metrics[i] for i, _ in shown]
         from .text import nice_top
 
         reach = max(m["avg_fps"] * 2 for m in pair) if fps else max((m.get("frametime_p999_ms") or m.get("frametime_p99_ms") or 10) for m in pair) * 1.5
         top, steps = nice_top(reach)
-        left = 64 * k
+        left = 76 * k
         for i in range(steps + 1):
             ly = y + h * (1 - i / steps)
             rect(f"axis-{i}", x + left, ly, w - left, 1, faint)
-            text(f"axis-value-{i}", a.level(top * i / steps, top / steps) + ((" FPS" if fps else " ms") if i == steps and k > 0.7 else ""), 14 * k, x - 10 * k, ly - 7 * k, left, color=soft, align="right")
+            text(f"axis-value-{i}", a.level(top * i / steps, top / steps) + ((" FPS" if fps else " ms") if i == steps and k > 0.7 else ""), 14 * k, x, ly - 7 * k, left - 10 * k, color=soft, align="right")
         for i, run in shown:
             plots[f"line-{'ab'[i]}"] = {"key": run["key"], "start": self.start, "end": self.end, "width": min(4000, round((w - left) * 2)), "height": min(2400, round(h * 2)), "top": top, "stroke": 2.6, "fps": fps, "color": (first, second)[i]}
             nodes.append({"id": f"line-{'ab'[i]}", "name": f"{name} {'AB'[i]}", "type": "image", "asset": f"line-{'ab'[i]}", "size": [w - left, h], "offset": [x + left, y], "fit": "fill"})
@@ -270,7 +277,8 @@ class GraphicStudio:
         ink, soft, first, second, faint, paper = colors
         runs = self.runs
         rows = [s for s in STATS if s[0] in self.stats]
-        k = min(k, w / 330, max(0.4, h / (40 + 34 * len(rows))))
+        k = min(k, w / 330, max(0.4, h / (48 + 34 * len(rows))))
+        y, h = y + 8 * k, h - 8 * k
         unit = 60 * k
         name = w * (0.36 if len(runs) == 1 else 0.34)
         col = (w - name - unit) / len(runs)
@@ -473,8 +481,10 @@ class GraphicStudio:
         g, a = self.g, self.analysis
         paper, ink, soft, first, second, faint, _ = self.palette()
         names = {"avg_fps": tr("Average FPS"), "low1_avg_fps": "1% low", "low01_avg_fps": tr("0.1% low"), "frametime_p99_ms": "P99, ms"}
-        runs = [{"name": r["name"], "ms": self.engine("frames", key=r["key"], start=self.start, end=self.end), "stats": [(name, number(m.get(k), 2 if k.endswith("ms") else 1)) for k, name in names.items()]}
-                for r, m in zip(self.runs, self.metrics)]
+        runs = [{"name": r["name"], **self.engine("frames", key=r["key"], start=self.start, end=self.end), "stats": [(name, number(m.get(k), 2 if k.endswith("ms") else 1)) for k, name in names.items()]}
+                for r, m in zip(self.runs, self.metrics) if m.get("avg_fps")]
+        if not runs:
+            raise EngineError(tr("There are no frames in this range."))
         return svg.chart(runs, title=g.title, subtitle=g.subtitle, unit="FPS" if g.chart_fps else "ms", size=(SIZES[g.shape][g.size], round(SIZES[g.shape][g.size] * SHAPES[g.shape][1] / SHAPES[g.shape][0])),
                          colors={"text": ink, "soft": soft, "grid": faint, "a": first, "b": second}, paper=None if g.clear else paper, words={"Frame time": tr("Frame time"), "time": tr("Time"), "Results": tr("Results"), "Run": tr("Run")})
 

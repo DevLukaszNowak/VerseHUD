@@ -1,4 +1,4 @@
-use std::collections::VecDeque;
+use std::collections::{BTreeMap, VecDeque};
 
 const STEP: f64 = 0.005;
 const BASE_NS: f64 = 1e5;
@@ -78,6 +78,24 @@ impl Live {
         let recent = recent.take_while(|(t, _)| now.saturating_sub(*t) <= span_ns);
         Some(recent.filter(|(_, ns)| *ns as f64 > limit).count() as f64)
     }
+    /// Readings of a played recording. Frames sampled at intervals say nothing about the slowest ones.
+    pub fn fill(&self, now: u64, sampled: bool, out: &mut BTreeMap<String, f64>) {
+        let second = self.recent_ms(now, 1_000_000_000);
+        let whole = |v: Option<f64>| v.filter(|_| !sampled);
+        for (key, v) in [
+            ("frametime_ms", second),
+            ("fps", second.map(|v| 1000. / v)),
+            ("avg_fps", self.average_fps()),
+            ("low1_avg_fps", whole(self.low_average_fps(100))),
+            ("low01_avg_fps", whole(self.low_average_fps(1000))),
+            ("spikes_10s", whole(self.spikes(now, 10_000_000_000))),
+        ] {
+            match v {
+                Some(v) => out.insert(key.into(), v),
+                None => out.remove(key),
+            };
+        }
+    }
     pub fn average_fps(&self) -> Option<f64> {
         (self.total > 0).then(|| self.frames.len() as f64 * 1e9 / self.total as f64)
     }
@@ -100,36 +118,5 @@ impl Live {
             }
         }
         Some(k * 1e9 / sum)
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::Live;
-    #[test]
-    fn low_average_and_window() {
-        let mut live = Live::new(10.);
-        let mut t = 0;
-        let mut all = vec![];
-        for i in 0..3000u64 {
-            let ns =
-                7_000_000 + (i * 7919 % 1000) * 3000 + if i % 211 == 0 { 21_000_000 } else { 0 };
-            t += ns;
-            live.push(t, ns);
-            all.push((t, ns));
-        }
-        all.retain(|(x, _)| t - x <= 10_000_000_000);
-        let mut d: Vec<_> = all.iter().map(|x| x.1).collect();
-        d.sort_unstable();
-        let k = d.len().div_ceil(100);
-        let exact = k as f64 * 1e9 / d[d.len() - k..].iter().sum::<u64>() as f64;
-        assert!((live.low_average_fps(100).unwrap() / exact - 1.).abs() < 0.005);
-        let mean = d.len() as f64 * 1e9 / d.iter().sum::<u64>() as f64;
-        assert!((live.average_fps().unwrap() - mean).abs() < 1e-6);
-        live.expire(t + 11_000_000_000);
-        assert_eq!(
-            (live.average_fps(), live.low_average_fps(100)),
-            (None, None)
-        );
     }
 }

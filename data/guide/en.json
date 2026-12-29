@@ -90,6 +90,10 @@
         "text": "Select a single reading. In “Properties”, find “Shown as”. Choose “Number”, “Bar”, “Circular gauge” or “Graph”."
       },
       {
+        "kind": "tip",
+        "text": "The panel “CPU cores” shows the load of every thread, up to 64. “What holds the GPU back” shows whether temperature, power or another limit is slowing down an AMD or NVIDIA card. On Intel, load and video memory are those of the game. A dash means the system does not provide the reading."
+      },
+      {
         "kind": "step",
         "text": "Drag an item to move it. Arrow keys move it by one pixel, or ten with Shift. Drag a corner to resize it. Hold Shift while resizing a panel to change only its frame."
       },

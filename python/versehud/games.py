@@ -3,6 +3,7 @@ import datetime
 import os
 import subprocess
 import threading
+import time
 
 import slint
 
@@ -10,6 +11,7 @@ from . import capture, steam
 from .lang import tr
 from .paths import APP_ID, short
 from .shortcuts import Shortcuts
+from .text import number
 
 OVERLAY = {
     "waiting": "The game is starting. The overlay appears with the first picture.",
@@ -31,7 +33,7 @@ class Games:
         app = self.app
         app.game_switch, app.game_play, app.game_search = self.switch, self.play, self.on_search
         app.game_order, app.pick_overlay, app.game_profile, app.show_result = self.order, self.pick, self.set_profile, self.show_result
-        self.recording, self.result, self.results = set(), None, None
+        self.recording, self.result, self.results = {}, None, None
         app.record_minutes, app.record_delay = settings["record"]
         app.shortcuts, app.switch_shortcuts, app.all_games_off = settings["shortcuts"], self.switch_shortcuts, self.all_off
         self.keys_of_desktop = None
@@ -176,8 +178,7 @@ class Games:
                         mine = {k: v for k, v in mine.items() if v[1] != account}
             except (OSError, UnicodeError, steam.SteamError) as e:
                 self.notify(tr("The options of Steam were not changed: {}", str(e)), True)
-            else:
-                done = True
+            done = True
             # an error is said once, the switch goes back to what Steam has
             self.wanted = {k: v for k, v in self.wanted.items() if k not in mine}
         if done:
@@ -217,9 +218,10 @@ class Games:
         self.refresh_shortcuts()
         sessions = self.sessions()
         now = {(place.root, s["key"]): place for _, s, place in sessions if s["live"] and s.get("recording") is not None}
-        for key in self.recording - set(now):
-            self.recorded(next(p for p in capture.places() if p.root == key[0]))
-        self.recording = set(now)
+        for key in set(self.recording) - set(now):
+            state = next((s for _, s, place in sessions if (place.root, s["key"]) == key), {})
+            self.recorded(next(p for p in capture.places() if p.root == key[0]), self.recording[key], state)
+        self.recording = {key: self.recording.get(key) or time.time() for key in now}
         _, s, place = sessions[0] if sessions else (0, {}, None)
         live = bool(s.get("live"))
         app.game_live = live
@@ -252,12 +254,17 @@ class Games:
             text = tr(OVERLAY.get(s.get("overlay"), OVERLAY["waiting"]))
         app.game_state = text
 
-    def recorded(self, place):
+    def recorded(self, place, since, state):
         """The run is on the list and can be opened with one click."""
         place.collect()
         found = self.results.newest() if self.results else None
+        if found and "saved" in state:
+            found = next((r for r in self.results.runs if r["path"].name == state["saved"]), None)
+        # a helper from 1.0.0 does not say what it has saved
+        elif found and found["path"].stat().st_mtime < since:
+            found = None
         if found:
-            self.result, self.app.game_result = found["key"], tr("Recorded: {} FPS on average, 1% low {}", *(f"{found['metrics'].get(k) or 0:.0f}" for k in ("avg_fps", "low1_avg_fps")))
+            self.result, self.app.game_result = found["key"], tr("Recorded: {} FPS on average, 1% low {}", *(number(found["metrics"].get(k)) for k in ("avg_fps", "low1_avg_fps")))
 
     def show_result(self):
         self.app.game_result, self.app.dialog = "", ""
@@ -298,6 +305,11 @@ class Games:
         app = self.app
         app.hud_key = keys.get("hud") or "Ctrl+Alt+H"
         app.record_key = keys.get("record") or "Ctrl+Alt+R"
+        active = [tr("{}: overlay", keys["hud"])] if keys.get("hud") else []
+        if keys.get("record"):
+            active.append(tr("{}: recording", keys["record"]))
+        if list(app.active_shortcuts) != active:
+            app.active_shortcuts = slint.ListModel(active)
         app.shortcuts_text = tr("{} shows or hides the overlay. {} starts or stops recording.", app.hud_key, app.record_key)
         if self.keys_of_desktop:
             note = tr("Keep VerseHUD open. You can minimise it.") if keys else tr("Waiting for the consent of the desktop.")

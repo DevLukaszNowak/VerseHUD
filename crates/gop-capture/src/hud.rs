@@ -273,6 +273,13 @@ impl Hud {
                 .iter()
                 .filter_map(|(k, v)| Some((k.clone(), v.as_f64()?))),
         );
+        // a pad or a battery may disappear, so old words must not stay either
+        for key in ["gpu.limit", "tools", "arch"] {
+            match sensors.get(key).and_then(Value::as_str) {
+                Some(v) => self.values.texts.insert(key.into(), v.into()),
+                None => self.values.texts.remove(key),
+            };
+        }
         let ms = self.live.recent_ms(t, SAMPLE);
         for (key, v) in [
             ("fps", ms.map(|ms| 1e3 / ms)),
@@ -289,15 +296,7 @@ impl Hud {
         let since = *self.started.get_or_insert(t);
         n.insert("session_s".into(), ((t - since) / SEC) as f64);
         let info = &app.reader.info;
-        let [width, height] = app
-            .surface
-            .as_ref()
-            .map(|s| {
-                let h = s.header();
-                [h.width.load(Relaxed), h.height.load(Relaxed)]
-            })
-            .filter(|[w, h]| *w > 0 && *h > 0)
-            .unwrap_or([info.width, info.height]);
+        let [width, height] = app.resolution();
         let engine = string(&info.engine);
         for (key, v) in [
             ("resolution", format!("{width}x{height}")),

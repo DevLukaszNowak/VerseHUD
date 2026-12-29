@@ -23,7 +23,7 @@ impl Link {
         let mut link = Self {
             state: dir.join(format!("{pid}.json")),
             commands,
-            last: json!({"app": app, "ended": false}),
+            last: json!({"app": app, "ended": false, "saved": null}),
         };
         link.tell(json!({"overlay": "waiting"}));
         Ok(link)

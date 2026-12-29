@@ -21,6 +21,11 @@ class Settings(dict):
         for key, value in saved.items() if isinstance(saved, dict) else []:
             if key in DEFAULTS and (DEFAULTS[key] is None or type(value) is type(DEFAULTS[key])):
                 self[key] = value
+        for key in ("size", "record"):
+            if len(self[key]) != 2 or not all(type(v) in (int, float) and v >= 0 for v in self[key]):
+                self[key] = DEFAULTS[key].copy()
+        if self["page"] not in range(4):
+            self["page"] = DEFAULTS["page"]
         if self["language"] not in lang.CODES:
             self["language"] = lang.of_system()
 

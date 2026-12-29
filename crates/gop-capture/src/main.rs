@@ -300,10 +300,15 @@ fn run() -> Result<u8> {
             if let Some(code) = exited(&mut child)? {
                 return Ok(code);
             }
+            if STOP.swap(false, Ordering::Relaxed) {
+                if let Some(c) = &child {
+                    unsafe { libc::kill(c.id() as i32, libc::SIGTERM) };
+                }
+            }
             std::thread::sleep(Duration::from_millis(500))
         }
     });
-    if exited(&mut child)?.is_some() {
+    if exited(&mut child)?.is_some() && !rings(&dir).iter().any(|(_, r)| r.active()) {
         clean(&dir)
     } else {
         let _ = fs::remove_file(dir.join(SOCKET));

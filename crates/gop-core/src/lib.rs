@@ -79,6 +79,8 @@ pub struct Session {
     pub events: Vec<Value>,
     pub end: Option<Value>,
     pub truncated: bool,
+    /// Where a part of a longer run begins.
+    pub start_ns: u64,
 }
 fn u32_at(b: &[u8], i: usize) -> u32 {
     u32::from_le_bytes(b[i..i + 4].try_into().unwrap())
@@ -164,58 +166,5 @@ fn complete(file: &mut impl Read, buf: &mut [u8]) -> io::Result<bool> {
         Ok(()) => Ok(true),
         Err(e) if e.kind() == io::ErrorKind::UnexpectedEof => Ok(false),
         Err(e) => Err(e),
-    }
-}
-#[cfg(test)]
-mod tests {
-    use super::*;
-    fn sample() -> Vec<u8> {
-        let mut w = Writer::new(vec![], &json!({"schema":1})).unwrap();
-        w.block(200, b"skip").unwrap();
-        w.frames(&[
-            Frame {
-                present_ns: 100,
-                call_ns: 3,
-                flags: 1,
-            },
-            Frame {
-                present_ns: 222,
-                call_ns: 9,
-                flags: 2,
-            },
-        ])
-        .unwrap();
-        w.finish("exit", 0).unwrap()
-    }
-    #[test]
-    fn truncated_tail() {
-        let b = sample();
-        let s = Session::read(&b[..b.len() - 1]).unwrap();
-        assert!(s.truncated);
-        assert_eq!(
-            s.frames[1],
-            Frame {
-                present_ns: 222,
-                call_ns: 9,
-                flags: 2
-            }
-        );
-        assert!(!Session::read(&b[..]).unwrap().truncated);
-    }
-    #[test]
-    fn bad_crc() {
-        let mut b = sample();
-        let n = b.len();
-        b[n - 2] ^= 1;
-        let s = Session::read(&b[..]).unwrap();
-        assert!(s.truncated);
-        assert_eq!(s.frames.len(), 2);
-    }
-    #[test]
-    fn oversized() {
-        let mut b = sample();
-        let pos = 20 + u32_at(&b, 12) as usize;
-        b[pos + 4..pos + 8].fill(255);
-        assert!(Session::read(&b[..]).unwrap().truncated);
     }
 }

@@ -68,7 +68,7 @@ class Place:
             copy = self.helper / file.relative_to(SOURCE)
             return copy.exists() and copy.read_bytes() == file.read_bytes()
 
-        if self.ready() and (not all(same(f) for f in SOURCE.rglob("*") if f.is_file()) or (self.helper / "versehud-run").read_text() != RUNNER):
+        if self.helper.is_dir() and (not self.ready() or not all(same(f) for f in SOURCE.rglob("*") if f.is_file()) or (self.helper / "versehud-run").read_bytes() != RUNNER.encode()):
             self.prepare()
 
     def show(self, project, shown="shown"):
@@ -133,7 +133,8 @@ def places():
 
 def refresh():
     if available():
-        for place in places():
+        # a helper that lost a file would stop games from starting
+        for place in (OWN, BOXED):
             place.refresh()
 
 
@@ -170,7 +171,8 @@ def profiles():
         saved = json.loads(PROFILES.read_text(encoding="utf-8"))
     except (OSError, ValueError):
         return {}
-    return {k: v for k, v in saved.items() if (PROJECTS / v / "composition.json").exists()} if isinstance(saved, dict) else {}
+    known = {p.parent.name for p in PROJECTS.glob("*/composition.json")}
+    return {k: v for k, v in saved.items() if k.partition(":")[2].isdigit() and isinstance(v, str) and v in known} if isinstance(saved, dict) else {}
 
 
 def set_profile(game, project):

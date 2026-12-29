@@ -576,7 +576,11 @@ impl View<'_> {
                         [x + from, y, len, h]
                     }
                 };
-                let share = live.fraction.as_ref().map_or(0., |f| f.at(self.now));
+                // no reading is not a zero: an empty track would look like one
+                let share = live.fraction.as_ref().map(|f| f.at(self.now));
+                let Some(share) = share.or(out.reserve.as_ref().map(|_| 1.)) else {
+                    return;
+                };
                 let share = if out.reserve.is_some() { 1. } else { share };
                 let mut layer = |paint: Option<Paint>, share: f32| {
                     let Some(paint) = paint.filter(Paint::visible) else {
@@ -614,7 +618,11 @@ impl View<'_> {
                 if piece <= 0. {
                     return;
                 }
-                let share = live.fraction.as_ref().map_or(0., |f| f.at(self.now));
+                // no reading is not a zero: an empty track would look like one
+                let share = live.fraction.as_ref().map(|f| f.at(self.now));
+                let Some(share) = share.or(out.reserve.as_ref().map(|_| 1.)) else {
+                    return;
+                };
                 let share = if out.reserve.is_some() { 1. } else { share };
                 let mut layer = |color: [f32; 4], share: f32| {
                     for k in 0..n {

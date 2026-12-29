@@ -1,9 +1,18 @@
 use serde_json::{json, Map, Value};
 use std::{
-    collections::BTreeMap,
+    collections::{BTreeMap, BTreeSet},
     fs,
     path::{Path, PathBuf},
+    time::{Duration, Instant},
 };
+
+#[path = "sensors/extra.rs"]
+mod extra;
+#[path = "sensors/intel.rs"]
+mod intel;
+#[path = "sensors/power.rs"]
+mod power;
+use power::Energy;
 
 pub type Values = Map<String, Value>;
 type Cpu = BTreeMap<String, (u64, u64)>;
@@ -64,15 +73,32 @@ fn hex_id(path: PathBuf) -> Option<u32> {
 }
 impl Files {
     fn add(&mut self, path: PathBuf, key: String, scale: f64) {
-        if path.is_file() && !self.0.iter().any(|x| x.1 == key) {
+        if path.is_file() && !self.0.iter().any(|x| x.0 == path) {
             self.0.push((path, key, scale))
         }
     }
-    fn cpu(&mut self) {
-        for hw in paths("/sys/class/hwmon") {
+    fn cpu(&mut self, sys: &Path) {
+        for hw in paths(sys.join("class/hwmon")) {
             let name = read(hw.join("name"));
             if !["k10temp", "zenpower", "coretemp"].contains(&name.trim()) {
                 continue;
+            }
+            for i in 1..=8 {
+                let label = read(hw.join(format!("power{i}_label"))).to_lowercase();
+                if label.contains("package")
+                    || label.contains("ppt")
+                    || label.contains("core power")
+                    || label.contains("svi2_p_core")
+                    || (i == 1 && label.trim().is_empty())
+                {
+                    for kind in ["average", "input"] {
+                        self.add(
+                            hw.join(format!("power{i}_{kind}")),
+                            "cpu.power_w".into(),
+                            1e6,
+                        );
+                    }
+                }
             }
             for wanted in ["Tdie", "Tctl", "Package id 0"] {
                 for i in 1..=16 {
@@ -84,62 +110,72 @@ impl Files {
             }
         }
     }
-    fn gpu(&mut self, vendor: u32, device: u32) {
-        let mut cards: Vec<_> = paths("/sys/class/drm")
-            .filter_map(|p| {
-                let name = p.file_name()?.to_str()?;
-                let index: u32 = name.strip_prefix("card")?.parse().ok()?;
-                let dev = p.join("device");
-                let game = hex_id(dev.join("vendor")) == Some(vendor)
-                    && hex_id(dev.join("device")) == Some(device);
-                Some((!game, index, p))
-            })
-            .collect();
-        cards.sort();
-        for (other, index, card) in cards {
-            let prefix = if other {
-                format!("gpu.card{index}")
-            } else {
-                "gpu".into()
-            };
-            let mut add =
-                |p: PathBuf, key: &str, scale: f64| self.add(p, format!("{prefix}.{key}"), scale);
-            let dev = card.join("device");
-            for (file, key) in [
-                ("gpu_busy_percent", "load"),
-                ("mem_busy_percent", "memory_load"),
-                ("mem_info_vram_used", "vram_used_bytes"),
-                ("mem_info_vram_total", "vram_total_bytes"),
-            ] {
-                add(dev.join(file), key, 1.)
-            }
+    fn gpu(&mut self, gpu: &Gpu) -> Option<Energy> {
+        let mut energy = None;
+        let intel = gpu.vendor == 0x8086;
+        let dev = &gpu.dev;
+        let mut add = |p: PathBuf, key: &str, scale: f64| self.add(p, format!("gpu.{key}"), scale);
+        for (file, key) in [
+            ("gpu_busy_percent", "load"),
+            ("mem_busy_percent", "memory_load"),
+            ("mem_info_vram_used", "vram_used_bytes"),
+            ("mem_info_vram_total", "vram_total_bytes"),
+        ] {
+            add(dev.join(file), key, 1.)
+        }
+        if let Some(card) = &gpu.card {
             add(card.join("gt_act_freq_mhz"), "mhz", 1.);
             add(card.join("gt/gt0/rps_act_freq_mhz"), "mhz", 1.);
-            add(dev.join("tile0/gt0/freq0/act_freq"), "mhz", 1.);
-            for hw in paths(dev.join("hwmon")) {
-                for i in 1..=4 {
-                    let key = match read(hw.join(format!("temp{i}_label"))).trim() {
-                        "edge" => "temperature_c",
-                        "junction" => "hotspot_c",
-                        "mem" => "memory_temperature_c",
-                        "" if i == 1 => "temperature_c",
-                        _ => continue,
-                    };
-                    add(hw.join(format!("temp{i}_input")), key, 1e3)
-                }
-                for (file, key, scale) in [
-                    ("power1_average", "power_w", 1e6),
-                    ("power1_input", "power_w", 1e6),
-                    ("freq1_input", "mhz", 1e6),
-                    ("freq2_input", "memory_mhz", 1e6),
-                    ("fan1_input", "fan_rpm", 1.),
-                ] {
-                    add(hw.join(file), key, scale)
+        }
+        add(dev.join("tile0/gt0/freq0/act_freq"), "mhz", 1.);
+        for hw in paths(dev.join("hwmon")) {
+            if intel {
+                for label in ["card", "pkg", ""] {
+                    for i in 1..=2 {
+                        let path = hw.join(format!("energy{i}_input"));
+                        if energy.is_none()
+                            && path.is_file()
+                            && read(hw.join(format!("energy{i}_label"))).trim() == label
+                        {
+                            energy = Some(Energy::new(path, None));
+                        }
+                        if read(hw.join(format!("power{i}_label"))).trim() == label {
+                            add(hw.join(format!("power{i}_max")), "power_limit_w", 1e6);
+                            for kind in ["average", "input"] {
+                                add(hw.join(format!("power{i}_{kind}")), "power_w", 1e6);
+                            }
+                        }
+                    }
                 }
             }
+            for i in 1..=4 {
+                let key = match read(hw.join(format!("temp{i}_label"))).trim() {
+                    "pkg" | "gpu" if intel => "temperature_c",
+                    "vram" if intel => "memory_temperature_c",
+                    "edge" => "temperature_c",
+                    "junction" => "hotspot_c",
+                    "mem" => "memory_temperature_c",
+                    "" if i == 1 => "temperature_c",
+                    _ => continue,
+                };
+                add(hw.join(format!("temp{i}_input")), key, 1e3)
+            }
+            for (file, key, scale) in [
+                ("power1_average", "power_w", 1e6),
+                ("power1_input", "power_w", 1e6),
+                ("freq1_input", "mhz", 1e6),
+                ("freq2_input", "memory_mhz", 1e6),
+                ("fan1_input", "fan_rpm", 1.),
+                ("in0_input", "voltage_mv", 1.),
+                ("power1_cap", "power_limit_w", 1e6),
+                ("power1_max", "power_limit_w", 1e6),
+            ] {
+                add(hw.join(file), key, scale)
+            }
         }
+        energy
     }
-    fn batteries(&mut self) {
+    fn batteries(&mut self, sys: &Path) {
         self.0.retain(|f| !f.1.contains("battery"));
         let marks = [
             "controller",
@@ -149,16 +185,16 @@ impl Files {
             "dualshock",
             "xpadneo",
         ];
-        for supply in paths("/sys/class/power_supply") {
+        for supply in paths(sys.join("class/power_supply")) {
             if read(supply.join("type")).trim() != "Battery" {
                 continue;
             }
-            let own = read(supply.join("scope")).trim() != "Device";
+            if read(supply.join("scope")).trim() != "Device" {
+                continue;
+            }
             let name = supply.file_name().unwrap_or_default().to_string_lossy();
             let label = format!("{name} {}", read(supply.join("model_name"))).to_lowercase();
-            let key = if own {
-                "battery.percent"
-            } else if marks.iter().any(|m| label.contains(m)) {
+            let key = if marks.iter().any(|m| label.contains(m)) {
                 "controller.battery_percent"
             } else {
                 continue;
@@ -166,15 +202,159 @@ impl Files {
             self.add(supply.join("capacity"), key.into(), 1.);
         }
     }
-    fn sample(&self, out: &mut Values) {
+    fn sample(&self, out: &mut Values) -> Option<(&Path, u64)> {
+        let mut junction = None;
         for (path, key, scale) in &self.0 {
-            if let Ok(n) = read(path).trim().parse::<i64>() {
+            if out.contains_key(key) {
+                continue;
+            }
+            if let Some(n) = reading(path, key) {
                 out.insert(key.clone(), json!(n as f64 / scale));
+                if key == "gpu.hotspot_c" {
+                    junction = Some((path.as_path(), n));
+                }
             }
         }
+        junction
     }
 }
+
+fn reading(path: &Path, key: &str) -> Option<u64> {
+    let n = read(path).trim().parse::<u64>().ok()?;
+    if matches!(n, 65535 | 4294967295 | u64::MAX) {
+        return None;
+    }
+    let valid = match key {
+        "gpu.load" | "gpu.memory_load" | "controller.battery_percent" => n <= 100,
+        "gpu.fan_rpm" => n < 65535,
+        "gpu.vram_used_bytes" => true,
+        "gpu.vram_total_bytes" => n > 0,
+        _ if key.ends_with("_c") => (1..256000).contains(&n),
+        _ if key.ends_with("mhz") => n > 0 && n < 100_000_000_000,
+        _ => n > 0 && n < i32::MAX as u64,
+    };
+    valid.then_some(n)
+}
+
+pub(crate) struct Gpu {
+    pub(crate) vendor: u32,
+    pub(crate) pci: Option<String>,
+    dev: PathBuf,
+    card: Option<PathBuf>,
+    single: bool,
+    nodes: BTreeSet<PathBuf>,
+}
+
+enum GpuError {
+    Missing,
+    Ambiguous,
+}
+
+impl Gpu {
+    fn find(sys: &Path, pid: &Path, vendor: u32, device: u32) -> Result<Self, GpuError> {
+        if vendor == 0 {
+            return Err(GpuError::Missing);
+        }
+        let drm = sys.join("class/drm");
+        let cards = paths(&drm).filter_map(|p| {
+            p.file_name()?
+                .to_str()?
+                .strip_prefix("card")?
+                .parse::<u32>()
+                .ok()?;
+            Some((p.join("device"), Some(p)))
+        });
+        let mut devices = BTreeMap::new();
+        for (path, card) in paths(sys.join("bus/pci/devices"))
+            .map(|p| (p, None))
+            .chain(cards)
+        {
+            if hex_id(path.join("vendor")) != Some(vendor) {
+                continue;
+            }
+            if card.is_none()
+                && !read(path.join("class")).trim().starts_with("0x03")
+                && hex_id(path.join("device")) != Some(device)
+            {
+                continue;
+            }
+            if let Ok(dev) = path.canonicalize() {
+                devices.insert(dev, card);
+            }
+        }
+        let single = devices.len() == 1;
+        devices.retain(|dev, _| hex_id(dev.join("device")) == Some(device));
+        if devices.len() > 1 {
+            let open: BTreeSet<_> = paths(pid.join("fd"))
+                .filter_map(|p| fs::read_link(p).ok())
+                .filter(|p| p.parent() == Some(Path::new("/dev/dri")))
+                .filter_map(|p| drm.join(p.file_name()?).join("device").canonicalize().ok())
+                .collect();
+            if !open.is_empty() {
+                devices.retain(|dev, _| open.contains(dev));
+            } else {
+                let addresses: BTreeSet<_> = paths(pid.join("fdinfo"))
+                    .filter_map(|p| {
+                        let data = read(p);
+                        Some(
+                            data.lines()
+                                .find_map(|l| l.strip_prefix("drm-pdev:"))?
+                                .trim()
+                                .to_owned(),
+                        )
+                    })
+                    .collect();
+                devices.retain(|dev, _| {
+                    dev.file_name()
+                        .and_then(|n| n.to_str())
+                        .is_some_and(|s| addresses.contains(s))
+                });
+            }
+            if devices.len() != 1 {
+                return Err(GpuError::Ambiguous);
+            }
+        }
+        let (dev, card) = devices.pop_first().ok_or(GpuError::Missing)?;
+        let name = dev
+            .file_name()
+            .and_then(|n| n.to_str())
+            .ok_or(GpuError::Missing)?;
+        let pci = name.contains(':').then(|| name.to_owned());
+        let nodes = paths(drm)
+            .filter(|p| p.join("device").canonicalize().is_ok_and(|d| d == dev))
+            .filter_map(|p| Some(Path::new("/dev/dri").join(p.file_name()?)))
+            .collect();
+        Ok(Self {
+            nodes,
+            dev,
+            card,
+            pci,
+            vendor,
+            single,
+        })
+    }
+    pub(crate) fn active(&self) -> bool {
+        match fs::read_to_string(self.dev.join("power/runtime_status")) {
+            Ok(state) => matches!(state.trim(), "active" | "unsupported"),
+            Err(e) => e.kind() == std::io::ErrorKind::NotFound && self.dev.exists(),
+        }
+    }
+    pub(crate) fn nouveau(&self) -> bool {
+        read(self.dev.join("uevent"))
+            .lines()
+            .any(|l| l == "DRIVER=nouveau")
+            || fs::read_link(self.dev.join("driver")).is_ok_and(|d| d.ends_with("nouveau"))
+    }
+}
+
 pub struct Sensors {
+    pub(crate) gpu: Option<Gpu>,
+    gpu_files: Option<Files>,
+    gpu_retry: Option<(Instant, u32, u32)>,
+    packages: Vec<Energy>,
+    energy: Option<Energy>,
+    clients: Option<intel::Clients>,
+    extra: extra::Extra,
     last: Cpu,
     last_process: Option<u64>,
     last_own: Option<u64>,
@@ -184,18 +364,63 @@ pub struct Sensors {
 }
 impl Sensors {
     pub fn new(pid: u32, vendor: u32, device: u32) -> Self {
+        Self::at(pid, vendor, device, Path::new("/sys"), Path::new("/proc"))
+    }
+    fn at(pid: u32, vendor: u32, device: u32, sys: &Path, proc: &Path) -> Self {
         let mut files = Files::default();
-        files.cpu();
-        files.gpu(vendor, device);
-        Self {
+        files.cpu(sys);
+        let mut sensors = Self {
+            packages: power::packages(sys),
+            gpu: None,
+            gpu_files: None,
+            gpu_retry: None,
+            energy: None,
+            clients: None,
+            extra: extra::Extra::new(pid, sys, proc),
             last: ticks(),
             last_process: process_ticks(pid),
             last_own: process_ticks(std::process::id()),
             files,
             pid,
             round: 0,
+        };
+        sensors.find_gpu(Instant::now(), vendor, device);
+        sensors.prepare_gpu();
+        sensors
+    }
+
+    fn find_gpu(&mut self, now: Instant, vendor: u32, device: u32) {
+        self.gpu_retry = None;
+        match Gpu::find(&self.extra.sys, &self.extra.pid, vendor, device) {
+            Ok(gpu) => {
+                if matches!(vendor, 0x8086 | 0x1002 | 0x10de) {
+                    self.clients = Some(intel::Clients::new(self.extra.pid.join("fdinfo"), &gpu));
+                }
+                self.gpu = Some(gpu);
+            }
+            Err(GpuError::Ambiguous) => {
+                self.gpu_retry = Some((now + Duration::from_secs(3), vendor, device));
+            }
+            Err(GpuError::Missing) => {}
         }
     }
+
+    fn prepare_gpu(&mut self) {
+        if let Some(gpu) = self.gpu.as_ref().filter(|g| g.active()) {
+            if self.gpu_files.is_none() {
+                let mut files = Files::default();
+                self.energy = files.gpu(gpu);
+                self.gpu_files = Some(files);
+            }
+        } else {
+            self.gpu_files = None;
+            self.energy = None;
+            if let Some(clients) = &mut self.clients {
+                clients.reset();
+            }
+        }
+    }
+
     pub fn sample(&mut self) -> Values {
         let mut out = Values::new();
         let current = ticks();
@@ -259,10 +484,38 @@ impl Sensors {
         }
         // pads come and go while the game runs
         if self.round.is_multiple_of(8) {
-            self.files.batteries()
+            self.files.batteries(&self.extra.sys)
         }
         self.round = self.round.wrapping_add(1);
         self.files.sample(&mut out);
+        let now = Instant::now();
+        if !out.contains_key("cpu.power_w") && !self.packages.is_empty() {
+            if let Some(w) = self
+                .packages
+                .iter_mut()
+                .map(|p| p.watts(now))
+                .sum::<Option<f64>>()
+            {
+                out.insert("cpu.power_w".into(), json!(w));
+            }
+        }
+        if let Some((_, vendor, device)) = self.gpu_retry.filter(|(at, _, _)| now >= *at) {
+            self.find_gpu(now, vendor, device);
+        }
+        self.prepare_gpu();
+        if let Some(files) = &self.gpu_files {
+            let junction = files.sample(&mut out);
+            if let Some(gpu) = self.gpu.as_ref().filter(|g| g.vendor == 0x1002) {
+                extra::radeon(&gpu.dev, junction, &mut out);
+            }
+            if let Some(w) = self.energy.as_mut().and_then(|e| e.watts(now)) {
+                out.entry("gpu.power_w").or_insert(json!(w));
+            }
+            if let Some(clients) = &mut self.clients {
+                clients.sample(now, &mut out);
+            }
+        }
+        self.extra.sample(now, &mut out);
         out
     }
 }

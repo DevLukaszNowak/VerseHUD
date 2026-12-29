@@ -1,8 +1,13 @@
 mod link;
 pub mod names;
+mod nvidia;
 use crate::{
-    children, exited, hud::Hud, recorder::Recorder, rings, sensors::Sensors, Options, Result, SEC,
-    SOCKET, STOP,
+    children, exited,
+    hud::Hud,
+    recorder::Recorder,
+    rings,
+    sensors::{Sensors, Values},
+    Options, Result, SEC, SOCKET, STOP,
 };
 use gop_ring::{
     directory, now,
@@ -14,6 +19,8 @@ use std::{
     fs, os::unix::net::UnixDatagram, path::Path, process::Child, sync::atomic::Ordering::Relaxed,
     time::Duration,
 };
+
+use std::sync::mpsc::{sync_channel, Receiver, SyncSender};
 
 const TICK: u64 = SEC / 10;
 pub const SAMPLE: u64 = SEC / 2;
@@ -47,15 +54,18 @@ impl Source {
             self.surface = directory(dir).and_then(|d| Surface::open(&d, &hud)).ok()
         }
     }
-    fn area(&self) -> u64 {
+    pub fn resolution(&self) -> [u32; 2] {
         let size = self.surface.as_ref().map_or([0; 2], |s| {
             [&s.header().width, &s.header().height].map(|v| v.load(Relaxed))
         });
-        let [w, h] = if size.contains(&0) {
+        if size.contains(&0) {
             [self.reader.info.width, self.reader.info.height]
         } else {
             size
-        };
+        }
+    }
+    fn area(&self) -> u64 {
+        let [w, h] = self.resolution();
         w as u64 * h as u64
     }
     /// Mean overlay cost per frame since the previous sample.
@@ -145,7 +155,8 @@ fn follow(
     // a run that was asked for: when it starts and how long it takes
     let mut asked: Option<(u64, Option<u32>)> = None;
     let mut passed = false;
-    let mut sensors: Option<Sensors> = None;
+    let mut sensors: Option<Sampler> = None;
+    let mut fresh = true;
     let (mut next_scan, mut next_sample, mut next_word) = (0, 0, 0);
     let mut told = Status::Waiting as u32;
     let mut tick = now();
@@ -153,6 +164,7 @@ fn follow(
     loop {
         let status = exited(child)?;
         let t = now();
+        let child_running = status.is_none();
         let playing = sources.iter().any(|s| s.reader.active());
         // a launcher may leave before the game it started shows a window
         let handover = status.is_some()
@@ -175,13 +187,15 @@ fn follow(
             }
         }
         let ended = status.is_some() || (!owns_game && !sources[0].reader.active());
-        let mut stopped = STOP.load(Relaxed);
-        if let Some(c) = child.as_ref().filter(|_| stopped && !passed) {
+        let mut stopped = STOP.swap(false, Relaxed);
+        if let Some(c) = child
+            .as_ref()
+            .filter(|_| child_running && stopped && !passed)
+        {
             // whoever ends this program means the game, so it stays until the game is gone
             unsafe { libc::kill(c.id() as i32, libc::SIGTERM) };
             passed = true;
             stopped = false;
-            STOP.store(false, Relaxed)
         }
         for s in &mut sources {
             s.rows.clear();
@@ -199,6 +213,8 @@ fn follow(
             if let Some(i) = best.filter(|&i| i != active) {
                 active = i;
                 sensors = None;
+                fresh = true;
+                next_sample = 0;
                 if let Some(h) = &mut hud {
                     h.reset()
                 }
@@ -224,6 +240,9 @@ fn follow(
                     let seconds = words.next().flatten().filter(|&n| n > 0);
                     let wait = words.next().flatten().unwrap_or(o.countdown);
                     asked = Some((t + u64::from(wait) * SEC, seconds.or(o.duration)));
+                    if let Some(l) = link.as_mut() {
+                        l.tell(json!({"saved": null}))
+                    }
                 }
                 ("stop", _) => {
                     asked = None;
@@ -249,7 +268,8 @@ fn follow(
             }
         }
         if let Some(s) = sources.get_mut(active) {
-            let info = s.reader.info;
+            let mut info = s.reader.info;
+            [info.width, info.height] = s.resolution();
             if automatic {
                 automatic = false;
                 let first = s.rows.iter().map(|r| r.time).filter(|&n| n <= t).min();
@@ -266,13 +286,15 @@ fn follow(
                     finish = Some("duration")
                 }
             }
-            if t >= next_sample {
+            let due = t >= next_sample;
+            if due {
                 next_sample = t + SAMPLE;
-                let fresh = sensors.is_none();
-                let source = sensors
-                    .get_or_insert_with(|| Sensors::new(info.pid, info.vendor_id, info.device_id));
-                let mut values = source.sample();
+            }
+            let source = sensors
+                .get_or_insert_with(|| Sampler::new(info.pid, info.vendor_id, info.device_id));
+            if let Some(mut values) = source.poll(due) {
                 if fresh {
+                    fresh = false;
                     values.retain(|k, _| !k.ends_with("load") || k.starts_with("gpu"));
                 }
                 s.hud_cost(&mut values);
@@ -290,7 +312,11 @@ fn follow(
             }
             if let Some(reason) = finish {
                 if let Some(r) = recorder.take() {
-                    r.finish(reason, t, s.reader.lost)?;
+                    let saved = r.finish(reason, t, s.reader.lost)?;
+                    if let Some(l) = link.as_mut() {
+                        let name = saved.as_ref().and_then(|p| p.file_name()?.to_str());
+                        l.tell(json!({"saved": name}))
+                    }
                     if reason == "duration" && !stays {
                         return Ok(0);
                     }
@@ -363,5 +389,72 @@ fn follow(
         };
         tick = (tick + step).max(now());
         std::thread::sleep(Duration::from_nanos(tick.saturating_sub(now())))
+    }
+}
+
+enum Sampler {
+    Local(Box<Sensors>),
+    Worker(SyncSender<()>, Receiver<Values>),
+}
+impl Sampler {
+    fn new(pid: u32, vendor: u32, device: u32) -> Self {
+        if !matches!(vendor, 0x10de | 0x8086) {
+            return Self::Local(Box::new(Sensors::new(pid, vendor, device)));
+        }
+        let (request, work) = sync_channel(1);
+        let (send, results) = sync_channel(1);
+        let worker = std::thread::Builder::new()
+            .name("gpu-sensors".into())
+            .spawn(move || {
+                let mut sensors = Sensors::new(pid, vendor, device);
+                let mut nv = None;
+                let mut retry_at = 0;
+                let mut delay = SEC;
+                while work.recv().is_ok() {
+                    let mut values = sensors.sample();
+                    if let Some(gpu) = sensors
+                        .gpu
+                        .as_ref()
+                        .filter(|g| g.vendor == 0x10de && g.active())
+                    {
+                        if nv.is_none() && now() >= retry_at {
+                            nv = nvidia::Nvidia::for_game(gpu);
+                            if nv.is_none() {
+                                retry_at = now() + delay;
+                                delay = (delay * 2).min(60 * SEC);
+                            }
+                        }
+                        if let Some(card) = &nv {
+                            card.sample(gpu, &mut values);
+                            if card.lost() {
+                                nv = None;
+                                retry_at = now() + delay;
+                                delay = (delay * 2).min(60 * SEC);
+                            } else {
+                                delay = SEC;
+                            }
+                        }
+                    }
+                    if send.send(values).is_err() {
+                        break;
+                    }
+                }
+            });
+        if worker.is_err() {
+            return Self::Local(Box::new(Sensors::new(pid, 0, 0)));
+        }
+        Self::Worker(request, results)
+    }
+
+    fn poll(&mut self, due: bool) -> Option<Values> {
+        match self {
+            Self::Local(sensors) => due.then(|| sensors.sample()),
+            Self::Worker(request, results) => {
+                if due {
+                    let _ = request.try_send(());
+                }
+                results.try_recv().ok()
+            }
+        }
     }
 }

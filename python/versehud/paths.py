@@ -3,7 +3,7 @@ import os
 from pathlib import Path
 
 APP_ID = "io.github.DevLukaszNowak.VerseHUD"
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 HOME = Path.home()
 SHARE = Path(os.environ.get("VERSEHUD_SHARE") or Path(__file__).resolve().parents[2] / "data")
 SANDBOX = Path("/.flatpak-info").exists()

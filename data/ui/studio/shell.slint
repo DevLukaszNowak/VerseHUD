@@ -135,8 +135,16 @@ export component StudioShell inherits Rectangle {
                             root.run(id);
                         }
                     }
-                    Small {
+                    Rectangle {
                         horizontal-stretch: 1;
+                    }
+                    for shortcut in App.active-shortcuts: HorizontalLayout {
+                        padding-right: 16px;
+                        Small {
+                            text: shortcut;
+                        }
+                    }
+                    Small {
                         horizontal-alignment: right;
                         text: App.notice != "" ? App.notice : Hud.name + (Hud.dirty ? @tr(" (unsaved)") : "");
                         color: App.notice == "" ? Theme.text-faint : App.trouble ? Theme.bad : Theme.accent-text;

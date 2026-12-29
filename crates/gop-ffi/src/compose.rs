@@ -38,6 +38,9 @@ struct Event {
     numbers: BTreeMap<String, Option<f64>>,
     texts: BTreeMap<String, String>,
     recording: Option<bool>,
+    /// Every sensor there is: what it leaves out has no reading any more.
+    #[serde(skip)]
+    whole: bool,
 }
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -130,15 +133,24 @@ fn script(sessions: &[Session], file: Option<Script>) -> (Script, Vec<(u64, u64)
         }
         script.events.push(opening);
         for sample in &first.sensors {
-            let values = sample["values"].as_object().into_iter().flatten();
+            let values = || sample["values"].as_object().into_iter().flatten();
             script.events.push(Event {
+                whole: true,
                 t_ms: sample["t_ns"].as_u64().unwrap_or(0) / 1_000_000,
-                numbers: values.map(|(k, v)| (k.clone(), v.as_f64())).collect(),
+                numbers: values()
+                    .filter(|(_, v)| !v.is_string())
+                    .map(|(k, v)| (k.clone(), v.as_f64()))
+                    .collect(),
+                texts: values()
+                    .filter_map(|(k, v)| Some((k.clone(), v.as_str()?.to_owned())))
+                    .collect(),
                 ..Event::default()
             });
         }
-        let times: Vec<_> = first.frames.iter().map(|f| f.present_ns).collect();
-        frames = times.windows(2).map(|w| (w[1], w[1] - w[0])).collect();
+        frames = first
+            .intervals(0..=u64::MAX)
+            .map(|d| (d.time_ns, d.ns))
+            .collect();
         let rows = sessions.iter().enumerate();
         script
             .tables
@@ -180,6 +192,7 @@ fn render(source: Source, sessions: &[Session], file: Option<Script>, o: Render)
     }
     let mut live = Live::new(60.);
     let mut values = Values::default();
+    let mut sensed: Vec<String> = vec![];
     let mut events = script.events.into_iter().peekable();
     let mut frames = frames.into_iter().peekable();
     let step = 1e9 / f64::from(o.fps.unwrap_or(1));
@@ -196,6 +209,13 @@ fn render(source: Source, sessions: &[Session], file: Option<Script>, o: Render)
             while let Some((present, ns)) = frames.next_if(|f| f.0 <= at) {
                 live.push(present, ns)
             }
+            if e.whole {
+                for k in sensed.drain(..) {
+                    values.numbers.remove(&k);
+                    values.texts.remove(&k);
+                }
+                sensed.extend(e.numbers.keys().chain(e.texts.keys()).cloned());
+            }
             for (k, v) in e.numbers {
                 match v {
                     Some(v) => values.numbers.insert(k, v),
@@ -208,6 +228,18 @@ fn render(source: Source, sessions: &[Session], file: Option<Script>, o: Render)
         }
         while let Some((present, ns)) = frames.next_if(|f| f.0 <= t) {
             live.push(present, ns)
+        }
+        if !sessions.is_empty() {
+            let mut now = BTreeMap::new();
+            live.fill(t, false, &mut now);
+            // the averages stay those of the whole run
+            for key in ["fps", "frametime_ms"] {
+                match now.remove(key) {
+                    Some(v) => values.numbers.insert(key.into(), v),
+                    None => values.numbers.remove(key),
+                };
+            }
+            player.feed(t, &values);
         }
         if !std::mem::replace(&mut sized, true) {
             player.resize(&renderer, o.size, t, live.history())?;

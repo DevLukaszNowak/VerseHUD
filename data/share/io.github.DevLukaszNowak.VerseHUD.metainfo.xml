@@ -42,6 +42,26 @@
   </requires>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="1.1.0" date="2026-12-28">
+      <description>
+        <p>Support for NVIDIA and Intel cards and more readings. NVIDIA and Intel have only been tested automatically, not on real cards.</p>
+        <p xml:lang="pl">Obsługa kart NVIDIA i Intel oraz więcej odczytów. NVIDIA i Intel sprawdzono tylko automatycznie, bez prawdziwych kart.</p>
+        <ul>
+          <li>NVIDIA cards with the proprietary driver: load, video memory, temperature, power, clocks, fan speed and what holds the card back</li>
+          <li xml:lang="pl">Karty NVIDIA z zamkniętym sterownikiem: obciążenie, VRAM, temperatura, moc, zegary, wentylator i co ogranicza kartę</li>
+          <li>Intel cards: load and video memory of the game, clock, and temperature, power and fan if the driver reports them</li>
+          <li xml:lang="pl">Karty Intel: obciążenie i VRAM gry, zegar, a temperatura, moc i wentylator, jeśli sterownik je podaje</li>
+          <li>AMD cards: power limit, voltage, what holds the card back and video memory used by the game</li>
+          <li xml:lang="pl">Karty AMD: limit mocy, napięcie, co ogranicza kartę i VRAM zajęty przez grę</li>
+          <li>CPU core panel and busiest core, game RAM and disk use, RAM temperature, network, battery, active add-ons and 32-bit or 64-bit game</li>
+          <li xml:lang="pl">Panel rdzeni procesora i najbardziej obciążony rdzeń, RAM i dysk gry, temperatura RAM, sieć, bateria, aktywne dodatki oraz gra 32- lub 64-bitowa</li>
+          <li>New readings are saved in benchmark recordings, and a missing sensor shows a dash</li>
+          <li xml:lang="pl">Nowe odczyty zapisują się w nagraniach benchmarku, a brak czujnika to kreska</li>
+          <li>Fixes to MangoHud logs, failed frames in recordings, library captions and result graphics</li>
+          <li xml:lang="pl">Poprawki logów MangoHud, nieudanych klatek w nagraniach, podpisów w bibliotece i grafik z wynikami</li>
+        </ul>
+      </description>
+    </release>
     <release version="1.0.0" date="2026-12-23">
       <description>
         <p>First release.</p>

@@ -5,6 +5,19 @@ use std::path::Path;
 
 const MAX_LINE: usize = 16 * 1024;
 const MAX_BYTES: u64 = 128 << 20;
+const GIB: f64 = (1 << 30) as f64;
+const NAMES: [(&str, &str, f64); 10] = [
+    ("cpu_temp", "cpu.temperature_c", 1.),
+    ("cpu_power", "cpu.power_w", 1.),
+    ("gpu_temp", "gpu.temperature_c", 1.),
+    ("gpu_power", "gpu.power_w", 1.),
+    ("gpu_core_clock", "gpu.mhz", 1.),
+    ("gpu_mem_clock", "gpu.memory_mhz", 1.),
+    ("gpu_vram_used", "gpu.vram_used_bytes", GIB),
+    ("ram_used", "ram.used_bytes", GIB),
+    ("swap_used", "swap.used_bytes", GIB),
+    ("process_rss", "process.rss_bytes", GIB),
+];
 
 impl Session {
     pub fn open(path: impl AsRef<Path>) -> io::Result<Self> {
@@ -69,14 +82,25 @@ fn header(reader: &mut impl BufRead) -> io::Result<String> {
 }
 
 pub fn import(mut reader: impl BufRead) -> io::Result<Session> {
-    let first = header(&mut reader)?;
+    let mut first = header(&mut reader)?;
+    let mut line = || loop {
+        let line = header(&mut reader)?;
+        if !line.starts_with("--") {
+            break io::Result::Ok(line);
+        }
+    };
+    // with log_versioning: "v1", the version of MangoHud, then titles between dashes
+    if first.trim() == "v1" {
+        line()?;
+        first = line()?;
+    }
     let mut s = Session::default();
     let mut sys = json!({});
     let names = if columns(&first).contains(&"frametime") {
         first
     } else {
-        sys = system(&columns(&first), header(&mut reader)?.trim_end());
-        header(&mut reader)?
+        sys = system(&columns(&first), line()?.trim_end());
+        line()?
     };
     let keys = columns(&names);
     if keys.len() > 64
@@ -94,9 +118,11 @@ pub fn import(mut reader: impl BufRead) -> io::Result<Session> {
         .enumerate()
         .filter(|(i, _)| ![fps, ft, elapsed].contains(i))
         .map(|(i, k)| {
+            let known = NAMES.iter().find(|n| n.0 == *k);
             (
                 i,
-                k.replacen('_', ".", 1),
+                known.map_or_else(|| k.replacen('_', ".", 1), |n| n.1.into()),
+                known.map_or(1., |n| n.2),
                 k.contains("temp") || k.contains("power"),
             )
         })
@@ -106,6 +132,7 @@ pub fn import(mut reader: impl BufRead) -> io::Result<Session> {
     let mut skipped = 0;
     let mut gap = false;
     let mut cells = 0;
+    let mut sensed = false;
     let mut span = 0u128;
     let mut covered = 0u128;
     loop {
@@ -135,7 +162,7 @@ pub fn import(mut reader: impl BufRead) -> io::Result<Session> {
             }
             let ns = duration_ns(row[ft].parse().ok()?)?;
             let mut values = json!({});
-            for (i, key, zero_missing) in &sensors {
+            for (i, key, scale, zero_missing) in &sensors {
                 if row[*i].is_empty() {
                     continue;
                 }
@@ -144,7 +171,7 @@ pub fn import(mut reader: impl BufRead) -> io::Result<Session> {
                     return None;
                 }
                 if !zero_missing || v != 0. {
-                    values[key] = json!(v)
+                    values[key] = json!(v * scale)
                 }
             }
             Some((t, ns, values))
@@ -166,7 +193,9 @@ pub fn import(mut reader: impl BufRead) -> io::Result<Session> {
         s.logged_ns.push(ns);
         gap = false;
         let count = values.as_object().unwrap().len();
-        if count > 0 {
+        // an empty sample ends the readings that were there before
+        if count > 0 || std::mem::take(&mut sensed) {
+            sensed = count > 0;
             cells += count;
             if cells > 3_000_000 {
                 return Err(INVALID.into());

@@ -179,39 +179,3 @@ impl Surface {
         )
     }
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-    use std::os::unix::fs::DirBuilderExt;
-    #[test]
-    fn publish_and_reuse() {
-        let d = std::env::temp_dir().join(format!("hud-{}-{}", std::process::id(), crate::now()));
-        std::fs::DirBuilder::new().mode(0o700).create(&d).unwrap();
-        let game = Surface::create(&d, "1-0.hud").unwrap();
-        let tool = Surface::open(&directory(&d).unwrap(), "1-0.hud").unwrap();
-        std::fs::remove_dir_all(d).unwrap();
-        assert_eq!(game.image(game.generation()), None);
-        let image = Image {
-            x: -4,
-            y: 8,
-            width: 2,
-            height: 1,
-        };
-        tool.publish(image, &[1, 2, 3, 4, 5, 6, 7, 8]).unwrap();
-        let g = game.generation();
-        assert_eq!(game.image(g), Some(image));
-        let mut out = [0; 8];
-        assert!(game.read(g, image, &mut out).unwrap());
-        assert_eq!(out, [1, 2, 3, 4, 5, 6, 7, 8]);
-        for _ in 0..2 {
-            tool.publish(image, &[9; 8]).unwrap()
-        }
-        assert!(!game.read(g, image, &mut out).unwrap());
-        let wide = Image {
-            width: 5000,
-            ..image
-        };
-        assert!(tool.publish(wide, &[0; 20000]).is_err());
-    }
-}

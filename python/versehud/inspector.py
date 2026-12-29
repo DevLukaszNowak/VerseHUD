@@ -128,7 +128,7 @@ class Form:
             return [("bind.text", {**fresh, **{k: bind[k] for k in ("prefix", "missing") if k in bind}})]
 
         self.source("source", "Source", key, pick)
-        if not str(key).startswith("@") and sources.index(key) >= 0 and key.split(".")[-1] not in ("name", "driver", "app", "engine", "proton", "resolution", "clock"):
+        if not str(key).startswith("@") and sources.index(key) >= 0 and key not in sources.WORDS:
             self.number("decimals", "Decimals", bind.get("decimals", 0) if isinstance(bind.get("decimals", 0), (int, float)) else 0, "", 0, 4, setter=lambda _, v: [("bind.text.decimals", int(v))])
         self.text("prefix", "Before", bind.get("prefix", ""), lambda t, _: [("bind.text.prefix", t or None)])
         self.text("suffix", "After", bind.get("suffix", ""), lambda t, _: [("bind.text.suffix", t or None)])

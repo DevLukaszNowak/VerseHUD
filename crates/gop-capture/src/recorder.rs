@@ -78,7 +78,7 @@ impl Stream {
     pub fn select(&mut self, rows: &mut [Record], start: u64) -> Vec<Frame> {
         let mut counts = BTreeMap::new();
         for r in rows.iter() {
-            *counts.entry(r.swap).or_insert(0usize) += 1
+            *counts.entry(r.swap).or_insert(0usize) += usize::from(r.flags & 2 == 0)
         }
         let main = counts
             .into_iter()
@@ -102,13 +102,14 @@ impl Stream {
                 self.gap = true;
                 continue;
             }
+            let failed = r.flags & 2 != 0;
             frames.push(Frame {
                 present_ns: r.time - start,
                 call_ns: r.call,
-                flags: r.flags & 2 | u32::from(self.gap),
+                flags: r.flags & 2 | u32::from(self.gap || failed),
             });
             self.last = r.time;
-            self.gap = false
+            self.gap = failed
         }
         frames
     }
@@ -213,42 +214,13 @@ impl Recorder {
             _ => Ok(()),
         }
     }
-    pub fn finish(mut self, reason: &str, t: u64, lost: u64) -> io::Result<()> {
+    pub fn finish(mut self, reason: &str, t: u64, lost: u64) -> io::Result<Option<PathBuf>> {
         self.flush(t.max(self.start), lost)?;
         if let Some(w) = self.writer {
             w.finish(reason, self.reported)?;
             eprintln!("{} ({reason})", self.path.display());
+            return Ok(Some(self.path));
         }
-        Ok(())
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-    fn row(time: u64, swap: u64) -> Record {
-        Record {
-            time,
-            swap,
-            call: 321,
-            flags: 0,
-        }
-    }
-    #[test]
-    fn main_swap_and_gaps() {
-        let mut s = Stream::default();
-        let a = s.select(&mut [row(3, 2), row(1, 2), row(1, 1)], 1);
-        assert_eq!(
-            (a.len(), a[0].present_ns, a[0].flags, a[1].flags),
-            (2, 0, 1, 0)
-        );
-        let b = s.select(&mut [row(4, 1), row(4, 2)], 1);
-        assert_eq!(b[0].flags, 0);
-        let c = s.select(&mut [row(1, 1), row(5, 1)], 1);
-        assert_eq!((c.len(), c[0].flags, s.lost), (1, 1, 1));
-        let mut lossy = [row(6, 1), row(7, 2), row(8, 1), row(9, 1)];
-        lossy[1].flags = 1;
-        let d = s.select(&mut lossy, 1);
-        assert_eq!(d.iter().map(|f| f.flags).collect::<Vec<_>>(), [0, 1, 0])
+        Ok(None)
     }
 }

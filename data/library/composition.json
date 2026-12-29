@@ -4364,7 +4364,7 @@
   },
   {
    "id": "temperature-alert",
-   "name": "GPU temperature warning",
+   "name": "GPU temp. warning",
    "type": "container",
    "direction": "row",
    "nodes": [

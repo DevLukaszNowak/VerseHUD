@@ -90,6 +90,10 @@
         "text": "Zaznacz pojedynczy odczyt. W zakładce „Właściwości” znajdź pole „Wygląd”. Wybierz „Liczba”, „Pasek”, „Zegar kołowy” lub „Wykres”."
       },
       {
+        "kind": "tip",
+        "text": "Panel „Rdzenie procesora” pokazuje obciążenie każdego wątku, najwyżej 64. „GPU: co ją ogranicza” pokazuje, czy kartę AMD lub NVIDIA spowalnia temperatura, moc czy inny limit. Na kartach Intel obciążenie i VRAM dotyczą gry. Kreska oznacza, że system nie podaje tego odczytu."
+      },
+      {
         "kind": "step",
         "text": "Przeciągnij element, aby go przesunąć. Strzałki przesuwają go o piksel, a z klawiszem Shift o 10 pikseli. Złap za róg, żeby zmienić rozmiar. Przytrzymaj Shift podczas zmiany rozmiaru panelu, żeby zmienić tylko jego ramkę."
       },
