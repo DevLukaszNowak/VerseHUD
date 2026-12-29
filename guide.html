@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>VerseHUD guide · Your first overlay and benchmark</title>
-<meta name="description" content="Set up a HUD in Steam, record your game and export a chart with VerseHUD 1.0.">
+<meta name="description" content="Set up a HUD in Steam, record your game and export a chart with VerseHUD 1.1.">
 <meta property="og:title" content="VerseHUD guide · Your first overlay and benchmark">
-<meta property="og:description" content="Set up a HUD in Steam, record your game and export a chart with VerseHUD 1.0.">
+<meta property="og:description" content="Set up a HUD in Steam, record your game and export a chart with VerseHUD 1.1.">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://devlukasznowak.github.io/VerseHUD/assets/social.jpg">
 <meta name="twitter:card" content="summary_large_image">
@@ -19,7 +19,7 @@
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header><nav class="wrap">
-<a class="brand" href="index.html"><img width="42" height="42" src="assets/versehud.svg" alt="">VerseHUD <small>1.0</small></a>
+<a class="brand" href="index.html"><img width="42" height="42" src="assets/versehud.svg" alt="">VerseHUD <small>1.1</small></a>
 <a class="wide" href="index.html#features">Features</a>
 <a href="guide.html" aria-current="page">Guide</a>
 <a class="wide" href="https://github.com/DevLukaszNowak/VerseHUD">GitHub <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
@@ -40,7 +40,7 @@
 <p class="tip">To reopen the guide, use “Help” in Studio or the project menu in the top left corner in Basic.</p></section>
 <section id="hud"><h2>Building a HUD</h2><ol>
 <li>Open HUD in Studio. Pick a category above the library thumbnails. Drag a panel or a single reading such as GPU temperature onto the picture.</li>
-<li>Select a single reading. In “Properties”, find “Shown as”. Choose “Number”, “Bar”, “Circular gauge” or “Graph”.</li>
+<li>Select a single reading. In “Properties”, find “Shown as”. Choose “Number”, “Bar”, “Circular gauge” or “Graph”. The panel “CPU cores” shows the load of every thread, up to 64. “What holds the GPU back” shows whether temperature, power or another limit is slowing down an AMD or NVIDIA card. On Intel, load and video memory are those of the game. A dash means the system does not provide the reading.</li>
 <li>Drag an item to move it. Arrow keys move it by one pixel, or ten with Shift. Drag a corner to resize it. Hold Shift while resizing a panel to change only its frame.</li>
 <li>Select a preset panel and choose “Split into elements” (Ctrl+Shift+G). Now you can move each reading separately. Repeat on a reading to edit its parts, such as the caption and number.</li>
 <li>To reuse an item in another project, right-click it and choose “Save as my component”. Find it under “Mine” in the library. Components with pictures or custom fonts stay in the current project.</li></ol><figure style="max-width:1600px"><a href="assets/studio-en.webp"><img loading="lazy"  src="assets/studio-en-small.webp" width="1600" height="900" alt="Studio with the telemetry panel selected over the track"></a><figcaption>Preview in VerseHUD with sample readings.</figcaption></figure></section>

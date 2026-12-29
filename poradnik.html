@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Poradnik VerseHUD · Pierwsza nakładka i pomiar</title>
-<meta name="description" content="Włącz HUD w grze ze Steama, nagraj pomiar i zapisz wykres w VerseHUD 1.0.">
+<meta name="description" content="Włącz HUD w grze ze Steama, nagraj pomiar i zapisz wykres w VerseHUD 1.1.">
 <meta property="og:title" content="Poradnik VerseHUD · Pierwsza nakładka i pomiar">
-<meta property="og:description" content="Włącz HUD w grze ze Steama, nagraj pomiar i zapisz wykres w VerseHUD 1.0.">
+<meta property="og:description" content="Włącz HUD w grze ze Steama, nagraj pomiar i zapisz wykres w VerseHUD 1.1.">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://devlukasznowak.github.io/VerseHUD/assets/social.jpg">
 <meta name="twitter:card" content="summary_large_image">
@@ -19,7 +19,7 @@
 <body>
 <a class="skip" href="#main">Przejdź do treści</a>
 <header><nav class="wrap">
-<a class="brand" href="pl.html"><img width="42" height="42" src="assets/versehud.svg" alt="">VerseHUD <small>1.0</small></a>
+<a class="brand" href="pl.html"><img width="42" height="42" src="assets/versehud.svg" alt="">VerseHUD <small>1.1</small></a>
 <a class="wide" href="pl.html#features">Funkcje</a>
 <a href="poradnik.html" aria-current="page">Poradnik</a>
 <a class="wide" href="https://github.com/DevLukaszNowak/VerseHUD">GitHub <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
@@ -40,7 +40,7 @@
 <p class="tip">Do poradnika wrócisz przez menu „Pomoc” w Studio albo menu projektu w lewym górnym rogu w Basic.</p></section>
 <section id="hud"><h2>Budowanie HUD-u</h2><ol>
 <li>W Studio otwórz HUD. W bibliotece wybierz kategorię nad miniaturami. Przeciągnij na obraz cały panel lub pojedynczy odczyt, na przykład temperaturę GPU.</li>
-<li>Zaznacz pojedynczy odczyt. W zakładce „Właściwości” znajdź pole „Wygląd”. Wybierz „Liczba”, „Pasek”, „Zegar kołowy” lub „Wykres”.</li>
+<li>Zaznacz pojedynczy odczyt. W zakładce „Właściwości” znajdź pole „Wygląd”. Wybierz „Liczba”, „Pasek”, „Zegar kołowy” lub „Wykres”. Panel „Rdzenie procesora” pokazuje obciążenie każdego wątku, najwyżej 64. „GPU: co ją ogranicza” pokazuje, czy kartę AMD lub NVIDIA spowalnia temperatura, moc czy inny limit. Na kartach Intel obciążenie i VRAM dotyczą gry. Kreska oznacza, że system nie podaje tego odczytu.</li>
 <li>Przeciągnij element, aby go przesunąć. Strzałki przesuwają go o piksel, a z klawiszem Shift o 10 pikseli. Złap za róg, żeby zmienić rozmiar. Przytrzymaj Shift podczas zmiany rozmiaru panelu, żeby zmienić tylko jego ramkę.</li>
 <li>Zaznacz gotowy panel i wybierz „Rozdziel na elementy” (Ctrl+Shift+G). Teraz możesz przesuwać odczyty osobno. Powtórz polecenie na odczycie, żeby zmieniać jego części, na przykład napis i liczbę.</li>
 <li>Aby użyć elementu w innym projekcie, kliknij go prawym przyciskiem i wybierz „Zapisz jako mój komponent”. Znajdziesz go w bibliotece w zakładce „Moje”. Komponenty z obrazem lub własną czcionką zostają w bieżącym projekcie.</li></ol><figure style="max-width:1600px"><a href="assets/studio-pl.webp"><img loading="lazy"  src="assets/studio-pl-small.webp" width="1600" height="900" alt="Studio z panelem odczytów zaznaczonym nad torem"></a><figcaption>Podgląd w VerseHUD z danymi próbnymi.</figcaption></figure></section>
